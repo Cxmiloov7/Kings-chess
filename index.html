@@ -66,6 +66,8 @@ h1 {
     font-size: 15px;
 }
 
+/* TABLERO */
+
 .tablero {
     width: 100%;
     display: grid;
@@ -76,6 +78,64 @@ h1 {
     overflow: hidden;
     box-shadow: 0 8px 25px #0008;
 }
+
+/* NUEVO: CONTENEDOR DE TABLERO Y CAPTURAS */
+
+.tablero-con-capturas {
+    position: relative;
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 27px 0;
+}
+
+.tablero-con-capturas .tablero {
+    width: 100%;
+    margin: 0 auto;
+}
+
+/* MARCADORES DE CAPTURAS */
+
+.captura-blancas,
+.captura-negras {
+    position: absolute;
+    z-index: 5;
+    background: #17191b;
+    border: 1px solid #555b60;
+    border-radius: 7px;
+    padding: 5px 9px;
+    color: white;
+    font-family: "Segoe UI Symbol", "DejaVu Sans", serif;
+    font-size: clamp(13px, 2vw, 18px);
+    font-weight: bold;
+    white-space: nowrap;
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    box-shadow: 0 3px 8px #0008;
+    max-width: 90%;
+}
+
+.captura-blancas {
+    top: 0;
+    right: 0;
+}
+
+.captura-negras {
+    bottom: 0;
+    left: 0;
+}
+
+.puntos-captura {
+    color: #d5d8db;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    margin-left: 3px;
+    white-space: nowrap;
+}
+
+/* CASILLAS */
 
 .casilla {
     border: none;
@@ -115,7 +175,7 @@ h1 {
     box-shadow: inset 0 0 0 4px #ffffffb5;
 }
 
-/* Temas originales */
+/* TEMAS DE TABLERO */
 
 .tablero.tema-azul .blanca { background: #dee3e6; }
 .tablero.tema-azul .negra { background: #537b9b; }
@@ -136,10 +196,12 @@ h1 {
 
 .pieza {
     font-family: "Segoe UI Symbol", "DejaVu Sans", serif;
-    font-size: clamp(25px, 6vw, 65px);
+    font-size: clamp(20px, 4.5vw, 52px);
     line-height: 1;
     pointer-events: none;
     user-select: none;
+    display: block;
+    max-width: 100%;
 }
 
 .blanca-pieza {
@@ -152,7 +214,20 @@ h1 {
     text-shadow: 0 1px 1px #fff5;
 }
 
-/* Estilos de fichas originales */
+/* Tamaño de fichas en computadora */
+@media (min-width: 851px) {
+    .pieza {
+        font-size: clamp(24px, 4vw, 52px);
+    }
+}
+
+/* Tamaño de fichas en celulares */
+@media (max-width: 850px) {
+    .pieza {
+        font-size: clamp(20px, 7vw, 43px);
+    }
+}
+/* ESTILOS DE FICHAS */
 
 .tablero.fichas-gotico .pieza {
     font-family: Georgia, serif;
@@ -227,7 +302,7 @@ h1 {
     pointer-events: none;
 }
 
-/* Panel lateral */
+/* PANEL LATERAL */
 
 .panel-lateral {
     background: #222528;
@@ -328,7 +403,7 @@ button {
     cursor: not-allowed;
 }
 
-/* Historial */
+/* HISTORIAL */
 
 .historial {
     margin-top: 17px;
@@ -360,7 +435,7 @@ button {
     line-height: 1.5;
 }
 
-/* Ajustes */
+/* AJUSTES */
 
 .panel-ajustes {
     background: #17191b;
@@ -448,9 +523,10 @@ button {
     border-radius: 9px;
 }
 
-/* Adaptación a móviles */
+/* MÓVILES */
 
 @media(max-width: 850px) {
+
     body {
         padding: 17px 10px;
     }
@@ -473,12 +549,24 @@ button {
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .pieza {
-        font-size: 8vw;
+    
     }
-}
+
+    .tablero-con-capturas {
+        width: 100%;
+        max-width: 650px;
+        padding: 26px 0;
+    }
+
+    .captura-blancas,
+    .captura-negras {
+        padding: 5px 7px;
+        font-size: 15px;
+    }
+
 
 @media(max-width: 400px) {
+
     .configuracion {
         grid-template-columns: 1fr;
     }
@@ -490,10 +578,19 @@ button {
     .panel-lateral {
         padding: 13px;
     }
+
+    .tablero-con-capturas {
+        padding: 25px 0;
+    }
+
+    .captura-blancas,
+    .captura-negras {
+        font-size: 13px;
+        padding: 4px 6px;
+    }
 }
-/* =========================================
-   CORRECCIÓN DEFINITIVA DE DISTRIBUCIÓN
-========================================= */
+
+/* DISTRIBUCIÓN DE ESCRITORIO */
 
 @media (min-width: 851px) {
 
@@ -521,7 +618,6 @@ button {
         align-items: start;
     }
 
-    /* Restablecer las áreas anteriores */
     .zona-tablero,
     .panel-lateral,
     .estado,
@@ -536,7 +632,6 @@ button {
         min-width: 0;
     }
 
-    /* Zona izquierda */
     .zona-tablero {
         display: flex;
         flex-direction: column;
@@ -552,16 +647,18 @@ button {
         margin-bottom: 12px;
     }
 
-    /* Tablero cuadrado */
-    .tablero {
+    .tablero-con-capturas {
+        width: 100%;
+        max-width: 680px;
+    }
+
+    .tablero-con-capturas .tablero {
         display: grid;
         grid-template-columns: repeat(8, minmax(0, 1fr));
         grid-template-rows: repeat(8, minmax(0, 1fr));
-
-        width: min(100%, 680px, calc(100vh - 260px));
+        width: min(100%, 680px, calc(100vh - 315px));
         height: auto;
         aspect-ratio: 1 / 1;
-
         flex: none;
         margin: 0 auto;
         padding: 0;
@@ -575,7 +672,6 @@ button {
         aspect-ratio: auto;
     }
 
-    /* Zona derecha */
     .panel-lateral {
         display: block;
         width: 100%;
@@ -614,7 +710,6 @@ button {
         margin-top: 12px;
     }
 
-    /* Controles e historial */
     .controles {
         display: flex;
         width: 100%;
@@ -632,12 +727,12 @@ button {
     }
 }
 
-/* Adaptación a monitores de poca altura */
+/* MONITORES DE POCA ALTURA */
 
 @media (min-width: 851px) and (max-height: 750px) {
 
-    .tablero {
-        width: min(100%, 560px, calc(100vh - 250px));
+    .tablero-con-capturas .tablero {
+        width: min(100%, 560px, calc(100vh - 305px));
     }
 
     .zona-tablero,
@@ -659,7 +754,7 @@ button {
     }
 }
 
-/* Móviles y tablets */
+/* TABLETS Y MÓVILES */
 
 @media (max-width: 850px) {
 
@@ -674,7 +769,7 @@ button {
         width: 100%;
     }
 
-    .tablero {
+    .tablero-con-capturas .tablero {
         width: 100%;
         max-width: 650px;
         aspect-ratio: 1 / 1;
@@ -701,7 +796,21 @@ button {
             Preparando partida...
         </div>
 
-        <div class="tablero" id="tablero"></div>
+        <!-- TABLERO CON MARCADORES EN LAS ESQUINAS -->
+
+        <div class="tablero-con-capturas">
+
+            <div class="captura-blancas" id="capturasBlancas">
+                —
+            </div>
+
+            <div class="tablero" id="tablero"></div>
+
+            <div class="captura-negras" id="capturasNegras">
+                —
+            </div>
+
+        </div>
 
         <div class="controles">
             <button class="control" id="reiniciar">
@@ -728,6 +837,7 @@ button {
     </div>
 
     <!-- ZONA DERECHA: CONFIGURACIONES -->
+
     <div class="panel-lateral">
 
         <h2 class="titulo-panel">
@@ -777,6 +887,7 @@ button {
         </button>
 
         <!-- AJUSTES -->
+
         <div class="panel-ajustes" id="panelAjustes" hidden>
 
             <h2>Personalización</h2>
@@ -878,6 +989,7 @@ button {
     </div>
 
 </div>
+
 <script type="module">
 
 import { Chess } from
@@ -1322,6 +1434,7 @@ function dibujarTablero() {
 
     actualizarEstado();
     actualizarHistorial();
+    actualizarCapturas();
     actualizarBotones();
 }
 
@@ -1601,6 +1714,99 @@ function actualizarHistorial() {
     historial.textContent = texto;
 }
 
+// ===================================
+// 10.1. ACTUALIZAR CAPTURAS Y PUNTOS
+// ===================================
+
+function actualizarCapturas() {
+
+    const valores = {
+        p: 1,
+        n: 3,
+        b: 3,
+        r: 5,
+        q: 9
+    };
+
+    const capturas = {
+        w: [],
+        b: []
+    };
+
+    const puntos = {
+        w: 0,
+        b: 0
+    };
+
+    const movimientos = juego.history({
+        verbose: true
+    });
+
+    movimientos.forEach(movimiento => {
+
+        if (!movimiento.captured) return;
+
+        const capturador = movimiento.color;
+
+        const colorCapturada =
+            capturador === "w" ? "b" : "w";
+
+        const piezaCapturada = movimiento.captured;
+
+        const simbolo =
+            simbolos[colorCapturada + piezaCapturada];
+
+        const valor =
+            valores[piezaCapturada] || 0;
+
+        capturas[capturador].push(simbolo);
+
+        puntos[capturador] += valor;
+    });
+
+    // Calcula la diferencia de puntos
+    const puntuacionBlancas =
+        puntos.w - puntos.b;
+
+    const puntuacionNegras =
+        puntos.b - puntos.w;
+
+    // Formato de puntuación
+    function formatoPuntos(puntos) {
+
+        if (puntos > 0) return "+" + puntos;
+        if (puntos < 0) return String(puntos);
+
+        return "0";
+    }
+
+    // Mostrar fichas y puntuación
+    function mostrarCapturas(color) {
+
+        const piezas =
+            capturas[color].length > 0
+                ? capturas[color].join(" ")
+                : "—";
+
+        const puntuacion =
+            color === "w"
+                ? puntuacionBlancas
+                : puntuacionNegras;
+
+        return (
+            piezas +
+            '<span class="puntos-captura">' +
+            formatoPuntos(puntuacion) +
+            '</span>'
+        );
+    }
+
+    document.getElementById("capturasBlancas").innerHTML =
+        mostrarCapturas("w");
+
+    document.getElementById("capturasNegras").innerHTML =
+        mostrarCapturas("b");
+}
 // ===================================
 // 11. DESHACER MOVIMIENTO
 // ===================================
