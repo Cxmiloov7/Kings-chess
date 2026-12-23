@@ -3,99 +3,67 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>King's Chess | Practica y juega ajedrez contra IA</title>
-
-    <meta name="description" content="Practica y juega ajedrez con King's Chess. Enfréntate a Stockfish, elige diferentes niveles de dificultad y disfruta de partidas de ajedrez desde tu navegador.">
-
-<link rel="canonical" href="https://cxmiloov7.github.io/Kings-chess/">
+<title>King's Chess</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
     min-height: 100vh;
-    background: #202124;
-    color: white;
-    font-family: Arial, sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 22px 12px;
+    background: #111315;
+    color: #f4f4f4;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    padding: 22px;
 }
 
-h1 { margin: 5px 0; letter-spacing: 2px; }
+h1 {
+    margin: 0;
+    font-size: 27px;
+    letter-spacing: 2px;
+}
 
 .subtitulo {
-    color: #aaa;
-    margin: 8px 0 22px;
-    text-align: center;
+    color: #92969a;
+    margin: 7px 0 22px;
+    font-size: 13px;
+}
+
+.encabezado {
+    max-width: 1450px;
+    margin: auto;
 }
 
 .contenedor {
-    width: 100%;
-    max-width: 650px;
-    background: #303134;
-    padding: 18px;
-    border-radius: 14px;
-    box-shadow: 0 5px 25px #0008;
-}
-
-.configuracion {
+    max-width: 1450px;
+    margin: auto;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    margin-bottom: 16px;
+    grid-template-columns: minmax(0, 1.5fr) minmax(290px, .8fr);
+    gap: 22px;
+    align-items: start;
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
 }
 
-.campo {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-}
-
-.campo label {
-    font-size: 13px;
-    color: #ccc;
-}
-
-select {
-    width: 100%;
-    padding: 11px;
-    border-radius: 7px;
-    border: 1px solid #555;
-    background: #202124;
-    color: white;
-    font-size: 14px;
-}
-
-button { font-family: inherit; }
-
-.iniciar {
-    width: 100%;
-    padding: 13px;
-    margin-bottom: 15px;
-    border: none;
-    border-radius: 7px;
-    background: #769656;
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.iniciar:hover, .control:hover {
-    background: #8eae6c;
+.zona-tablero {
+    background: #222528;
+    border: 1px solid #383c40;
+    border-radius: 13px;
+    padding: 17px;
 }
 
 .estado {
-    text-align: center;
-    font-size: 17px;
-    font-weight: bold;
-    margin-bottom: 14px;
-    padding: 13px;
-    background: #202124;
+    background: #17191b;
+    border: 1px solid #383c40;
     border-radius: 8px;
+    padding: 13px;
+    margin: 0 0 15px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 15px;
 }
 
 .tablero {
@@ -104,7 +72,9 @@ button { font-family: inherit; }
     grid-template-columns: repeat(8, 1fr);
     aspect-ratio: 1;
     border: 4px solid #111;
+    border-radius: 4px;
     overflow: hidden;
+    box-shadow: 0 8px 25px #0008;
 }
 
 .casilla {
@@ -119,39 +89,33 @@ button { font-family: inherit; }
     min-width: 0;
 }
 
-.blanca { background: #f0d9b5; }
-.negra { background: #769656; }
+.blanca { background: #d7d9db; }
+.negra { background: #777b80; }
 
-.casilla.seleccionada { background: #f6f669; }
+.casilla.seleccionada {
+    background: #b9bdc1;
+    box-shadow: inset 0 0 0 4px white;
+}
 
-/* JAQUE */
 .casilla.rey-en-jaque {
     background: radial-gradient(
         ellipse at center,
-        rgba(255, 0, 0, 0.25) 15%,
-        rgba(255, 0, 0, 0.65) 65%,
-        rgba(255, 0, 0, 0.95) 100%
+        #ffffff30 15%,
+        #22222299 65%,
+        #000000e6 100%
     ) !important;
-
-    box-shadow:
-        inset 0 0 15px rgba(255, 0, 0, 0.9),
-        inset 0 0 30px rgba(255, 0, 0, 0.7),
-        inset 0 0 45px rgba(255, 0, 0, 0.45);
+    box-shadow: inset 0 0 25px #fff8;
 }
 
 .casilla.rey-en-jaque.ultimo {
-    box-shadow:
-        inset 0 0 15px rgba(255, 0, 0, 0.9),
-        inset 0 0 30px rgba(255, 0, 0, 0.7),
-        inset 0 0 45px rgba(255, 0, 0, 0.45),
-        inset 0 0 0 5px #e6c84f;
+    box-shadow: inset 0 0 25px #fff8, inset 0 0 0 5px white;
 }
 
 .casilla.ultimo {
-    box-shadow: inset 0 0 0 5px #e6c84f;
+    box-shadow: inset 0 0 0 4px #ffffffb5;
 }
 
-/* TABLEROS */
+/* Temas originales */
 
 .tablero.tema-azul .blanca { background: #dee3e6; }
 .tablero.tema-azul .negra { background: #537b9b; }
@@ -162,24 +126,24 @@ button { font-family: inherit; }
 .tablero.tema-madera .blanca { background: #e8c99b; }
 .tablero.tema-madera .negra { background: #9b633d; }
 
-.tablero.tema-gris .blanca { background: #eeeeee; }
-.tablero.tema-gris .negra { background: #777777; }
+.tablero.tema-verde .blanca { background: #f0d9b5; }
+.tablero.tema-verde .negra { background: #769656; }
 
 .tablero.tema-rojo .blanca { background: #f2caca; }
 .tablero.tema-rojo .negra { background: #a83c3c; }
 
-/* PIEZAS */
+/* Piezas */
 
 .pieza {
     font-family: "Segoe UI Symbol", "DejaVu Sans", serif;
-    font-size: clamp(25px, 7vw, 52px);
+    font-size: clamp(25px, 6vw, 65px);
     line-height: 1;
     pointer-events: none;
     user-select: none;
 }
 
 .blanca-pieza {
-    color: #fff;
+    color: white;
     text-shadow: -1px -1px 1px #222, 1px 1px 2px #222;
 }
 
@@ -188,55 +152,47 @@ button { font-family: inherit; }
     text-shadow: 0 1px 1px #fff5;
 }
 
-/* ESTILOS DE FICHAS */
+/* Estilos de fichas originales */
 
-/* Gótico */
 .tablero.fichas-gotico .pieza {
     font-family: Georgia, serif;
     filter: contrast(1.4) brightness(.85);
     text-shadow: 0 0 4px #8b0000, 0 0 8px #500000;
 }
 
-/* Galaxia */
 .tablero.fichas-galaxia .pieza {
     filter: saturate(2) contrast(1.2);
     text-shadow: 0 0 4px #8b5cf6, 0 0 10px #00cfff;
 }
 
-/* Dorado */
 .tablero.fichas-dorado .pieza {
     color: #d9ad45 !important;
     filter: sepia(.7) saturate(1.8);
     text-shadow: 0 0 3px #fff0a0, 0 0 9px #b8860b;
 }
 
-/* Neón */
 .tablero.fichas-neon .pieza {
     filter: brightness(1.3);
     text-shadow: 0 0 4px #00ffff, 0 0 10px #00ffff;
 }
 
-/* Hielo */
 .tablero.fichas-hielo .pieza {
     color: #a9eaff !important;
     filter: saturate(1.3);
     text-shadow: 0 0 5px white, 0 0 12px #00bfff;
 }
 
-/* Fuego */
 .tablero.fichas-fuego .pieza {
     color: #ff9d35 !important;
     filter: saturate(1.5);
     text-shadow: 0 0 5px #ff4500, 0 0 12px #ff0000;
 }
 
-/* Esmeralda */
 .tablero.fichas-esmeralda .pieza {
     color: #36d69a !important;
     text-shadow: 0 0 5px #00ff80, 0 0 10px #006b45;
 }
 
-/* Minimalista */
 .tablero.fichas-minimalista .pieza {
     text-shadow: none;
     filter: grayscale(1);
@@ -249,7 +205,7 @@ button { font-family: inherit; }
     width: 23%;
     height: 23%;
     border-radius: 50%;
-    background: #243b1c99;
+    background: #20202099;
     pointer-events: none;
 }
 
@@ -257,7 +213,7 @@ button { font-family: inherit; }
     content: "";
     position: absolute;
     inset: 3px;
-    border: 5px solid #243b1c99;
+    border: 5px solid #20202099;
     border-radius: 50%;
     pointer-events: none;
 }
@@ -271,60 +227,147 @@ button { font-family: inherit; }
     pointer-events: none;
 }
 
+/* Panel lateral */
+
+.panel-lateral {
+    background: #222528;
+    border: 1px solid #383c40;
+    border-radius: 13px;
+    padding: 19px;
+}
+
+.titulo-panel {
+    font-size: 19px;
+    font-weight: bold;
+    margin: 0 0 18px;
+}
+
+.configuracion {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 17px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.campo label {
+    font-size: 12px;
+    color: #bfc2c5;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+}
+
+select {
+    width: 100%;
+    padding: 13px;
+    border-radius: 8px;
+    border: 1px solid #494e52;
+    background: #17191b;
+    color: white;
+    font-size: 14px;
+    outline: none;
+}
+
+select:focus {
+    border-color: #ddd;
+}
+
+button {
+    font-family: inherit;
+}
+
+.iniciar {
+    width: 100%;
+    padding: 15px;
+    margin-bottom: 12px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    background: #e5e5e5;
+    color: #17191b;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.iniciar:hover {
+    background: white;
+    transform: translateY(-1px);
+}
+
 .controles {
     display: flex;
     gap: 10px;
-    margin-top: 16px;
+    margin-top: 15px;
 }
 
 .control {
     flex: 1;
-    padding: 12px 7px;
-    border: none;
-    border-radius: 7px;
-    background: #769656;
+    padding: 12px 8px;
+    border: 1px solid #484d51;
+    border-radius: 8px;
+    background: #35393d;
     color: white;
     font-weight: bold;
     cursor: pointer;
+    transition: .2s;
+}
+
+.control:hover {
+    background: #4b5055;
 }
 
 .control:disabled {
-    opacity: .45;
+    opacity: .4;
     cursor: not-allowed;
 }
 
+/* Historial */
+
 .historial {
-    margin-top: 18px;
-    background: #202124;
-    padding: 12px;
-    border-radius: 8px;
+    margin-top: 17px;
+    background: #17191b;
+    border: 1px solid #393d41;
+    padding: 14px;
+    border-radius: 9px;
 }
 
-.historial h3 { margin-top: 0; }
+.historial h3 {
+    margin-top: 0;
+    font-size: 14px;
+}
 
 #movimientos {
-    max-height: 130px;
+    max-height: 150px;
     overflow-y: auto;
-    color: #ddd;
-    font-size: 14px;
-    line-height: 1.8;
+    color: #ccc;
+    font-size: 13px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
 }
 
 .info {
-    margin-top: 13px;
-    color: #aaa;
-    font-size: 13px;
+    margin-top: 15px;
+    color: #9da1a5;
+    font-size: 12px;
     text-align: center;
+    line-height: 1.5;
 }
 
-/* AJUSTES */
+/* Ajustes */
 
 .panel-ajustes {
-    background: #202124;
+    background: #17191b;
     padding: 15px;
     margin-bottom: 15px;
-    border-radius: 10px;
-    border: 1px solid #555;
+    border-radius: 9px;
+    border: 1px solid #42474b;
 }
 
 .panel-ajustes h2 {
@@ -332,7 +375,10 @@ button { font-family: inherit; }
     text-align: center;
 }
 
-.panel-ajustes h3 { margin-bottom: 12px; }
+.panel-ajustes h3 {
+    margin-bottom: 12px;
+    font-size: 13px;
+}
 
 .panel-ajustes[hidden],
 #opcionesTableros[hidden],
@@ -344,274 +390,494 @@ button { font-family: inherit; }
 .lista-fichas {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+    gap: 9px;
 }
 
 .opcion-tablero {
-    background: #303134;
+    background: #292d30;
     color: white;
-    border: 2px solid #555;
+    border: 1px solid #4a4f53;
     border-radius: 8px;
-    padding: 10px;
+    padding: 9px;
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
+    font-size: 12px;
 }
 
 .opcion-tablero.activo,
 .opcion-ficha.activo {
-    border-color: #8eae6c;
-    background: #414b38;
+    border-color: white;
+    background: #45494d;
 }
 
 .muestra {
-    width: 38px;
-    height: 38px;
+    width: 32px;
+    height: 32px;
     flex-shrink: 0;
     border-radius: 5px;
-    background: linear-gradient(
-        135deg,
-        var(--claro) 50%,
-        var(--oscuro) 50%
-    );
+    background: linear-gradient(135deg, var(--claro) 50%, var(--oscuro) 50%);
 }
 
-.muestra.clasico {
-    --claro: #f0d9b5;
-    --oscuro: #769656;
-}
-
-.muestra.azul {
-    --claro: #dee3e6;
-    --oscuro: #537b9b;
-}
-
-.muestra.morado {
-    --claro: #e8d8f5;
-    --oscuro: #8064a9;
-}
-
-.muestra.madera {
-    --claro: #e8c99b;
-    --oscuro: #9b633d;
-}
-
-.muestra.gris {
-    --claro: #eeeeee;
-    --oscuro: #777777;
-}
-
-.muestra.rojo {
-    --claro: #f2caca;
-    --oscuro: #a83c3c;
-}
-
-/* BOTONES DE FICHAS */
+.muestra.clasico { --claro:#d7d9db; --oscuro:#777b80; }
+.muestra.azul { --claro:#dee3e6; --oscuro:#537b9b; }
+.muestra.morado { --claro:#e8d8f5; --oscuro:#8064a9; }
+.muestra.madera { --claro:#e8c99b; --oscuro:#9b633d; }
+.muestra.verde { --claro:#f0d9b5; --oscuro:#769656; }
+.muestra.rojo { --claro:#f2caca; --oscuro:#a83c3c; }
 
 .opcion-ficha {
-    background: #303134;
+    background: #292d30;
     color: white;
-    border: 2px solid #555;
+    border: 1px solid #4a4f53;
     border-radius: 8px;
     padding: 12px 5px;
     cursor: pointer;
-    font-size: 13px;
-    transition: .2s;
+    font-size: 12px;
 }
 
 .opcion-ficha:hover {
-    background: #454545;
+    background: #41464a;
 }
 
 #opcionesFichas {
     margin-top: 12px;
     padding: 12px;
-    background: #252628;
-    border-radius: 10px;
+    background: #222528;
+    border-radius: 9px;
 }
 
-@media(max-width:480px) {
-    .contenedor { padding: 10px; }
-    .pieza { font-size: 8vw; }
-    .opcion-ficha { font-size: 12px; }
+/* Adaptación a móviles */
+
+@media(max-width: 850px) {
+    body {
+        padding: 17px 10px;
+    }
+
+    .contenedor {
+        grid-template-columns: 1fr;
+        max-width: 650px;
+    }
+
+    .panel-lateral {
+        order: 2;
+    }
+
+    .zona-tablero {
+        order: 1;
+    }
+
+    .configuracion {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pieza {
+        font-size: 8vw;
+    }
+}
+
+@media(max-width: 400px) {
+    .configuracion {
+        grid-template-columns: 1fr;
+    }
+
+    .zona-tablero {
+        padding: 9px;
+    }
+
+    .panel-lateral {
+        padding: 13px;
+    }
+}
+/* =========================================
+   CORRECCIÓN DEFINITIVA DE DISTRIBUCIÓN
+========================================= */
+
+@media (min-width: 851px) {
+
+    body {
+        min-height: 100vh;
+        padding: 15px 20px;
+        overflow-x: hidden;
+    }
+
+    .encabezado {
+        width: 100%;
+        max-width: 1100px;
+        margin: 0 auto 15px;
+    }
+
+    .contenedor {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        grid-template-areas: none;
+        gap: 20px;
+        width: 100%;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0;
+        align-items: start;
+    }
+
+    /* Restablecer las áreas anteriores */
+    .zona-tablero,
+    .panel-lateral,
+    .estado,
+    .tablero,
+    .controles,
+    .historial,
+    .info,
+    .configuracion,
+    .iniciar,
+    .panel-ajustes {
+        grid-area: auto !important;
+        min-width: 0;
+    }
+
+    /* Zona izquierda */
+    .zona-tablero {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        padding: 12px;
+        background: #222528;
+        border: 1px solid #383c40;
+        border-radius: 13px;
+    }
+
+    .estado {
+        width: 100%;
+        margin-bottom: 12px;
+    }
+
+    /* Tablero cuadrado */
+    .tablero {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        grid-template-rows: repeat(8, minmax(0, 1fr));
+
+        width: min(100%, 680px, calc(100vh - 260px));
+        height: auto;
+        aspect-ratio: 1 / 1;
+
+        flex: none;
+        margin: 0 auto;
+        padding: 0;
+    }
+
+    .casilla {
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+        aspect-ratio: auto;
+    }
+
+    /* Zona derecha */
+    .panel-lateral {
+        display: block;
+        width: 100%;
+        padding: 16px;
+        background: #222528;
+        border: 1px solid #383c40;
+        border-radius: 13px;
+    }
+
+    .configuracion {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        gap: 13px;
+        margin-bottom: 15px;
+        padding: 0;
+        background: transparent;
+    }
+
+    .campo {
+        width: 100%;
+    }
+
+    .iniciar {
+        display: block;
+        width: 100%;
+        margin: 0 0 10px;
+    }
+
+    #abrirAjustes {
+        width: 100%;
+    }
+
+    .panel-ajustes {
+        width: 100%;
+        margin-top: 12px;
+    }
+
+    /* Controles e historial */
+    .controles {
+        display: flex;
+        width: 100%;
+        margin-top: 12px;
+    }
+
+    .historial {
+        width: 100%;
+        margin-top: 12px;
+    }
+
+    .info {
+        width: 100%;
+        margin-top: 10px;
+    }
+}
+
+/* Adaptación a monitores de poca altura */
+
+@media (min-width: 851px) and (max-height: 750px) {
+
+    .tablero {
+        width: min(100%, 560px, calc(100vh - 250px));
+    }
+
+    .zona-tablero,
+    .panel-lateral {
+        padding: 10px;
+    }
+
+    .configuracion {
+        gap: 9px;
+    }
+
+    .iniciar,
+    .control {
+        padding: 10px;
+    }
+
+    #movimientos {
+        max-height: 75px;
+    }
+}
+
+/* Móviles y tablets */
+
+@media (max-width: 850px) {
+
+    .contenedor {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .zona-tablero,
+    .panel-lateral {
+        width: 100%;
+    }
+
+    .tablero {
+        width: 100%;
+        max-width: 650px;
+        aspect-ratio: 1 / 1;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<h1>♟ King’s Chess ♟</h1>
-<p class="subtitulo">
-Desafía a tus amigos o a la inteligencia artificial
-</p>
+<div class="encabezado">
+    <h1>♟ King's Chess ♟</h1>
+    <p class="subtitulo">
+        Desafía a tus amigos o a la inteligencia artificial
+    </p>
+</div>
 
 <div class="contenedor">
 
-    <div class="configuracion">
+    <!-- ZONA IZQUIERDA: TABLERO -->
+    <div class="zona-tablero">
 
-        <div class="campo">
-            <label for="modo">Modo de juego</label>
-            <select id="modo">
-                <option value="ai">Jugador vs. computadora</option>
-                <option value="pvp">Jugador vs. jugador</option>
-            </select>
+        <div class="estado" id="estado">
+            Preparando partida...
         </div>
 
-        <div class="campo">
-            <label for="dificultad">Dificultad</label>
-            <select id="dificultad">
-                <option value="easy">Fácil</option>
-                <option value="medium" selected>Intermedio</option>
-                <option value="hard">Difícil</option>
-                <option value="expert">Experto</option>
-            </select>
+        <div class="tablero" id="tablero"></div>
+
+        <div class="controles">
+            <button class="control" id="reiniciar">
+                ↻ Reiniciar
+            </button>
+
+            <button class="control" id="deshacer">
+                ↶ Deshacer
+            </button>
         </div>
 
-        <div class="campo">
-            <label for="color">Color de tus piezas</label>
-            <select id="color">
-                <option value="random" selected>Aleatorio</option>
-                <option value="white">Blancas</option>
-                <option value="black">Negras</option>
-            </select>
-        </div>
+        <div class="historial">
+            <h3>📜 Historial de movimientos</h3>
 
-    </div>
-
-    <button class="iniciar" id="iniciar">
-        ♟ Iniciar nueva partida
-    </button>
-
-    <button class="iniciar" id="abrirAjustes">
-        ⚙ Ajustes
-    </button>
-
-    <!-- PANEL DE AJUSTES -->
-    <div class="panel-ajustes" id="panelAjustes" hidden>
-
-        <h2>⚙ Ajustes</h2>
-
-        <!-- TABLEROS -->
-        <button class="control" id="abrirTableros">
-            🎨 Tableros
-        </button>
-
-        <div id="opcionesTableros" hidden>
-
-            <h3>Elige tu tablero</h3>
-
-            <div class="opciones-colores">
-
-                <button class="opcion-tablero activo" data-tema="clasico">
-                    <span class="muestra clasico"></span>
-                    Clásico
-                </button>
-
-                <button class="opcion-tablero" data-tema="azul">
-                    <span class="muestra azul"></span>
-                    Azul
-                </button>
-
-                <button class="opcion-tablero" data-tema="morado">
-                    <span class="muestra morado"></span>
-                    Morado
-                </button>
-
-                <button class="opcion-tablero" data-tema="madera">
-                    <span class="muestra madera"></span>
-                    Madera
-                </button>
-
-                <button class="opcion-tablero" data-tema="gris">
-                    <span class="muestra gris"></span>
-                    Gris
-                </button>
-
-                <button class="opcion-tablero" data-tema="rojo">
-                    <span class="muestra rojo"></span>
-                    Rojo
-                </button>
-
+            <div id="movimientos">
+                La partida todavía no ha comenzado.
             </div>
         </div>
 
-        <!-- FICHAS -->
-        <button class="control" id="abrirFichas" style="margin-top:12px;">
-            ♟ Fichas
+        <div class="info" id="informacion">
+            Cargando configuración...
+        </div>
+
+    </div>
+
+    <!-- ZONA DERECHA: CONFIGURACIONES -->
+    <div class="panel-lateral">
+
+        <h2 class="titulo-panel">
+            ⚙ Configuración de partida
+        </h2>
+
+        <div class="configuracion">
+
+            <div class="campo">
+                <label for="modo">Modo de juego</label>
+
+                <select id="modo">
+                    <option value="ai">Jugador vs. computadora</option>
+                    <option value="pvp">Jugador vs. jugador</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="dificultad">Dificultad</label>
+
+                <select id="dificultad">
+                    <option value="easy">Fácil</option>
+                    <option value="medium" selected>Intermedio</option>
+                    <option value="hard">Difícil</option>
+                    <option value="expert">Experto</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="color">Color de tus piezas</label>
+
+                <select id="color">
+                    <option value="random" selected>Aleatorio</option>
+                    <option value="white">Blancas</option>
+                    <option value="black">Negras</option>
+                </select>
+            </div>
+
+        </div>
+
+        <button class="iniciar" id="iniciar">
+            ♟ Iniciar nueva partida
         </button>
 
-        <div id="opcionesFichas" hidden>
+        <button class="iniciar" id="abrirAjustes">
+            ⚙ Personalizar juego
+        </button>
 
-            <h3>Elige tus fichas</h3>
+        <!-- AJUSTES -->
+        <div class="panel-ajustes" id="panelAjustes" hidden>
 
-            <div class="lista-fichas">
+            <h2>Personalización</h2>
 
-                <button class="opcion-ficha activo" data-ficha="clasico">
-                    ♟ Clásico
-                </button>
+            <button class="control" id="abrirTableros">
+                🎨 Tableros
+            </button>
 
-                <button class="opcion-ficha" data-ficha="gotico">
-                    ☠ Gótico
-                </button>
+            <div id="opcionesTableros" hidden>
 
-                <button class="opcion-ficha" data-ficha="galaxia">
-                    ✨ Galaxia
-                </button>
+                <h3>Elige tu tablero</h3>
 
-                <button class="opcion-ficha" data-ficha="dorado">
-                    ♛ Dorado
-                </button>
+                <div class="opciones-colores">
 
-                <button class="opcion-ficha" data-ficha="neon">
-                    ⚡ Neón
-                </button>
+                    <button class="opcion-tablero activo" data-tema="clasico">
+                        <span class="muestra clasico"></span>
+                        Clásico
+                    </button>
 
-                <button class="opcion-ficha" data-ficha="hielo">
-                    ❄ Hielo
-                </button>
+                    <button class="opcion-tablero" data-tema="azul">
+                        <span class="muestra azul"></span>
+                        Azul
+                    </button>
 
-                <button class="opcion-ficha" data-ficha="fuego">
-                    🔥 Fuego
-                </button>
+                    <button class="opcion-tablero" data-tema="morado">
+                        <span class="muestra morado"></span>
+                        Morado
+                    </button>
 
-                <button class="opcion-ficha" data-ficha="esmeralda">
-                    💎 Esmeralda
-                </button>
+                    <button class="opcion-tablero" data-tema="madera">
+                        <span class="muestra madera"></span>
+                        Madera
+                    </button>
 
-                <button class="opcion-ficha" data-ficha="minimalista">
-                    ◈ Minimalista
-                </button>
+                    <button class="opcion-tablero" data-tema="verde">
+                        <span class="muestra verde"></span>
+                        Verde
+                    </button>
 
+                    <button class="opcion-tablero" data-tema="rojo">
+                        <span class="muestra rojo"></span>
+                        Rojo
+                    </button>
+
+                </div>
             </div>
+
+            <button class="control" id="abrirFichas" style="margin-top:12px;">
+                ♟ Fichas
+            </button>
+
+            <div id="opcionesFichas" hidden>
+
+                <h3>Elige tus fichas</h3>
+
+                <div class="lista-fichas">
+
+                    <button class="opcion-ficha activo" data-ficha="clasico">
+                        ♟ Clásico
+                    </button>
+
+                    <button class="opcion-ficha" data-ficha="gotico">
+                        ☠ Gótico
+                    </button>
+
+                    <button class="opcion-ficha" data-ficha="galaxia">
+                        ✨ Galaxia
+                    </button>
+
+                    <button class="opcion-ficha" data-ficha="dorado">
+                        ♛ Dorado
+                    </button>
+
+                    <button class="opcion-ficha" data-ficha="neon">
+                        ⚡ Neón
+                    </button>
+
+                    <button class="opcion-ficha" data-ficha="hielo">
+                        ❄ Hielo
+                    </button>
+
+                    <button class="opcion-ficha" data-ficha="fuego">
+                        🔥 Fuego
+                    </button>
+
+                    <button class="opcion-ficha" data-ficha="esmeralda">
+                        💎 Esmeralda
+                    </button>
+
+                    <button class="opcion-ficha" data-ficha="minimalista">
+                        ◈ Minimalista
+                    </button>
+
+                </div>
+            </div>
+
         </div>
 
-    </div>
-
-    <div class="estado" id="estado">
-        Preparando partida...
-    </div>
-
-    <div class="tablero" id="tablero"></div>
-
-    <div class="controles">
-        <button class="control" id="reiniciar">↻ Reiniciar</button>
-        <button class="control" id="deshacer">↶ Deshacer</button>
-    </div>
-
-    <div class="historial">
-        <h3>📜 Historial de movimientos</h3>
-        <div id="movimientos">
-            La partida todavía no ha comenzado.
-        </div>
-    </div>
-
-    <div class="info" id="informacion">
-        Cargando configuración...
     </div>
 
 </div>
-
 <script type="module">
 
 import { Chess } from
@@ -970,7 +1236,6 @@ function dibujarTablero() {
             casilla.className = "casilla";
             casilla.dataset.square = nombre;
 
-            // Detectar al rey que está en jaque
             if (
                 pieza &&
                 pieza.type === "k" &&
@@ -1411,7 +1676,6 @@ const opcionesTableros =
 const opcionesFichas =
     document.getElementById("opcionesFichas");
 
-// Abrir ajustes
 document.getElementById("abrirAjustes")
 .addEventListener("click", () => {
 
@@ -1419,7 +1683,6 @@ document.getElementById("abrirAjustes")
 
 });
 
-// Abrir tableros
 document.getElementById("abrirTableros")
 .addEventListener("click", () => {
 
@@ -1428,7 +1691,6 @@ document.getElementById("abrirTableros")
 
 });
 
-// Abrir fichas
 document.getElementById("abrirFichas")
 .addEventListener("click", () => {
 
@@ -1437,7 +1699,6 @@ document.getElementById("abrirFichas")
 
 });
 
-// Cambiar tablero
 document.querySelectorAll(".opcion-tablero")
 .forEach(boton => {
 
@@ -1449,7 +1710,7 @@ document.querySelectorAll(".opcion-tablero")
             "tema-azul",
             "tema-morado",
             "tema-madera",
-            "tema-gris",
+            "tema-verde",
             "tema-rojo"
         );
 
@@ -1468,7 +1729,6 @@ document.querySelectorAll(".opcion-tablero")
 
 });
 
-// Cambiar estilo de fichas
 document.querySelectorAll(".opcion-ficha")
 .forEach(boton => {
 
