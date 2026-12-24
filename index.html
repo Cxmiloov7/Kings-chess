@@ -7,2113 +7,1656 @@
 <title>King's Chess</title>
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-    margin: 0;
-    min-height: 100vh;
-    background: #111315;
-    color: #f4f4f4;
-    font-family: Georgia, 'Times New Roman', Times, serif;
-    padding: 22px;
+*{box-sizing:border-box}
+:root{
+ --fondo:#111315;--panel:#202428;--panel2:#171a1d;
+ --borde:#383e43;--texto:#f4f4f4;--suave:#a5abb0;
+ --acento:#d8dadd;--verde:#75a85b;--rojo:#d85c5c;
 }
-
-h1 {
-    margin: 0;
-    font-size: 27px;
-    letter-spacing: 2px;
+body{margin:0;min-height:100vh;background:var(--fondo);color:var(--texto);
+ font-family:Georgia,'Times New Roman',serif;padding:18px}
+button,select{font-family:inherit}
+button{cursor:pointer}
+.encabezado,.contenedor{max-width:1250px;margin:auto}
+.encabezado{margin-bottom:17px}
+h1{margin:0;font-size:27px;letter-spacing:2px}
+.subtitulo{color:#92969a;margin:7px 0 0;font-size:13px}
+.contenedor{
+    display:grid;
+    grid-template-columns:minmax(0, 680px) 310px;
+    justify-content:center;
+    gap:25px;
+    align-items:start;
 }
-
-.subtitulo {
-    color: #92969a;
-    margin: 7px 0 22px;
-    font-size: 13px;
+.zona-tablero,.panel-lateral{background:var(--panel);border:1px solid var(--borde);border-radius:13px;padding:15px;min-width:0}
+.estado{background:var(--panel2);border:1px solid var(--borde);border-radius:8px;padding:12px;text-align:center;font-weight:bold;font-size:14px;margin-bottom:12px}
+.tablero-con-capturas{
+    position:relative;
+    width:100%;
+    max-width:600px;
+    margin:0 auto;
+    padding:27px 0;
 }
-
-.encabezado {
-    max-width: 1450px;
-    margin: auto;
+.tablero{width:100%;display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:4px solid #0b0c0d;border-radius:4px;overflow:hidden;box-shadow:0 8px 25px #0008}
+.casilla{border:0;padding:0;position:relative;display:flex;align-items:center;justify-content:center;min-width:0;aspect-ratio:1}
+.blanca{background:#d7d9db}.negra{background:#777b80}
+.casilla.seleccionada{background:#b9bdc1!important;box-shadow:inset 0 0 0 4px white}
+.casilla.ultimo{box-shadow:inset 0 0 0 4px #ffffffb5}
+.casilla.posible:after{content:"";position:absolute;width:23%;height:23%;border-radius:50%;background:#20202099;pointer-events:none}
+.casilla.captura:after{content:"";position:absolute;inset:3px;border:5px solid #20202099;border-radius:50%;pointer-events:none}
+.casilla.rey-en-jaque{background:radial-gradient(ellipse,#ff333399,#222 75%)!important}
+.casilla.premovimiento{background:#d5c2fa!important;box-shadow:inset 0 0 0 4px #a77bea}
+.pieza{font-family:"Segoe UI Symbol","DejaVu Sans",serif;font-size:clamp(20px,5vw,52px);line-height:1;pointer-events:none;user-select:none;z-index:1;animation:entradaPieza .15s ease-out}
+.blanca-pieza{color:white;text-shadow:-1px -1px 1px #222,1px 1px 2px #222}
+.negra-pieza{color:#151515;text-shadow:0 1px 1px #fff5}
+@keyframes entradaPieza{from{transform:scale(.75);opacity:.5}to{transform:scale(1);opacity:1}}
+.coordenadas{position:absolute;bottom:2px;right:4px;font:10px Arial;color:#333;pointer-events:none}
+.captura-blancas,.captura-negras{position:absolute;z-index:5;background:#17191b;border:1px solid #555b60;border-radius:7px;padding:5px 9px;color:white;font-family:"Segoe UI Symbol",serif;font-size:clamp(12px,2vw,17px);white-space:nowrap;min-height:28px;display:flex;align-items:center;gap:3px;max-width:90%;overflow:hidden}
+.captura-blancas{bottom:0;left:0}.captura-negras{top:0;right:0}
+.orientacion-invertida .captura-blancas{top:0;right:0;bottom:auto;left:auto}
+.orientacion-invertida .captura-negras{bottom:0;left:0;top:auto;right:auto}
+.puntos-captura{font:12px Arial;color:#d5d8db;margin-left:3px}
+.tablero.tema-azul .blanca{background:#dee3e6}.tablero.tema-azul .negra{background:#537b9b}
+.tablero.tema-morado .blanca{background:#e8d8f5}.tablero.tema-morado .negra{background:#8064a9}
+.tablero.tema-madera .blanca{background:#e8c99b}.tablero.tema-madera .negra{background:#9b633d}
+.tablero.tema-verde .blanca{background:#f0d9b5}.tablero.tema-verde .negra{background:#769656}
+.tablero.tema-rojo .blanca{background:#f2caca}.tablero.tema-rojo .negra{background:#a83c3c}
+.tablero.fichas-gotico .pieza{font-family:Georgia,serif;filter:contrast(1.4) brightness(.85);text-shadow:0 0 5px #8b0000}
+.tablero.fichas-galaxia .pieza{filter:saturate(2);text-shadow:0 0 5px #8b5cf6,0 0 10px #00cfff}
+.tablero.fichas-dorado .pieza{color:#d9ad45!important;text-shadow:0 0 5px #fff0a0}
+.tablero.fichas-neon .pieza{filter:brightness(1.3);text-shadow:0 0 5px #00ffff}
+.tablero.fichas-hielo .pieza{color:#a9eaff!important;text-shadow:0 0 7px white}
+.tablero.fichas-fuego .pieza{color:#ff9d35!important;text-shadow:0 0 7px #ff4500}
+.tablero.fichas-esmeralda .pieza{color:#36d69a!important;text-shadow:0 0 7px #00ff80}
+.tablero.fichas-minimalista .pieza{filter:grayscale(1);text-shadow:none}
+.barra-evaluacion-wrap{display:flex;align-items:center;gap:9px;margin:13px auto 0;max-width:680px}
+.barra-evaluacion{height:12px;flex:1;background:#222;border:1px solid #555;border-radius:20px;overflow:hidden;display:flex}
+.eval-blancas{height:100%;width:50%;background:#eee;transition:width .5s}
+.eval-negras{height:100%;flex:1;background:#444;transition:width .5s}
+.eval-texto{font:12px Arial;color:#c7cbd0;min-width:42px;text-align:right}
+.reloj-contenedor{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 auto 12px;max-width:680px}
+.reloj{background:#151719;border:1px solid #41474c;border-radius:8px;padding:10px;text-align:center}
+.reloj.activo{border-color:#e6e6e6;box-shadow:0 0 0 1px #e6e6e644}
+.reloj small{display:block;color:var(--suave);font:11px Arial;margin-bottom:5px}
+.reloj strong{font: bold 25px Arial;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.controles{display:flex;gap:9px;margin-top:12px}
+.control,.iniciar,.opcion-tablero,.opcion-ficha,.pestana{border:1px solid #484e53;border-radius:8px;background:#353a3f;color:white;padding:11px 9px;font-weight:bold;transition:.2s}
+.control{flex:1}.control:hover,.opcion-tablero:hover,.opcion-ficha:hover,.pestana:hover{background:#4b5258}
+.control:disabled{opacity:.4;cursor:not-allowed}
+.iniciar{width:100%;background:#e5e5e5;color:#17191b;border-color:#eee;padding:13px;margin-bottom:9px}
+.iniciar:hover{background:white;transform:translateY(-1px)}
+.titulo-panel{font-size:18px;margin:0 0 15px}
+.configuracion{display:flex;flex-direction:column;gap:12px;margin-bottom:13px}
+.campo{display:flex;flex-direction:column;gap:7px}
+.campo label{font: bold 11px Arial;color:#bfc2c5;text-transform:uppercase;letter-spacing:.6px}
+select{width:100%;padding:11px;border-radius:8px;border:1px solid #494e52;background:#17191b;color:white;font-size:13px}
+.historial,.panel-ajustes,.bloque-herramienta{margin-top:13px;background:#17191b;border:1px solid #393f44;padding:13px;border-radius:9px}
+.historial h3,.bloque-herramienta h3{margin:0 0 10px;font-size:14px}
+#movimientos{max-height:130px;overflow:auto;color:#ccc;font:13px/1.9 Arial;overflow-wrap:anywhere}
+.info{margin-top:12px;color:#9da1a5;font:12px/1.5 Arial;text-align:center}
+.panel-ajustes h2{font-size:16px;margin:0 0 12px}
+.panel-ajustes h3{font-size:12px;margin:12px 0 8px}
+.panel-ajustes[hidden],#opcionesTableros[hidden],#opcionesFichas[hidden]{display:none}
+.opciones-colores,.lista-fichas{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:9px}
+.opcion-tablero{display:flex;align-items:center;gap:7px;font-size:11px;padding:8px}
+.opcion-tablero.activo,.opcion-ficha.activo{border-color:white;background:#45494d}
+.muestra{width:27px;height:27px;flex-shrink:0;border-radius:5px;background:linear-gradient(135deg,var(--claro) 50%,var(--oscuro) 50%)}
+.muestra.clasico{--claro:#d7d9db;--oscuro:#777b80}.muestra.azul{--claro:#dee3e6;--oscuro:#537b9b}
+.muestra.morado{--claro:#e8d8f5;--oscuro:#8064a9}.muestra.madera{--claro:#e8c99b;--oscuro:#9b633d}
+.muestra.verde{--claro:#f0d9b5;--oscuro:#769656}.muestra.rojo{--claro:#f2caca;--oscuro:#a83c3c}
+.opcion-ficha{font-size:11px;padding:10px 4px}
+.pestanas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+.pestana{font-size:12px;padding:10px 4px}
+.pestana.activa{background:#e5e5e5;color:#111;border-color:white}
+.vista-herramienta[hidden]{display:none}
+.boton-secundario{background:#343a3f;border:1px solid #555d63;color:white;border-radius:7px;padding:10px;width:100%;margin-top:8px}
+.resultado{font:12px/1.6 Arial;color:#c9cdd1;white-space:pre-wrap;max-height:220px;overflow:auto}
+.etiqueta{font:11px Arial;color:#aeb4b9}
+.puzzle-opciones{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.puzzle-opciones button{background:#30363a;color:white;border:1px solid #555;border-radius:7px;padding:10px}
+.aviso{font:11px/1.5 Arial;color:#9da1a5;margin-top:8px}
+@media(max-width:850px){
+ body{padding:14px 9px}.contenedor{display:flex;flex-direction:column;max-width:650px}
+ .zona-tablero,.panel-lateral{width:100%}.panel-lateral{order:2}.zona-tablero{order:1}
+ .configuracion{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tablero-con-capturas{padding:26px 0}
 }
-
-.contenedor {
-    max-width: 1450px;
-    margin: auto;
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(290px, .8fr);
-    gap: 22px;
-    align-items: start;
+@media(max-width:420px){
+ .configuracion{grid-template-columns:1fr}.zona-tablero{padding:9px}.panel-lateral{padding:12px}
+ .reloj strong{font-size:21px}.controles{gap:6px}.control{font-size:12px;padding:10px 4px}
 }
-
-.zona-tablero {
-    background: #222528;
-    border: 1px solid #383c40;
-    border-radius: 13px;
-    padding: 17px;
+@media(min-width:851px){
+ body{padding:15px 20px}
+ .tablero-con-capturas .tablero{
+    width:min(100%,600px,calc(100vh - 290px));
+ }
 }
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 
-.estado {
-    background: #17191b;
-    border: 1px solid #383c40;
-    border-radius: 8px;
-    padding: 13px;
-    margin: 0 0 15px;
-    text-align: center;
-    font-weight: bold;
-    font-size: 15px;
-}
+@media(min-width:851px){
+    .zona-tablero{
+        text-align:center;
+    }
 
-.tablero {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    aspect-ratio: 1;
-    border: 4px solid #111;
-    border-radius: 4px;
-    overflow: hidden;
-    box-shadow: 0 8px 25px #0008;
-}
+    .tablero-con-capturas{
+        max-width:680px;
+        margin-left:auto;
+        margin-right:auto;
+    }
 
-.tablero-con-capturas {
-    position: relative;
-    width: 100%;
-    max-width: 680px;
-    margin: 0 auto;
-    padding: 27px 0;
-}
-
-.tablero-con-capturas .tablero {
-    width: 100%;
-    margin: 0 auto;
-}
-
-.captura-blancas,
-.captura-negras {
-    position: absolute;
-    z-index: 5;
-    background: #17191b;
-    border: 1px solid #555b60;
-    border-radius: 7px;
-    padding: 5px 9px;
-    color: white;
-    font-family: "Segoe UI Symbol", "DejaVu Sans", serif;
-    font-size: clamp(13px, 2vw, 18px);
-    font-weight: bold;
-    white-space: nowrap;
-    min-height: 30px;
-    display: flex;
-    align-items: center;
-    gap: 3px;
-    box-shadow: 0 3px 8px #0008;
-    max-width: 90%;
-}
-
-.captura-blancas {
-    bottom: 0;
-    left: 0;
-}
-
-.captura-negras {
-    top: 0;
-    right: 0;
-}
-
-.tablero-con-capturas.orientacion-invertida .captura-blancas {
-    top: 0;
-    right: 0;
-    bottom: auto;
-    left: auto;
-}
-
-.tablero-con-capturas.orientacion-invertida .captura-negras {
-    bottom: 0;
-    left: 0;
-    top: auto;
-    right: auto;
-}
-
-.puntos-captura {
-    color: #d5d8db;
-    font-family: Arial, sans-serif;
-    font-size: 12px;
-    margin-left: 3px;
-    white-space: nowrap;
-}
-
-.casilla {
-    border: none;
-    padding: 0;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    aspect-ratio: 1;
-    min-width: 0;
-}
-
-.blanca { background: #d7d9db; }
-.negra { background: #777b80; }
-
-.casilla.seleccionada {
-    background: #b9bdc1;
-    box-shadow: inset 0 0 0 4px white;
-}
-
-.casilla.premovimiento {
-    background: #d5c2fa !important;
-    box-shadow: inset 0 0 0 4px #a77bea;
-}
-
-.casilla.rey-en-jaque {
-    background: radial-gradient(
-        ellipse at center,
-        #ffffff30 15%,
-        #22222299 65%,
-        #000000e6 100%
-    ) !important;
-    box-shadow: inset 0 0 25px #fff8;
-}
-
-.casilla.rey-en-jaque.ultimo {
-    box-shadow: inset 0 0 25px #fff8, inset 0 0 0 5px white;
-}
-
-.casilla.ultimo {
-    box-shadow: inset 0 0 0 4px #ffffffb5;
-}
-
-/* TEMAS */
-
-.tablero.tema-azul .blanca { background: #dee3e6; }
-.tablero.tema-azul .negra { background: #537b9b; }
-
-.tablero.tema-morado .blanca { background: #e8d8f5; }
-.tablero.tema-morado .negra { background: #8064a9; }
-
-.tablero.tema-madera .blanca { background: #e8c99b; }
-.tablero.tema-madera .negra { background: #9b633d; }
-
-.tablero.tema-verde .blanca { background: #f0d9b5; }
-.tablero.tema-verde .negra { background: #769656; }
-
-.tablero.tema-rojo .blanca { background: #f2caca; }
-.tablero.tema-rojo .negra { background: #a83c3c; }
-
-/* PIEZAS */
-
-.pieza {
-    font-family: "Segoe UI Symbol", "DejaVu Sans", serif;
-    font-size: clamp(20px, 4.5vw, 52px);
-    line-height: 1;
-    pointer-events: none;
-    user-select: none;
-    display: block;
-    max-width: 100%;
-}
-
-.blanca-pieza {
-    color: white;
-    text-shadow: -1px -1px 1px #222, 1px 1px 2px #222;
-}
-
-.negra-pieza {
-    color: #151515;
-    text-shadow: 0 1px 1px #fff5;
-}
-
-@media (min-width: 851px) {
-    .pieza {
-        font-size: clamp(24px, 4vw, 52px);
+    .tablero-con-capturas .tablero{
+        width:min(100%, 520px, calc(100vh - 290px));
+        margin-left:auto;
+        margin-right:auto;
     }
 }
 
-@media (max-width: 850px) {
-    .pieza {
-        font-size: clamp(20px, 7vw, 43px);
-    }
-}
-
-/* ESTILOS DE FICHAS */
-
-.tablero.fichas-gotico .pieza {
-    font-family: Georgia, serif;
-    filter: contrast(1.4) brightness(.85);
-    text-shadow: 0 0 4px #8b0000, 0 0 8px #500000;
-}
-
-.tablero.fichas-galaxia .pieza {
-    filter: saturate(2) contrast(1.2);
-    text-shadow: 0 0 4px #8b5cf6, 0 0 10px #00cfff;
-}
-
-.tablero.fichas-dorado .pieza {
-    color: #d9ad45 !important;
-    filter: sepia(.7) saturate(1.8);
-    text-shadow: 0 0 3px #fff0a0, 0 0 9px #b8860b;
-}
-
-.tablero.fichas-neon .pieza {
-    filter: brightness(1.3);
-    text-shadow: 0 0 4px #00ffff, 0 0 10px #00ffff;
-}
-
-.tablero.fichas-hielo .pieza {
-    color: #a9eaff !important;
-    filter: saturate(1.3);
-    text-shadow: 0 0 5px white, 0 0 12px #00bfff;
-}
-
-.tablero.fichas-fuego .pieza {
-    color: #ff9d35 !important;
-    filter: saturate(1.5);
-    text-shadow: 0 0 5px #ff4500, 0 0 12px #ff0000;
-}
-
-.tablero.fichas-esmeralda .pieza {
-    color: #36d69a !important;
-    text-shadow: 0 0 5px #00ff80, 0 0 10px #006b45;
-}
-
-.tablero.fichas-minimalista .pieza {
-    text-shadow: none;
-    filter: grayscale(1);
-    font-weight: 400;
-}
-
-.casilla.posible::after {
-    content: "";
-    position: absolute;
-    width: 23%;
-    height: 23%;
-    border-radius: 50%;
-    background: #20202099;
-    pointer-events: none;
-}
-
-.casilla.captura::after {
-    content: "";
-    position: absolute;
-    inset: 3px;
-    border: 5px solid #20202099;
-    border-radius: 50%;
-    pointer-events: none;
-}
-
-.coordenadas {
-    position: absolute;
-    bottom: 2px;
-    right: 4px;
-    font-size: 10px;
-    color: #333;
-    pointer-events: none;
-}
-
-/* PANEL LATERAL */
-
-.panel-lateral {
-    background: #222528;
-    border: 1px solid #383c40;
-    border-radius: 13px;
-    padding: 19px;
-}
-
-.titulo-panel {
-    font-size: 19px;
-    font-weight: bold;
-    margin: 0 0 18px;
-}
-
-.configuracion {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    margin-bottom: 17px;
-}
-
-.campo {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.campo label {
-    font-size: 12px;
-    color: #bfc2c5;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: .6px;
-}
-
-select {
-    width: 100%;
-    padding: 13px;
-    border-radius: 8px;
-    border: 1px solid #494e52;
-    background: #17191b;
-    color: white;
-    font-size: 14px;
-    outline: none;
-}
-
-select:focus { border-color: #ddd; }
-
-button { font-family: inherit; }
-
-.iniciar {
-    width: 100%;
-    padding: 15px;
-    margin-bottom: 12px;
-    border: 1px solid #eee;
-    border-radius: 8px;
-    background: #e5e5e5;
-    color: #17191b;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.iniciar:hover {
-    background: white;
-    transform: translateY(-1px);
-}
-
-.controles {
-    display: flex;
-    gap: 10px;
-    margin-top: 15px;
-}
-
-.control {
-    flex: 1;
-    padding: 12px 8px;
-    border: 1px solid #484d51;
-    border-radius: 8px;
-    background: #35393d;
-    color: white;
-    font-weight: bold;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.control:hover { background: #4b5055; }
-
-.control:disabled {
-    opacity: .4;
-    cursor: not-allowed;
-}
-
-/* HISTORIAL */
-
-.historial {
-    margin-top: 17px;
-    background: #17191b;
-    border: 1px solid #393d41;
-    padding: 14px;
-    border-radius: 9px;
-}
-
-.historial h3 {
-    margin-top: 0;
-    font-size: 14px;
-}
-
-#movimientos {
-    max-height: 150px;
-    overflow-y: auto;
-    color: #ccc;
-    font-size: 13px;
-    line-height: 1.9;
-    overflow-wrap: anywhere;
-}
-
-.info {
-    margin-top: 15px;
-    color: #9da1a5;
-    font-size: 12px;
-    text-align: center;
-    line-height: 1.5;
-}
-
-/* AJUSTES */
-
-.panel-ajustes {
-    background: #17191b;
-    padding: 15px;
-    margin-bottom: 15px;
-    border-radius: 9px;
-    border: 1px solid #42474b;
-}
-
-.panel-ajustes h2 {
-    margin-top: 0;
-    text-align: center;
-}
-
-.panel-ajustes h3 {
-    margin-bottom: 12px;
-    font-size: 13px;
-}
-
-.panel-ajustes[hidden],
-#opcionesTableros[hidden],
-#opcionesFichas[hidden] {
-    display: none;
-}
-
-.opciones-colores,
-.lista-fichas {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 9px;
-}
-
-.opcion-tablero {
-    background: #292d30;
-    color: white;
-    border: 1px solid #4a4f53;
-    border-radius: 8px;
-    padding: 9px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 12px;
-}
-
-.opcion-tablero.activo,
-.opcion-ficha.activo {
-    border-color: white;
-    background: #45494d;
-}
-
-.muestra {
-    width: 32px;
-    height: 32px;
-    flex-shrink: 0;
-    border-radius: 5px;
-    background: linear-gradient(135deg, var(--claro) 50%, var(--oscuro) 50%);
-}
-
-.muestra.clasico { --claro:#d7d9db; --oscuro:#777b80; }
-.muestra.azul { --claro:#dee3e6; --oscuro:#537b9b; }
-.muestra.morado { --claro:#e8d8f5; --oscuro:#8064a9; }
-.muestra.madera { --claro:#e8c99b; --oscuro:#9b633d; }
-.muestra.verde { --claro:#f0d9b5; --oscuro:#769656; }
-.muestra.rojo { --claro:#f2caca; --oscuro:#a83c3c; }
-
-.opcion-ficha {
-    background: #292d30;
-    color: white;
-    border: 1px solid #4a4f53;
-    border-radius: 8px;
-    padding: 12px 5px;
-    cursor: pointer;
-    font-size: 12px;
-}
-
-.opcion-ficha:hover { background: #41464a; }
-
-#opcionesFichas {
-    margin-top: 12px;
-    padding: 12px;
-    background: #222528;
-    border-radius: 9px;
-}
-
-/* MÓVILES */
-
-@media(max-width: 850px) {
-
-    body { padding: 17px 10px; }
-
-    .contenedor {
-        grid-template-columns: 1fr;
-        max-width: 650px;
-    }
-
-    .panel-lateral { order: 2; }
-    .zona-tablero { order: 1; }
-
-    .configuracion {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .tablero-con-capturas {
-        width: 100%;
-        max-width: 650px;
-        padding: 26px 0;
-    }
-
-    .captura-blancas,
-    .captura-negras {
-        padding: 5px 7px;
-        font-size: 15px;
-    }
-}
-
-@media(max-width: 400px) {
-
-    .configuracion { grid-template-columns: 1fr; }
-
-    .zona-tablero { padding: 9px; }
-    .panel-lateral { padding: 13px; }
-
-    .tablero-con-capturas { padding: 25px 0; }
-
-    .captura-blancas,
-    .captura-negras {
-        font-size: 13px;
-        padding: 4px 6px;
-    }
-}
-
-/* DISTRIBUCIÓN DE ESCRITORIO */
-
-@media (min-width: 851px) {
-
-    body {
-        min-height: 100vh;
-        padding: 15px 20px;
-        overflow-x: hidden;
-    }
-
-    .encabezado {
-        width: 100%;
-        max-width: 1100px;
-        margin: 0 auto 15px;
-    }
-
-    .contenedor {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 300px;
-        gap: 20px;
-        width: 100%;
-        max-width: 1100px;
-        margin: 0 auto;
-        padding: 0;
-        align-items: start;
-    }
-
-    .zona-tablero,
-    .panel-lateral,
-    .estado,
-    .tablero,
-    .controles,
-    .historial,
-    .info,
-    .configuracion,
-    .iniciar,
-    .panel-ajustes {
-        min-width: 0;
-    }
-
-    .zona-tablero {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        padding: 12px;
-    }
-
-    .estado {
-        width: 100%;
-        margin-bottom: 12px;
-    }
-
-    .tablero-con-capturas {
-        width: 100%;
-        max-width: 680px;
-    }
-
-    .tablero-con-capturas .tablero {
-        display: grid;
-        grid-template-columns: repeat(8, minmax(0, 1fr));
-        grid-template-rows: repeat(8, minmax(0, 1fr));
-        width: min(100%, 680px, calc(100vh - 315px));
-        height: auto;
-        aspect-ratio: 1 / 1;
-        flex: none;
-        margin: 0 auto;
-        padding: 0;
-    }
-
-    .casilla {
-        width: 100%;
-        height: 100%;
-        min-width: 0;
-        min-height: 0;
-        aspect-ratio: auto;
-    }
-
-    .panel-lateral {
-        display: block;
-        width: 100%;
-        padding: 16px;
-    }
-
-    .configuracion {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        gap: 13px;
-        margin-bottom: 15px;
-        padding: 0;
-        background: transparent;
-    }
-
-    .campo { width: 100%; }
-
-    .iniciar {
-        display: block;
-        width: 100%;
-        margin: 0 0 10px;
-    }
-
-    #abrirAjustes { width: 100%; }
-
-    .panel-ajustes {
-        width: 100%;
-        margin-top: 12px;
-    }
-
-    .controles {
-        display: flex;
-        width: 100%;
-        margin-top: 12px;
-    }
-
-    .historial {
-        width: 100%;
-        margin-top: 12px;
-    }
-
-    .info {
-        width: 100%;
-        margin-top: 10px;
-    }
-}
-
-/* MONITORES DE POCA ALTURA */
-
-@media (min-width: 851px) and (max-height: 750px) {
-
-    .tablero-con-capturas .tablero {
-        width: min(100%, 560px, calc(100vh - 305px));
-    }
-
-    .zona-tablero,
-    .panel-lateral {
-        padding: 10px;
-    }
-
-    .configuracion { gap: 9px; }
-
-    .iniciar,
-    .control {
-        padding: 10px;
-    }
-
-    #movimientos { max-height: 75px; }
-}
-
-@media (max-width: 850px) {
-
-    .contenedor {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-    }
-
-    .zona-tablero,
-    .panel-lateral {
-        width: 100%;
-    }
-
-    .tablero-con-capturas .tablero {
-        width: 100%;
-        max-width: 650px;
-        aspect-ratio: 1 / 1;
-    }
-}
 </style>
 </head>
 
 <body>
+<header class="encabezado">
+ <h1>♟ King's Chess ♟</h1>
+ <p class="subtitulo">Juega, analiza y mejora tu ajedrez</p>
+</header>
 
-<div class="encabezado">
-    <h1>♟ King's Chess ♟</h1>
-    <p class="subtitulo">
-        Desafía a tus amigos o a la inteligencia artificial
-    </p>
-</div>
+<main class="contenedor">
+ <section class="zona-tablero">
+  <div class="estado" id="estado">Preparando partida...</div>
 
-<div class="contenedor">
+  <div class="reloj-contenedor">
+   <div class="reloj" id="relojNegras">
+    <small>NEGRAS</small><strong id="tiempoNegras">10:00</strong>
+   </div>
+   <div class="reloj activo" id="relojBlancas">
+    <small>BLANCAS</small><strong id="tiempoBlancas">10:00</strong>
+   </div>
+  </div>
 
-    <div class="zona-tablero">
+  <div class="tablero-con-capturas" id="zonaCapturas">
+   <div class="captura-blancas" id="capturasBlancas">—</div>
+   <div class="tablero" id="tablero"></div>
+   <div class="captura-negras" id="capturasNegras">—</div>
+  </div>
 
-        <div class="estado" id="estado">
-            Preparando partida...
-        </div>
+  <div class="barra-evaluacion-wrap">
+   <span class="eval-texto" id="evalTexto">0.0</span>
+   <div class="barra-evaluacion">
+    <div class="eval-blancas" id="evalBlancas"></div>
+    <div class="eval-negras" id="evalNegras"></div>
+   </div>
+   <span class="etiqueta">Evaluación</span>
+  </div>
 
-        <div class="tablero-con-capturas">
+  <div class="controles">
+   <button class="control" id="reiniciar">↻ Reiniciar</button>
+   <button class="control" id="deshacer">↶ Deshacer</button>
+   <button class="control" id="cancelarPremovimientos">✕ Premoves</button>
+  </div>
 
-            <div class="captura-blancas" id="capturasBlancas">—</div>
+  <div class="historial">
+   <h3>📜 Historial de movimientos</h3>
+   <div id="movimientos">La partida todavía no ha comenzado.</div>
+  </div>
+  <div class="info" id="informacion">Cargando Stockfish...</div>
+ </section>
 
-            <div class="tablero" id="tablero"></div>
+ <aside class="panel-lateral">
+  <h2 class="titulo-panel">⚙ Configuración de partida</h2>
 
-            <div class="captura-negras" id="capturasNegras">—</div>
+  <div class="configuracion">
+   <div class="campo">
+    <label for="modo">Modo de juego</label>
+    <select id="modo">
+     <option value="ai">Jugador vs. computadora</option>
+     <option value="pvp">Jugador vs. jugador</option>
+    </select>
+   </div>
+   <div class="campo">
+    <label for="dificultad">Dificultad</label>
+    <select id="dificultad">
+     <option value="easy">Fácil</option>
+     <option value="medium" selected>Intermedio</option>
+     <option value="hard">Difícil</option>
+     <option value="expert">Experto</option>
+    </select>
+   </div>
+   <div class="campo">
+    <label for="color">Color de tus piezas</label>
+    <select id="color">
+     <option value="random" selected>Aleatorio</option>
+     <option value="white">Blancas</option>
+     <option value="black">Negras</option>
+    </select>
+   </div>
+   <div class="campo">
+    <label for="tiempoPartida">Tiempo por jugador</label>
+    <select id="tiempoPartida">
+     <option value="1">1 minuto</option>
+     <option value="3">3 minutos</option>
+     <option value="5">5 minutos</option>
+     <option value="10" selected>10 minutos</option>
+     <option value="15">15 minutos</option>
+    </select>
+   </div>
+  </div>
 
-        </div>
+  <button class="iniciar" id="iniciar">♟ Iniciar nueva partida</button>
+  <button class="iniciar" id="abrirAjustes">⚙ Personalizar juego</button>
 
-        <div class="controles">
-            <button class="control" id="reiniciar">↻ Reiniciar</button>
-            <button class="control" id="deshacer">↶ Deshacer</button>
-        </div>
-
-        <div class="historial">
-            <h3>📜 Historial de movimientos</h3>
-            <div id="movimientos">
-                La partida todavía no ha comenzado.
-            </div>
-        </div>
-
-        <div class="info" id="informacion">
-            Cargando configuración...
-        </div>
-
+  <div class="panel-ajustes" id="panelAjustes" hidden>
+   <h2>Personalización</h2>
+   <button class="control" id="abrirTableros">🎨 Tableros</button>
+   <div id="opcionesTableros" hidden>
+    <h3>Elige tu tablero</h3>
+    <div class="opciones-colores">
+     <button class="opcion-tablero activo" data-tema="clasico"><span class="muestra clasico"></span>Clásico</button>
+     <button class="opcion-tablero" data-tema="azul"><span class="muestra azul"></span>Azul</button>
+     <button class="opcion-tablero" data-tema="morado"><span class="muestra morado"></span>Morado</button>
+     <button class="opcion-tablero" data-tema="madera"><span class="muestra madera"></span>Madera</button>
+     <button class="opcion-tablero" data-tema="verde"><span class="muestra verde"></span>Verde</button>
+     <button class="opcion-tablero" data-tema="rojo"><span class="muestra rojo"></span>Rojo</button>
     </div>
-
-    <div class="panel-lateral">
-
-        <h2 class="titulo-panel">⚙ Configuración de partida</h2>
-
-        <div class="configuracion">
-
-            <div class="campo">
-                <label for="modo">Modo de juego</label>
-                <select id="modo">
-                    <option value="ai">Jugador vs. computadora</option>
-                    <option value="pvp">Jugador vs. jugador</option>
-                </select>
-            </div>
-
-            <div class="campo">
-                <label for="dificultad">Dificultad</label>
-                <select id="dificultad">
-                    <option value="easy">Fácil</option>
-                    <option value="medium" selected>Intermedio</option>
-                    <option value="hard">Difícil</option>
-                    <option value="expert">Experto</option>
-                </select>
-            </div>
-
-            <div class="campo">
-                <label for="color">Color de tus piezas</label>
-                <select id="color">
-                    <option value="random" selected>Aleatorio</option>
-                    <option value="white">Blancas</option>
-                    <option value="black">Negras</option>
-                </select>
-            </div>
-
-        </div>
-
-        <button class="iniciar" id="iniciar">
-            ♟ Iniciar nueva partida
-        </button>
-
-        <button class="iniciar" id="abrirAjustes">
-            ⚙ Personalizar juego
-        </button>
-
-        <div class="panel-ajustes" id="panelAjustes" hidden>
-
-            <h2>Personalización</h2>
-
-            <button class="control" id="abrirTableros">
-                🎨 Tableros
-            </button>
-
-            <div id="opcionesTableros" hidden>
-
-                <h3>Elige tu tablero</h3>
-
-                <div class="opciones-colores">
-
-                    <button class="opcion-tablero activo" data-tema="clasico">
-                        <span class="muestra clasico"></span> Clásico
-                    </button>
-
-                    <button class="opcion-tablero" data-tema="azul">
-                        <span class="muestra azul"></span> Azul
-                    </button>
-
-                    <button class="opcion-tablero" data-tema="morado">
-                        <span class="muestra morado"></span> Morado
-                    </button>
-
-                    <button class="opcion-tablero" data-tema="madera">
-                        <span class="muestra madera"></span> Madera
-                    </button>
-
-                    <button class="opcion-tablero" data-tema="verde">
-                        <span class="muestra verde"></span> Verde
-                    </button>
-
-                    <button class="opcion-tablero" data-tema="rojo">
-                        <span class="muestra rojo"></span> Rojo
-                    </button>
-
-                </div>
-            </div>
-
-            <button class="control" id="abrirFichas" style="margin-top:12px;">
-                ♟ Fichas
-            </button>
-
-            <div id="opcionesFichas" hidden>
-
-                <h3>Elige tus fichas</h3>
-
-                <div class="lista-fichas">
-
-                    <button class="opcion-ficha activo" data-ficha="clasico">♟ Clásico</button>
-                    <button class="opcion-ficha" data-ficha="gotico">☠ Gótico</button>
-                    <button class="opcion-ficha" data-ficha="galaxia">✨ Galaxia</button>
-                    <button class="opcion-ficha" data-ficha="dorado">♛ Dorado</button>
-                    <button class="opcion-ficha" data-ficha="neon">⚡ Neón</button>
-                    <button class="opcion-ficha" data-ficha="hielo">❄ Hielo</button>
-                    <button class="opcion-ficha" data-ficha="fuego">🔥 Fuego</button>
-                    <button class="opcion-ficha" data-ficha="esmeralda">💎 Esmeralda</button>
-                    <button class="opcion-ficha" data-ficha="minimalista">◈ Minimalista</button>
-
-                </div>
-            </div>
-
-        </div>
-
+   </div>
+   <button class="control" id="abrirFichas" style="margin-top:10px">♟ Fichas</button>
+   <div id="opcionesFichas" hidden>
+    <h3>Elige tus fichas</h3>
+    <div class="lista-fichas">
+     <button class="opcion-ficha activo" data-ficha="clasico">♟ Clásico</button>
+     <button class="opcion-ficha" data-ficha="gotico">☠ Gótico</button>
+     <button class="opcion-ficha" data-ficha="galaxia">✨ Galaxia</button>
+     <button class="opcion-ficha" data-ficha="dorado">♛ Dorado</button>
+     <button class="opcion-ficha" data-ficha="neon">⚡ Neón</button>
+     <button class="opcion-ficha" data-ficha="hielo">❄ Hielo</button>
+     <button class="opcion-ficha" data-ficha="fuego">🔥 Fuego</button>
+     <button class="opcion-ficha" data-ficha="esmeralda">💎 Esmeralda</button>
+     <button class="opcion-ficha" data-ficha="minimalista">◈ Minimalista</button>
     </div>
+   </div>
+  </div>
 
-</div>
+  <nav class="pestanas">
+   <button class="pestana activa" data-vista="jugar">♟ Jugar</button>
+   <button class="pestana" data-vista="analizar">📊 Analizar</button>
+   <button class="pestana" data-vista="entrenar">🎯 Entrenar</button>
+  </nav>
+
+  <section class="bloque-herramienta vista-herramienta" id="vistaJugar">
+   <h3>Partida en curso</h3>
+   <div class="resultado" id="estadoHerramienta">Juega una partida para comenzar.</div>
+   <button class="boton-secundario" id="activarSonidos">🔊 Sonidos activados</button>
+  </section>
+
+  <section class="bloque-herramienta vista-herramienta" id="vistaAnalizar" hidden>
+   <h3>Análisis de partida</h3>
+   <p class="aviso">Stockfish revisará las posiciones de la partida y estimará la calidad de las jugadas. El análisis puede tardar según la cantidad de movimientos y la velocidad del dispositivo.</p>
+   <button class="iniciar" id="analizarPartida">🔍 Analizar partida</button>
+   <button class="boton-secundario" id="detenerAnalisis">Detener análisis</button>
+   <div class="resultado" id="resultadoAnalisis">Todavía no se ha analizado ninguna partida.</div>
+  </section>
+
+  <section class="bloque-herramienta vista-herramienta" id="vistaEntrenar" hidden>
+   <h3>Entrenamiento de ajedrez</h3>
+   <p class="aviso">Resuelve posiciones de práctica. Encuentra la jugada que da jaque mate.</p>
+   <div class="resultado" id="textoPuzzle">Selecciona un desafío para comenzar.</div>
+   <div class="puzzle-opciones">
+    <button id="puzzleAnterior">← Anterior</button>
+    <button id="puzzleSiguiente">Siguiente →</button>
+   </div>
+   <button class="iniciar" id="mostrarSolucion" style="margin-top:10px">Mostrar solución</button>
+   <div class="resultado" id="resultadoPuzzle"></div>
+  </section>
+ </aside>
+</main>
 
 <script type="module">
+    // ============================================
+// KING'S CHESS - SISTEMA PRINCIPAL
+// ============================================
 
 import { Chess } from
 "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js";
 
-// ===================================
-// 1. CONFIGURACIÓN
-// ===================================
+const STOCKFISH_URL = "./stockfish/stockfish-19-lite-single.js";
 
-const STOCKFISH_URL =
-"./stockfish/stockfish-19-lite-single.js";
+const $ = id => document.getElementById(id);
 
-const tablero = document.getElementById("tablero");
-const estado = document.getElementById("estado");
-const historial = document.getElementById("movimientos");
-const informacion = document.getElementById("informacion");
+const tablero = $("tablero");
+const estado = $("estado");
+const historial = $("movimientos");
+const informacion = $("informacion");
 
 const simbolos = {
-    wk: "♔", wq: "♕", wr: "♖",
-    wb: "♗", wn: "♘", wp: "♙",
-    bk: "♚", bq: "♛", br: "♜",
-    bb: "♝", bn: "♞", bp: "♟"
+ wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",
+ bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"
 };
 
 const niveles = {
-    easy:   { skill: 0, depth: 2 },
-    medium: { skill: 3, depth: 5 },
-    hard:   { skill: 8, depth: 13 },
-    expert: { skill: 20, depth: 16 }
+ easy:{skill:0,depth:2},
+ medium:{skill:3,depth:5},
+ hard:{skill:8,depth:13},
+ expert:{skill:20,depth:16}
 };
 
 let juego = new Chess();
-
 let modo = "ai";
 let colorJugador = "w";
 let colorIA = "b";
-
 let seleccionada = null;
 let posibles = [];
 let ultimoMovimiento = null;
-
-// Cola de premovimientos
-let premovimientos = [];
 
 let motor = null;
 let motorListo = false;
 let motorIniciado = false;
 let pensando = false;
 let partidaActiva = false;
-
 let temporizadorIA = null;
 let idPartida = 0;
 
-// ===================================
-// 2. INICIAR STOCKFISH
-// ===================================
+let premovimiento = null;
+
+// Reloj
+let tiempoInicial = 600;
+let tiempos = {w:600,b:600};
+let relojActivo = false;
+let intervaloReloj = null;
+let ultimoTick = 0;
+
+// Sonidos
+let sonidosActivos = true;
+let contextoAudio = null;
+
+// Evaluación y análisis
+let motorAnalisis = null;
+let analisisListo = false;
+let analisisIniciado = false;
+let evaluacionOcupada = false;
+let ultimaFenEvaluada = "";
+let evaluacionPendiente = "";
+let analisisPartidaActivo = false;
+let posicionesAnalisis = [];
+let indiceAnalisis = 0;
+let resultadosAnalisis = [];
+let evaluacionActual = 0;
+let ultimoCp = 0;
+let fenAnalisisActual = "";
+
+// Entrenamiento
+let modoPuzzle = false;
+let puzzleGame = null;
+let puzzleActual = 0;
+let puzzleSeleccionada = null;
+let puzzlePosibles = [];
+
+const puzzles = [
+ {
+  nombre:"Mate en uno - Desafío 1",
+  fen:"7k/8/5KQ1/8/8/8/8/8 w - - 0 1",
+  solucion:"g6g7",
+  texto:"Las blancas juegan. Encuentra el jaque mate."
+ },
+ {
+  nombre:"Mate en uno - Desafío 2",
+  fen:"k7/2Q5/2K5/8/8/8/8/8 w - - 0 1",
+  solucion:"c7b7",
+  texto:"Las blancas juegan. Encuentra el jaque mate."
+ }
+];
+
+// ============================================
+// SONIDOS
+// ============================================
+
+function sonido(tipo="mover") {
+ if (!sonidosActivos) return;
+
+ try {
+  const AudioContextClass =
+   window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextClass) return;
+
+  if (!contextoAudio) {
+   contextoAudio = new AudioContextClass();
+  }
+
+  if (contextoAudio.state === "suspended") {
+   contextoAudio.resume();
+  }
+
+  const osc = contextoAudio.createOscillator();
+  const gain = contextoAudio.createGain();
+
+  const frecuencias = {
+   mover:420,
+   captura:230,
+   jaque:680,
+   final:150,
+   correcto:850,
+   incorrecto:180
+  };
+
+  osc.frequency.value = frecuencias[tipo] || 420;
+  osc.type = "sine";
+
+  gain.gain.setValueAtTime(.0001,contextoAudio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+   .12,contextoAudio.currentTime+.015
+  );
+  gain.gain.exponentialRampToValueAtTime(
+   .0001,contextoAudio.currentTime+.18
+  );
+
+  osc.connect(gain);
+  gain.connect(contextoAudio.destination);
+
+  osc.start();
+  osc.stop(contextoAudio.currentTime+.19);
+
+ } catch(error) {
+  console.warn("No se pudo reproducir el sonido:",error);
+ }
+}
+
+$("activarSonidos").addEventListener("click",()=>{
+ sonidosActivos = !sonidosActivos;
+ $("activarSonidos").textContent =
+  sonidosActivos ? "🔊 Sonidos activados" : "🔇 Sonidos desactivados";
+ if (sonidosActivos) sonido("mover");
+});
+
+// ============================================
+// MOTOR PRINCIPAL STOCKFISH
+// ============================================
 
 function iniciarMotor() {
-
-    if (motorIniciado) return;
-
-    motorIniciado = true;
-    motorListo = false;
-
-    informacion.textContent = "Cargando Stockfish...";
-
-    try {
-
-        motor = new Worker(STOCKFISH_URL);
-
-        motor.onmessage = function(event) {
-
-            const mensaje = String(event.data).trim();
-
-            if (mensaje === "uciok") {
-                motor.postMessage("isready");
-                return;
-            }
-
-            if (mensaje === "readyok") {
-
-                motorListo = true;
-
-                informacion.textContent =
-                    "Stockfish está listo para jugar.";
-
-                if (
-                    modo === "ai" &&
-                    partidaActiva &&
-                    juego.turn() === colorIA
-                ) {
-                    jugarIA();
-                }
-
-                return;
-            }
-
-            if (mensaje.startsWith("bestmove")) {
-
-                if (!pensando) return;
-
-                const partes = mensaje.split(/\s+/);
-                const mejorMovimiento = partes[1];
-
-                if (
-                    !mejorMovimiento ||
-                    mejorMovimiento === "(none)" ||
-                    mejorMovimiento === "0000"
-                ) {
-
-                    pensando = false;
-                    premovimientos = [];
-                    seleccionada = null;
-                    posibles = [];
-
-                    dibujarTablero();
-                    return;
-                }
-
-                const partidaActual = idPartida;
-                const fenActual = juego.fen();
-
-                informacion.textContent =
-                    "La computadora está preparando su movimiento...";
-
-                temporizadorIA = setTimeout(() => {
-
-                    temporizadorIA = null;
-
-                    if (
-                        partidaActual !== idPartida ||
-                        !partidaActiva ||
-                        modo !== "ai" ||
-                        juego.fen() !== fenActual ||
-                        juego.turn() !== colorIA
-                    ) {
-
-                        pensando = false;
-                        premovimientos = [];
-                        seleccionada = null;
-                        posibles = [];
-
-                        dibujarTablero();
-                        return;
-                    }
-
-                    try {
-
-                        const movimiento = {
-                            from: mejorMovimiento.substring(0, 2),
-                            to: mejorMovimiento.substring(2, 4)
-                        };
-
-                        if (mejorMovimiento.length === 5) {
-                            movimiento.promotion =
-                                mejorMovimiento[4].toLowerCase();
-                        }
-
-                        // Movimiento de Stockfish
-                        ultimoMovimiento = juego.move(movimiento);
-
-                        if (!ultimoMovimiento) {
-                            throw new Error(
-                                "Stockfish devolvió un movimiento no válido."
-                            );
-                        }
-
-                        pensando = false;
-                        seleccionada = null;
-                        posibles = [];
-
-                        // ===================================
-                        // PROCESAR SIGUIENTE PREMOVIMIENTO
-                        // ===================================
-
-                        let premovimientoEjecutado = false;
-
-                        if (
-                            premovimientos.length > 0 &&
-                            juego.turn() === colorJugador &&
-                            !juego.isGameOver()
-                        ) {
-
-                            const siguiente = premovimientos.shift();
-
-                            const movimientosLegales =
-                                juego.moves({
-                                    square: siguiente.from,
-                                    verbose: true
-                                });
-
-                            const movimientoLegal =
-                                movimientosLegales.find(
-                                    m => m.to === siguiente.to
-                                );
-
-                            if (movimientoLegal) {
-
-                                const pieza =
-                                    juego.get(siguiente.from);
-
-                                const esPromocion =
-                                    pieza &&
-                                    pieza.type === "p" &&
-                                    (
-                                        siguiente.to[1] === "8" ||
-                                        siguiente.to[1] === "1"
-                                    );
-
-                                ultimoMovimiento = juego.move({
-                                    from: siguiente.from,
-                                    to: siguiente.to,
-                                    ...(esPromocion
-                                        ? {
-                                            promotion:
-                                                siguiente.promotion || "q"
-                                        }
-                                        : {})
-                                });
-
-                                premovimientoEjecutado =
-                                    !!ultimoMovimiento;
-
-                            } else {
-
-                                informacion.textContent =
-                                    "Un premovimiento fue descartado porque ya no es legal.";
-                            }
-                        }
-
-                        if (premovimientos.length > 0) {
-
-                            informacion.textContent =
-                                "Quedan " + premovimientos.length +
-                                " premovimientos preparados.";
-
-                        } else if (premovimientoEjecutado) {
-
-                            informacion.textContent =
-                                "Premovimiento ejecutado.";
-                        }
-
-                        dibujarTablero();
-
-                        if (
-                            premovimientoEjecutado &&
-                            !juego.isGameOver() &&
-                            juego.turn() === colorIA
-                        ) {
-                            jugarIA();
-                        }
-
-                    } catch (error) {
-
-                        pensando = false;
-                        premovimientos = [];
-
-                        console.error(
-                            "Error al realizar movimiento de Stockfish:",
-                            error
-                        );
-
-                        estado.textContent =
-                            "Error al realizar el movimiento de la computadora.";
-
-                        informacion.textContent =
-                            "Comprueba la comunicación con Stockfish.";
-
-                        dibujarTablero();
-                    }
-
-                }, 2000);
-
-                actualizarEstado();
-                actualizarBotones();
-
-                return;
-            }
-        };
-
-        motor.onerror = function(error) {
-
-            console.error("Error del Worker:", error);
-
-            motorListo = false;
-            motorIniciado = false;
-            pensando = false;
-            premovimientos = [];
-
-            if (temporizadorIA !== null) {
-                clearTimeout(temporizadorIA);
-                temporizadorIA = null;
-            }
-
-            if (motor) {
-                motor.terminate();
-                motor = null;
-            }
-
-            informacion.textContent =
-                "No se pudo cargar Stockfish. Comprueba los archivos JS y WASM.";
-        };
-
-        motor.onmessageerror = function(error) {
-
-            console.error(
-                "Error al recibir mensajes del motor:",
-                error
-            );
-
-            informacion.textContent =
-                "Error de comunicación con Stockfish.";
-        };
-
-        motor.postMessage("uci");
-
-    } catch (error) {
-
-        console.error("Error al iniciar Stockfish:", error);
-
-        motorListo = false;
-        motorIniciado = false;
-        pensando = false;
-        premovimientos = [];
-
-        if (motor) {
-            motor.terminate();
-            motor = null;
+ if (motorIniciado) return;
+
+ motorIniciado = true;
+ motorListo = false;
+ informacion.textContent = "Cargando Stockfish...";
+
+ try {
+  motor = new Worker(STOCKFISH_URL);
+
+  motor.onmessage = event => {
+   const mensaje = String(event.data).trim();
+
+   if (mensaje === "uciok") {
+    motor.postMessage("isready");
+    return;
+   }
+
+   if (mensaje === "readyok") {
+    motorListo = true;
+    informacion.textContent = "Stockfish está listo.";
+
+    if (
+     partidaActiva &&
+     modo === "ai" &&
+     juego.turn() === colorIA
+    ) jugarIA();
+
+    return;
+   }
+
+   if (mensaje.startsWith("bestmove")) {
+    if (!pensando) return;
+
+    const mejor = mensaje.split(/\s+/)[1];
+
+    if (!mejor || mejor === "(none)" || mejor === "0000") {
+     pensando = false;
+     dibujarTablero();
+     return;
+    }
+
+    const partidaActual = idPartida;
+    const fenActual = juego.fen();
+
+    informacion.textContent =
+     "La computadora está preparando su movimiento...";
+
+    temporizadorIA = setTimeout(()=>{
+     temporizadorIA = null;
+
+     if (
+      partidaActual !== idPartida ||
+      !partidaActiva ||
+      modo !== "ai" ||
+      juego.fen() !== fenActual ||
+      juego.turn() !== colorIA
+     ) {
+      pensando = false;
+      dibujarTablero();
+      return;
+     }
+
+     try {
+      const movimiento = {
+       from:mejor.slice(0,2),
+       to:mejor.slice(2,4)
+      };
+
+      if (mejor.length === 5) {
+       movimiento.promotion = mejor[4].toLowerCase();
+      }
+
+      const jugada = juego.move(movimiento);
+
+      if (!jugada) throw new Error("Movimiento no válido.");
+
+      ultimoMovimiento = jugada;
+      pensando = false;
+      seleccionada = null;
+      posibles = [];
+
+      sonido(jugada.captured ? "captura" : "mover");
+
+      // Ejecutar un premovimiento si todavía es legal
+      if (
+       premovimiento &&
+       juego.turn() === colorJugador &&
+       !juego.isGameOver()
+      ) {
+       const siguiente = premovimiento;
+       premovimiento = null;
+
+       try {
+        const pieza = juego.get(siguiente.from);
+        const esPromocion =
+         pieza && pieza.type === "p" &&
+         (siguiente.to[1] === "8" || siguiente.to[1] === "1");
+
+        const jugadaPrevia = juego.move({
+         from:siguiente.from,
+         to:siguiente.to,
+         ...(esPromocion ? {promotion:siguiente.promotion || "q"} : {})
+        });
+
+        if (jugadaPrevia) {
+         ultimoMovimiento = jugadaPrevia;
+         sonido(jugadaPrevia.captured ? "captura" : "mover");
+         informacion.textContent = "Premovimiento ejecutado.";
         }
-
+       } catch(error) {
         informacion.textContent =
-            "No se pudo iniciar Stockfish. Comprueba la ruta del motor.";
-    }
-}
+         "El premovimiento ya no era legal y fue cancelado.";
+       }
+      }
 
-// ===================================
-// 3. REINICIAR MOTOR
-// ===================================
+      procesarDespuesDeJugada();
 
-function reiniciarMotor() {
-
-    idPartida++;
-
-    if (temporizadorIA !== null) {
-        clearTimeout(temporizadorIA);
-        temporizadorIA = null;
-    }
-
-    if (motor) {
-        motor.terminate();
-        motor = null;
-    }
-
-    motorListo = false;
-    motorIniciado = false;
-    pensando = false;
-}
-
-// ===================================
-// 4. CONFIGURAR PARTIDA
-// ===================================
-
-function nuevaPartida() {
-
-    reiniciarMotor();
-
-    modo = document.getElementById("modo").value;
-
-    const colorElegido =
-        document.getElementById("color").value;
-
-    if (colorElegido === "random") {
-        colorJugador =
-            Math.random() < 0.5 ? "w" : "b";
-    } else {
-        colorJugador =
-            colorElegido === "white" ? "w" : "b";
-    }
-
-    colorIA =
-        colorJugador === "w" ? "b" : "w";
-
-    juego = new Chess();
-
-    seleccionada = null;
-    posibles = [];
-    ultimoMovimiento = null;
-    premovimientos = [];
-
-    partidaActiva = true;
-
-    if (modo === "ai") {
-
-        estado.textContent =
-            "Partida iniciada. Preparando la computadora...";
-
-        informacion.textContent =
-            "Tú juegas con las " +
-            (colorJugador === "w" ? "blancas" : "negras") +
-            ". La computadora juega con las " +
-            (colorIA === "w" ? "blancas" : "negras") + ".";
-
-        iniciarMotor();
-
-    } else {
-
-        estado.textContent = "Turno de las blancas";
-
-        informacion.textContent =
-            "Modo de dos jugadores activado.";
-    }
-
-    dibujarTablero();
-}
-
-// ===================================
-// 5. DIBUJAR TABLERO
-// ===================================
-
-function dibujarTablero() {
-
-    tablero.innerHTML = "";
-
-    const posicion = juego.board();
-
-    const invertir =
-        modo === "ai" && colorJugador === "b";
-
-    document.querySelector(".tablero-con-capturas")
-        .classList.toggle("orientacion-invertida", invertir);
-
-    for (let fila = 0; fila < 8; fila++) {
-
-        for (let columna = 0; columna < 8; columna++) {
-
-            const f = invertir ? 7 - fila : fila;
-            const c = invertir ? 7 - columna : columna;
-
-            const pieza = posicion[f][c];
-
-            const letra = "abcdefgh"[c];
-            const numero = 8 - f;
-            const nombre = letra + numero;
-
-            const casilla =
-                document.createElement("button");
-
-            casilla.type = "button";
-            casilla.className = "casilla";
-            casilla.dataset.square = nombre;
-
-            if (
-                pieza &&
-                pieza.type === "k" &&
-                pieza.color === juego.turn() &&
-                juego.isCheck()
-            ) {
-                casilla.classList.add("rey-en-jaque");
-            }
-
-            if ((f + c) % 2 === 0) {
-                casilla.classList.add("blanca");
-            } else {
-                casilla.classList.add("negra");
-            }
-
-            if (seleccionada === nombre) {
-                casilla.classList.add("seleccionada");
-            }
-
-            // Resaltar destinos de premovimientos
-            if (premovimientos.some(m => m.to === nombre)) {
-                casilla.classList.add("premovimiento");
-            }
-
-            if (
-                ultimoMovimiento &&
-                (
-                    ultimoMovimiento.from === nombre ||
-                    ultimoMovimiento.to === nombre
-                )
-            ) {
-                casilla.classList.add("ultimo");
-            }
-
-            const movimiento = posibles.find(
-                m => m.to === nombre
-            );
-
-            if (movimiento) {
-
-                if (pieza) {
-                    casilla.classList.add("captura");
-                } else {
-                    casilla.classList.add("posible");
-                }
-            }
-
-            if (pieza) {
-
-                const elemento =
-                    document.createElement("span");
-
-                elemento.className =
-                    "pieza " +
-                    (pieza.color === "w"
-                        ? "blanca-pieza"
-                        : "negra-pieza");
-
-                elemento.textContent =
-                    simbolos[pieza.color + pieza.type];
-
-                casilla.appendChild(elemento);
-            }
-
-            if (c === 0 || f === 7) {
-
-                const coordenada =
-                    document.createElement("span");
-
-                coordenada.className = "coordenadas";
-
-                coordenada.textContent =
-                    c === 0 && f === 7
-                        ? numero + letra
-                        : c === 0
-                            ? numero
-                            : letra;
-
-                casilla.appendChild(coordenada);
-            }
-
-            casilla.addEventListener("click", () => {
-                seleccionarCasilla(nombre);
-            });
-
-            // Doble clic para cancelar todos los premovimientos
-            casilla.addEventListener("dblclick", (event) => {
-
-                if (premovimientos.length === 0) return;
-
-                if (premovimientos.some(m => m.to === nombre)) {
-                    return;
-                }
-
-                event.preventDefault();
-                event.stopPropagation();
-
-                cancelarPremovimiento();
-            });
-
-            tablero.appendChild(casilla);
-        }
-    }
+     } catch(error) {
+      console.error(error);
+      pensando = false;
+      premovimiento = null;
+      informacion.textContent =
+       "No se pudo realizar el movimiento de Stockfish.";
+      dibujarTablero();
+     }
+    },2000);
 
     actualizarEstado();
-    actualizarHistorial();
-    actualizarCapturas();
     actualizarBotones();
+   }
+  };
+
+  motor.onerror = error => {
+   console.error("Error del motor:",error);
+   informacion.textContent =
+    "No se pudo cargar Stockfish. Comprueba los archivos JS y WASM.";
+   motorIniciado = false;
+   motorListo = false;
+   pensando = false;
+   if (motor) motor.terminate();
+   motor = null;
+  };
+
+  motor.postMessage("uci");
+
+ } catch(error) {
+  console.error(error);
+  motorIniciado = false;
+  informacion.textContent =
+   "No se pudo iniciar Stockfish. Comprueba su ruta.";
+ }
 }
 
-// ===================================
-// 6. SELECCIONAR CASILLAS
-// ===================================
+function reiniciarMotor() {
+ idPartida++;
+
+ if (temporizadorIA !== null) {
+  clearTimeout(temporizadorIA);
+  temporizadorIA = null;
+ }
+
+ if (motor) {
+  motor.terminate();
+  motor = null;
+ }
+
+ motorListo = false;
+ motorIniciado = false;
+ pensando = false;
+}
+
+// ============================================
+// MOTOR DE ANÁLISIS INDEPENDIENTE
+// ============================================
+
+function iniciarMotorAnalisis() {
+ if (analisisIniciado) return;
+
+ analisisIniciado = true;
+
+ try {
+  motorAnalisis = new Worker(STOCKFISH_URL);
+
+  motorAnalisis.onmessage = event => {
+   const mensaje = String(event.data).trim();
+
+   if (mensaje === "uciok") {
+    motorAnalisis.postMessage("isready");
+    return;
+   }
+
+   if (mensaje === "readyok") {
+    analisisListo = true;
+    evaluarPosicionActual();
+    return;
+   }
+
+   if (mensaje.startsWith("info")) {
+    const coincidencia = mensaje.match(/score cp (-?\d+)/);
+
+    if (coincidencia) {
+     ultimoCp = Number(coincidencia[1]);
+    }
+
+    const mate = mensaje.match(/score mate (-?\d+)/);
+    if (mate) {
+     ultimoCp = Number(mate[1]) > 0 ? 1000 : -1000;
+    }
+
+    return;
+   }
+
+   if (mensaje.startsWith("bestmove")) {
+    evaluacionOcupada = false;
+
+    if (analisisPartidaActivo) {
+     const posicion = posicionesAnalisis[indiceAnalisis];
+
+     if (posicion) {
+      const valorBlancas =
+       posicion.turno === "w" ? ultimoCp : -ultimoCp;
+
+      resultadosAnalisis.push({
+       numero:posicion.numero,
+       san:posicion.san,
+       evaluacion:valorBlancas / 100
+      });
+     }
+
+     indiceAnalisis++;
+     analizarSiguientePosicion();
+     return;
+    }
+
+    const valorBlancas =
+     juego.turn() === "w" ? ultimoCp : -ultimoCp;
+
+    evaluacionActual = valorBlancas / 100;
+    actualizarBarraEvaluacion();
+
+    if (
+     evaluacionPendiente &&
+     evaluacionPendiente !== ultimaFenEvaluada
+    ) {
+     evaluarPosicionActual();
+    }
+   }
+  };
+
+  motorAnalisis.onerror = error => {
+   console.error("Error del motor de análisis:",error);
+   analisisListo = false;
+   analisisIniciado = false;
+   $("resultadoAnalisis").textContent =
+    "No se pudo cargar el motor de análisis. Comprueba los archivos Stockfish.";
+  };
+
+  motorAnalisis.postMessage("uci");
+
+ } catch(error) {
+  console.error(error);
+  analisisIniciado = false;
+ }
+}
+
+function evaluarPosicionActual() {
+ if (
+  !analisisListo ||
+  evaluacionOcupada ||
+  analisisPartidaActivo ||
+  modoPuzzle
+ ) return;
+
+ const fen = juego.fen();
+
+ if (fen === ultimaFenEvaluada) return;
+
+ ultimaFenEvaluada = fen;
+ evaluacionPendiente = fen;
+ evaluacionOcupada = true;
+ ultimoCp = 0;
+
+ motorAnalisis.postMessage("position fen " + fen);
+ motorAnalisis.postMessage("go depth 8");
+}
+
+function actualizarBarraEvaluacion() {
+ const valor = Math.max(-10,Math.min(10,evaluacionActual));
+ const porcentajeBlancas = 50 + valor * 4.5;
+
+ $("evalBlancas").style.width =
+  Math.max(3,Math.min(97,porcentajeBlancas)) + "%";
+
+ $("evalNegras").style.width =
+  (100 - Math.max(3,Math.min(97,porcentajeBlancas))) + "%";
+
+ $("evalTexto").textContent =
+  (valor > 0 ? "+" : "") + valor.toFixed(1);
+}
+
+// ============================================
+// NUEVA PARTIDA
+// ============================================
+
+function nuevaPartida(iniciarAhora = false) {
+ detenerReloj();
+ reiniciarMotor();
+
+ modoPuzzle = false;
+ puzzleGame = null;
+ premovimiento = null;
+
+ modo = $("modo").value;
+
+ const elegido = $("color").value;
+
+ colorJugador = elegido === "random"
+  ? (Math.random() < .5 ? "w" : "b")
+  : elegido === "white" ? "w" : "b";
+
+ colorIA = colorJugador === "w" ? "b" : "w";
+
+ juego = new Chess();
+ seleccionada = null;
+ posibles = [];
+ ultimoMovimiento = null;
+
+ partidaActiva = false;
+
+ tiempoInicial = Number($("tiempoPartida").value) * 60;
+ tiempos = {w:tiempoInicial,b:tiempoInicial};
+
+ $("resultadoAnalisis").textContent =
+  "Inicia una partida y luego pulsa Analizar partida.";
+
+ $("estadoHerramienta").textContent =
+  "Partida preparada. Pulsa Iniciar partida cuando quieras.";
+
+ $("evalTexto").textContent = "0.0";
+ $("evalBlancas").style.width = "50%";
+ $("evalNegras").style.width = "50%";
+
+ if (modo === "ai") {
+  informacion.textContent =
+   "Partida preparada. Jugarás con las " +
+   (colorJugador === "w" ? "blancas" : "negras") +
+   ". Pulsa Iniciar partida para comenzar.";
+  iniciarMotor();
+ } else {
+  informacion.textContent =
+   "Modo de dos jugadores preparado.";
+ }
+
+ actualizarRelojVisual();
+ dibujarTablero();
+
+ if (iniciarAhora) iniciarPartida();
+}
+
+function iniciarPartida() {
+ if (partidaActiva) return;
+
+ partidaActiva = true;
+
+ $("estadoHerramienta").textContent =
+  "Partida en curso. ¡Buena suerte!";
+
+ informacion.textContent = "La partida ha comenzado.";
+
+ iniciarReloj();
+
+ if (
+  modo === "ai" &&
+  juego.turn() === colorIA
+ ) {
+  jugarIA();
+ }
+
+ actualizarEstado();
+ dibujarTablero();
+}
+// ============================================
+// RELOJ
+// ============================================
+
+function formatoTiempo(segundos) {
+ const s = Math.max(0,Math.ceil(segundos));
+ const minutos = Math.floor(s/60);
+ const resto = s%60;
+ return String(minutos).padStart(2,"0") + ":" +
+  String(resto).padStart(2,"0");
+}
+
+function actualizarRelojVisual() {
+ $("tiempoBlancas").textContent = formatoTiempo(tiempos.w);
+ $("tiempoNegras").textContent = formatoTiempo(tiempos.b);
+
+ $("relojBlancas").classList.toggle(
+  "activo",relojActivo && juego.turn() === "w"
+ );
+
+ $("relojNegras").classList.toggle(
+  "activo",relojActivo && juego.turn() === "b"
+ );
+}
+
+function iniciarReloj() {
+ detenerReloj();
+
+ relojActivo = true;
+ ultimoTick = Date.now();
+
+ intervaloReloj = setInterval(()=>{
+  if (!relojActivo || !partidaActiva || juego.isGameOver()) return;
+
+  const ahora = Date.now();
+  const transcurrido = (ahora - ultimoTick)/1000;
+  ultimoTick = ahora;
+
+  const color = juego.turn();
+  tiempos[color] = Math.max(0,tiempos[color] - transcurrido);
+
+  actualizarRelojVisual();
+
+  if (tiempos[color] <= 0) {
+   finalizarPorTiempo(color);
+  }
+ },200);
+
+ actualizarRelojVisual();
+}
+
+function detenerReloj() {
+ relojActivo = false;
+ if (intervaloReloj) clearInterval(intervaloReloj);
+ intervaloReloj = null;
+}
+
+function finalizarPorTiempo(color) {
+ detenerReloj();
+ partidaActiva = false;
+ pensando = false;
+
+ if (temporizadorIA) {
+  clearTimeout(temporizadorIA);
+  temporizadorIA = null;
+ }
+
+ estado.textContent =
+  "¡Tiempo agotado! Ganan las " +
+  (color === "w" ? "negras" : "blancas");
+
+ informacion.textContent = "La partida terminó por tiempo.";
+ sonido("final");
+ actualizarBotones();
+}
+
+// ============================================
+// DIBUJAR TABLERO
+// ============================================
+
+function juegoActivo() {
+ return modoPuzzle ? puzzleGame : juego;
+}
+
+function dibujarTablero() {
+ const partida = juegoActivo();
+ tablero.innerHTML = "";
+
+ const posicion = partida.board();
+ const invertir = !modoPuzzle && modo === "ai" && colorJugador === "b";
+
+ $("zonaCapturas").classList.toggle("orientacion-invertida",invertir);
+
+ for (let fila=0;fila<8;fila++) {
+  for (let columna=0;columna<8;columna++) {
+   const f = invertir ? 7-fila : fila;
+   const c = invertir ? 7-columna : columna;
+   const pieza = posicion[f][c];
+
+   const nombre = "abcdefgh"[c] + (8-f);
+   const casilla = document.createElement("button");
+
+   casilla.type = "button";
+   casilla.className = "casilla";
+   casilla.dataset.square = nombre;
+
+   casilla.classList.add((f+c)%2===0 ? "blanca" : "negra");
+
+   if (
+    pieza && pieza.type === "k" &&
+    pieza.color === partida.turn() &&
+    partida.isCheck()
+   ) casilla.classList.add("rey-en-jaque");
+
+   const seleccionado = modoPuzzle ? puzzleSeleccionada : seleccionada;
+   const destinos = modoPuzzle ? puzzlePosibles : posibles;
+
+   if (seleccionado === nombre) casilla.classList.add("seleccionada");
+
+   if (
+    !modoPuzzle &&
+    premovimiento &&
+    (premovimiento.from === nombre || premovimiento.to === nombre)
+   ) casilla.classList.add("premovimiento");
+
+   const ultimo = modoPuzzle
+    ? (puzzleGame.history({verbose:true}).slice(-1)[0] || null)
+    : ultimoMovimiento;
+
+   if (ultimo && (ultimo.from===nombre || ultimo.to===nombre)) {
+    casilla.classList.add("ultimo");
+   }
+
+   const destino = destinos.find(m=>m.to===nombre);
+   if (destino) {
+    if (pieza) casilla.classList.add("captura");
+    else casilla.classList.add("posible");
+   }
+
+   if (pieza) {
+    const elemento = document.createElement("span");
+    elemento.className = "pieza " +
+     (pieza.color==="w" ? "blanca-pieza" : "negra-pieza");
+    elemento.textContent = simbolos[pieza.color+pieza.type];
+    casilla.appendChild(elemento);
+   }
+
+   if (c===0 || f===7) {
+    const coordenada = document.createElement("span");
+    coordenada.className = "coordenadas";
+    coordenada.textContent = c===0 && f===7
+     ? (8-f)+"abcdefgh"[c]
+     : c===0 ? 8-f : "abcdefgh"[c];
+    casilla.appendChild(coordenada);
+   }
+
+   casilla.addEventListener("click",()=>{
+    if (modoPuzzle) seleccionarPuzzle(nombre);
+    else seleccionarCasilla(nombre);
+   });
+
+   tablero.appendChild(casilla);
+  }
+ }
+
+ if (!modoPuzzle) {
+  actualizarEstado();
+  actualizarHistorial();
+  actualizarCapturas();
+  actualizarBotones();
+  actualizarRelojVisual();
+
+  if (!analisisPartidaActivo) {
+   evaluarPosicionActual();
+  }
+ }
+}
+
+// ============================================
+// SELECCIÓN Y MOVIMIENTOS
+// ============================================
 
 function seleccionarCasilla(casilla) {
+ if (!partidaActiva || juego.isGameOver()) return;
 
-    if (!partidaActiva || juego.isGameOver()) {
-        return;
-    }
+ // Permitir preparar un premovimiento mientras piensa la IA
+ if (modo==="ai" && pensando && juego.turn()===colorIA) {
+  seleccionarPremovimiento(casilla);
+  return;
+ }
 
-    // Durante el pensamiento de Stockfish se pueden preparar movimientos.
-    if (
-        modo === "ai" &&
-        pensando &&
-        juego.turn() === colorIA
-    ) {
-        seleccionarPremovimiento(casilla);
-        return;
-    }
+ if (pensando) return;
+ if (modo==="ai" && juego.turn()!==colorJugador) return;
 
-    if (pensando) return;
+ const pieza = juego.get(casilla);
 
-    if (
-        modo === "ai" &&
-        juego.turn() !== colorJugador
-    ) return;
+ if (seleccionada) {
+  const movimiento = posibles.find(m=>m.to===casilla);
+  if (movimiento) {
+   realizarMovimiento(seleccionada,casilla);
+   return;
+  }
+ }
 
-    const pieza = juego.get(casilla);
+ if (pieza && pieza.color===juego.turn()) {
+  seleccionada = casilla;
+  posibles = juego.moves({square:casilla,verbose:true});
+ } else {
+  seleccionada = null;
+  posibles = [];
+ }
 
-    if (seleccionada) {
-
-        const movimiento = posibles.find(
-            m => m.to === casilla
-        );
-
-        if (movimiento) {
-            realizarMovimiento(seleccionada, casilla);
-            return;
-        }
-    }
-
-    if (pieza && pieza.color === juego.turn()) {
-
-        seleccionada = casilla;
-
-        posibles = juego.moves({
-            square: casilla,
-            verbose: true
-        });
-
-    } else {
-
-        seleccionada = null;
-        posibles = [];
-    }
-
-    dibujarTablero();
+ dibujarTablero();
 }
-
-// ===================================
-// 6.1. SELECCIONAR PREMOVIMIENTOS
-// ===================================
 
 function seleccionarPremovimiento(casilla) {
+ const pieza = juego.get(casilla);
 
-    const pieza = juego.get(casilla);
+ if (seleccionada) {
+  const movimiento = posibles.find(m=>m.to===casilla);
 
-    function obtenerPosicionHipotetica() {
+  if (movimiento) {
+   const piezaOrigen = juego.get(seleccionada);
+   const promocion = piezaOrigen && piezaOrigen.type==="p" &&
+    (casilla[1]==="8" || casilla[1]==="1");
 
-        const partes = juego.fen().split(" ");
+   premovimiento = {
+    from:seleccionada,
+    to:casilla,
+    promotion:promocion ? "q" : null
+   };
 
-        partes[1] = colorJugador;
-        partes[3] = "-";
+   seleccionada = null;
+   posibles = [];
 
-        return new Chess(partes.join(" "));
-    }
+   informacion.textContent =
+    "Premovimiento preparado. Se intentará ejecutar después del movimiento de Stockfish.";
 
-    if (seleccionada) {
+   dibujarTablero();
+   return;
+  }
+ }
 
-        const movimiento = posibles.find(
-            m => m.to === casilla
-        );
+ if (pieza && pieza.color===colorJugador) {
+  try {
+   const partes = juego.fen().split(" ");
+   partes[1] = colorJugador;
+   partes[3] = "-";
 
-        if (movimiento) {
+   const simulacion = new Chess(partes.join(" "));
 
-            const piezaSeleccionada =
-                juego.get(seleccionada);
+   seleccionada = casilla;
+   posibles = simulacion.moves({square:casilla,verbose:true});
+  } catch(error) {
+   seleccionada = null;
+   posibles = [];
+  }
+ } else {
+  seleccionada = null;
+  posibles = [];
+ }
 
-            const promocion =
-                piezaSeleccionada &&
-                piezaSeleccionada.type === "p" &&
-                (
-                    casilla[1] === "8" ||
-                    casilla[1] === "1"
-                );
+ dibujarTablero();
+}
 
-            premovimientos.push({
-                from: seleccionada,
-                to: casilla,
-                promotion: promocion ? "q" : null
-            });
+$("cancelarPremovimientos").addEventListener("click",()=>{
+ premovimiento = null;
+ seleccionada = null;
+ posibles = [];
+ informacion.textContent = "Premovimiento cancelado.";
+ dibujarTablero();
+});
 
-            seleccionada = null;
-            posibles = [];
+function realizarMovimiento(origen,destino) {
+ try {
+  const pieza = juego.get(origen);
+  const promocion = pieza && pieza.type==="p" &&
+   (destino[1]==="8" || destino[1]==="1");
 
-            informacion.textContent =
-                "Premovimientos preparados: " +
-                premovimientos.length +
-                ". Esperando a Stockfish...";
+  let opcion = "q";
 
-            dibujarTablero();
-            return;
-        }
-    }
+  if (promocion) {
+   const respuesta = prompt(
+    "Elige la promoción:\nq = Reina\nr = Torre\nb = Alfil\nn = Caballo",
+    "q"
+   );
 
-    if (pieza && pieza.color === colorJugador) {
-
-        try {
-
-            const simulacion =
-                obtenerPosicionHipotetica();
-
-            seleccionada = casilla;
-
-            posibles = simulacion.moves({
-                square: casilla,
-                verbose: true
-            });
-
-        } catch (error) {
-
-            console.error(
-                "No se pudieron calcular los premovimientos:",
-                error
-            );
-
-            seleccionada = null;
-            posibles = [];
-        }
-
-    } else {
-
-        seleccionada = null;
-        posibles = [];
-    }
-
+   if (respuesta===null) {
+    seleccionada=null;
+    posibles=[];
     dibujarTablero();
+    return;
+   }
+
+   opcion = respuesta.toLowerCase();
+   if (!["q","r","b","n"].includes(opcion)) opcion="q";
+  }
+
+  const jugada = juego.move({
+   from:origen,
+   to:destino,
+   ...(promocion ? {promotion:opcion} : {})
+  });
+
+  if (!jugada) return;
+
+  ultimoMovimiento = jugada;
+  seleccionada = null;
+  posibles = [];
+
+  sonido(jugada.captured ? "captura" : "mover");
+  procesarDespuesDeJugada();
+
+ } catch(error) {
+  console.error("Movimiento inválido:",error);
+  seleccionada=null;
+  posibles=[];
+  dibujarTablero();
+ }
 }
 
-// ===================================
-// 6.2. CANCELAR PREMOVIMIENTOS
-// ===================================
+function procesarDespuesDeJugada() {
+ if (juego.isCheck()) sonido("jaque");
 
-function cancelarPremovimiento() {
+ dibujarTablero();
 
-    if (premovimientos.length === 0) return;
+ if (juego.isGameOver()) {
+  detenerReloj();
+  partidaActiva = false;
+  sonido("final");
+  informacion.textContent = "La partida ha terminado.";
+  $("estadoHerramienta").textContent = estado.textContent;
+  return;
+ }
 
-    premovimientos = [];
-    seleccionada = null;
-    posibles = [];
+ // El reloj cambia automáticamente con juego.turn()
+ actualizarRelojVisual();
 
-    informacion.textContent =
-        "Todos los premovimientos han sido cancelados.";
-
-    dibujarTablero();
+ if (modo==="ai" && juego.turn()===colorIA) {
+  jugarIA();
+ }
 }
 
-// ===================================
-// 7. REALIZAR MOVIMIENTOS
-// ===================================
-
-function realizarMovimiento(origen, destino) {
-
-    try {
-
-        const pieza = juego.get(origen);
-
-        const promocion =
-            pieza &&
-            pieza.type === "p" &&
-            (
-                destino[1] === "8" ||
-                destino[1] === "1"
-            );
-
-        let opcion = "q";
-
-        if (promocion) {
-
-            const respuesta = prompt(
-                "Elige la promoción:\n" +
-                "q = Reina\n" +
-                "r = Torre\n" +
-                "b = Alfil\n" +
-                "n = Caballo",
-                "q"
-            );
-
-            if (respuesta === null) {
-                seleccionada = null;
-                posibles = [];
-                dibujarTablero();
-                return;
-            }
-
-            opcion = respuesta.toLowerCase();
-
-            if (!["q", "r", "b", "n"].includes(opcion)) {
-                opcion = "q";
-            }
-        }
-
-        ultimoMovimiento = juego.move({
-            from: origen,
-            to: destino,
-            ...(promocion ? { promotion: opcion } : {})
-        });
-
-        seleccionada = null;
-        posibles = [];
-
-        dibujarTablero();
-
-        if (
-            modo === "ai" &&
-            !juego.isGameOver() &&
-            juego.turn() === colorIA
-        ) {
-            jugarIA();
-        }
-
-    } catch (error) {
-
-        console.error("Movimiento inválido:", error);
-
-        seleccionada = null;
-        posibles = [];
-
-        dibujarTablero();
-    }
-}
-
-// ===================================
-// 8. INTELIGENCIA ARTIFICIAL
-// ===================================
+// ============================================
+// JUGAR CONTRA STOCKFISH
+// ============================================
 
 function jugarIA() {
+ if (
+  !motor || !motorListo ||
+  !partidaActiva ||
+  juego.isGameOver() ||
+  modo!=="ai" ||
+  juego.turn()!==colorIA ||
+  pensando
+ ) return;
 
-    if (
-        !motor ||
-        !motorListo ||
-        !partidaActiva ||
-        juego.isGameOver() ||
-        modo !== "ai" ||
-        juego.turn() !== colorIA ||
-        pensando
-    ) return;
+ pensando = true;
+ seleccionada = null;
+ posibles = [];
 
-    pensando = true;
+ const dificultad = $("dificultad").value;
+ const nivel = niveles[dificultad] || niveles.medium;
 
-    seleccionada = null;
-    posibles = [];
+ informacion.textContent = "Stockfish está pensando...";
+ dibujarTablero();
 
-    const dificultad =
-        document.getElementById("dificultad").value;
-
-    const nivel =
-        niveles[dificultad] || niveles.medium;
-
-    informacion.textContent =
-        "Stockfish está pensando...";
-
-    dibujarTablero();
-
-    try {
-
-        motor.postMessage(
-            "setoption name Skill Level value " +
-            nivel.skill
-        );
-
-        motor.postMessage(
-            "position fen " + juego.fen()
-        );
-
-        motor.postMessage(
-            "go depth " + nivel.depth
-        );
-
-    } catch (error) {
-
-        console.error(
-            "Error al solicitar movimiento:",
-            error
-        );
-
-        pensando = false;
-        premovimientos = [];
-
-        informacion.textContent =
-            "No se pudo solicitar un movimiento a Stockfish.";
-
-        actualizarEstado();
-        actualizarBotones();
-    }
+ try {
+  motor.postMessage("setoption name Skill Level value "+nivel.skill);
+  motor.postMessage("position fen "+juego.fen());
+  motor.postMessage("go depth "+nivel.depth);
+ } catch(error) {
+  console.error(error);
+  pensando=false;
+  informacion.textContent = "No se pudo solicitar un movimiento a Stockfish.";
+  actualizarEstado();
+  actualizarBotones();
+ }
 }
 
-// ===================================
-// 9. ACTUALIZAR ESTADO
-// ===================================
+// ============================================
+// ESTADO, HISTORIAL Y CAPTURAS
+// ============================================
 
 function actualizarEstado() {
+ if (juego.isCheckmate()) {
+  estado.textContent =
+   "¡JAQUE MATE! Ganan las "+(juego.turn()==="w"?"negras":"blancas");
+ } else if (juego.isStalemate()) {
+  estado.textContent = "Tablas por ahogado";
+ } else if (juego.isDraw()) {
+  estado.textContent = "Partida terminada en tablas";
+ } else if (modo==="ai") {
+  estado.textContent = juego.turn()===colorJugador
+   ? "Tu turno — "+(colorJugador==="w"?"Blancas":"Negras")
+   : pensando ? "La computadora está pensando..." : "Turno de la computadora";
 
-    if (juego.isCheckmate()) {
-
-        estado.textContent =
-            "¡JAQUE MATE! Ganan las " +
-            (juego.turn() === "w" ? "negras" : "blancas");
-
-    } else if (juego.isStalemate()) {
-
-        estado.textContent = "Tablas por ahogado";
-
-    } else if (juego.isDraw()) {
-
-        estado.textContent =
-            "Partida terminada en tablas";
-
-    } else if (modo === "ai") {
-
-        if (juego.turn() === colorJugador) {
-
-            estado.textContent =
-                "Tu turno — " +
-                (colorJugador === "w" ? "Blancas" : "Negras");
-
-        } else {
-
-            estado.textContent =
-                pensando
-                    ? "La computadora está pensando..."
-                    : "Turno de la computadora";
-        }
-
-        if (juego.isCheck()) {
-            estado.textContent += " — ¡JAQUE!";
-        }
-
-    } else {
-
-        estado.textContent =
-            juego.turn() === "w"
-                ? "Turno de las blancas"
-                : "Turno de las negras";
-
-        if (juego.isCheck()) {
-            estado.textContent += " — ¡JAQUE!";
-        }
-    }
+  if (juego.isCheck()) estado.textContent += " — ¡JAQUE!";
+ } else {
+  estado.textContent = juego.turn()==="w"
+   ? "Turno de las blancas" : "Turno de las negras";
+  if (juego.isCheck()) estado.textContent += " — ¡JAQUE!";
+ }
 }
-
-// ===================================
-// 10. HISTORIAL
-// ===================================
 
 function actualizarHistorial() {
+ const lista = juego.history();
 
-    const lista = juego.history();
+ if (!lista.length) {
+  historial.textContent = "La partida todavía no ha comenzado.";
+  return;
+ }
 
-    if (lista.length === 0) {
-
-        historial.textContent =
-            "La partida todavía no ha comenzado.";
-
-        return;
-    }
-
-    let texto = "";
-
-    for (let i = 0; i < lista.length; i += 2) {
-
-        texto +=
-            Math.floor(i / 2) + 1 + ". " +
-            lista[i];
-
-        if (lista[i + 1]) {
-            texto += " " + lista[i + 1];
-        }
-
-        texto += "   ";
-    }
-
-    historial.textContent = texto;
+ let texto = "";
+ for (let i=0;i<lista.length;i+=2) {
+  texto += (Math.floor(i/2)+1)+". "+lista[i];
+  if (lista[i+1]) texto += " "+lista[i+1];
+  texto += "   ";
+ }
+ historial.textContent = texto;
 }
-
-// ===================================
-// 10.1. ACTUALIZAR CAPTURAS
-// ===================================
 
 function actualizarCapturas() {
+ const valores = {p:1,n:3,b:3,r:5,q:9};
+ const capturas = {w:[],b:[]};
+ const puntos = {w:0,b:0};
 
-    const valores = {
-        p: 1,
-        n: 3,
-        b: 3,
-        r: 5,
-        q: 9
-    };
+ juego.history({verbose:true}).forEach(m=>{
+  if (!m.captured) return;
 
-    const capturas = {
-        w: [],
-        b: []
-    };
+  const colorCapturada = m.color==="w"?"b":"w";
+  capturas[m.color].push(simbolos[colorCapturada+m.captured]);
+  puntos[m.color] += valores[m.captured] || 0;
+ });
 
-    const puntos = {
-        w: 0,
-        b: 0
-    };
+ function formato(color) {
+  const diferencia = puntos[color]-puntos[color==="w"?"b":"w"];
+  const piezas = capturas[color].length ? capturas[color].join(" ") : "—";
+  const puntosTexto = diferencia>0 ? "+"+diferencia : String(diferencia);
 
-    const movimientos = juego.history({
-        verbose: true
-    });
+  return piezas+'<span class="puntos-captura">'+puntosTexto+'</span>';
+ }
 
-    movimientos.forEach(movimiento => {
-
-        if (!movimiento.captured) return;
-
-        const capturador = movimiento.color;
-
-        const colorCapturada =
-            capturador === "w" ? "b" : "w";
-
-        const piezaCapturada = movimiento.captured;
-
-        const simbolo =
-            simbolos[colorCapturada + piezaCapturada];
-
-        const valor =
-            valores[piezaCapturada] || 0;
-
-        capturas[capturador].push(simbolo);
-
-        puntos[capturador] += valor;
-    });
-
-    const puntuacionBlancas =
-        puntos.w - puntos.b;
-
-    const puntuacionNegras =
-        puntos.b - puntos.w;
-
-    function formatoPuntos(puntos) {
-
-        if (puntos > 0) return "+" + puntos;
-        if (puntos < 0) return String(puntos);
-
-        return "0";
-    }
-
-    function mostrarCapturas(color) {
-
-        const piezas =
-            capturas[color].length > 0
-                ? capturas[color].join(" ")
-                : "—";
-
-        const puntuacion =
-            color === "w"
-                ? puntuacionBlancas
-                : puntuacionNegras;
-
-        return (
-            piezas +
-            '<span class="puntos-captura">' +
-            formatoPuntos(puntuacion) +
-            '</span>'
-        );
-    }
-
-    document.getElementById("capturasBlancas").innerHTML =
-        mostrarCapturas("w");
-
-    document.getElementById("capturasNegras").innerHTML =
-        mostrarCapturas("b");
+ $("capturasBlancas").innerHTML = formato("w");
+ $("capturasNegras").innerHTML = formato("b");
 }
 
-// ===================================
-// 11. DESHACER MOVIMIENTO
-// ===================================
+function actualizarBotones() {
+ $("deshacer").disabled = juego.history().length===0 || pensando;
+}
+
+// ============================================
+// DESHACER
+// ============================================
 
 function deshacerMovimiento() {
+ if (pensando || modoPuzzle) return;
+ if (!juego.history().length) return;
 
-    if (pensando) return;
+ premovimiento = null;
 
-    const cantidad = juego.history().length;
+ juego.undo();
 
-    if (cantidad === 0) return;
+ if (
+  modo==="ai" &&
+  juego.history().length>0 &&
+  juego.turn()===colorIA
+ ) juego.undo();
 
-    premovimientos = [];
+ seleccionada = null;
+ posibles = [];
 
-    juego.undo();
+ const movimientos = juego.history({verbose:true});
+ ultimoMovimiento = movimientos.length
+  ? movimientos[movimientos.length-1] : null;
 
-    if (
-        modo === "ai" &&
-        juego.history().length > 0 &&
-        juego.turn() === colorIA
-    ) {
-        juego.undo();
+ partidaActiva = true;
+ dibujarTablero();
+
+ if (modo==="ai" && juego.turn()===colorIA && motorListo) {
+  jugarIA();
+ }
+}
+
+$("deshacer").addEventListener("click",deshacerMovimiento);
+
+$("reiniciar").addEventListener("click",()=>{
+    nuevaPartida(false);
+});
+
+$("iniciar").addEventListener("click",()=>{
+    if (!partidaActiva) {
+        iniciarPartida();
+    } else {
+        nuevaPartida(true);
     }
+});
 
-    seleccionada = null;
-    posibles = [];
+// ============================================
+// PERSONALIZACIÓN DEL TABLERO Y FICHAS
+// ============================================
 
-    const movimientos =
-        juego.history({ verbose: true });
+const panelAjustes = $("panelAjustes");
+const opcionesTableros = $("opcionesTableros");
+const opcionesFichas = $("opcionesFichas");
 
-    ultimoMovimiento = movimientos.length
-        ? movimientos[movimientos.length - 1]
-        : null;
+$("abrirAjustes").addEventListener("click",()=>{
+ panelAjustes.hidden = !panelAjustes.hidden;
+});
+
+$("abrirTableros").addEventListener("click",()=>{
+ opcionesTableros.hidden = !opcionesTableros.hidden;
+});
+
+$("abrirFichas").addEventListener("click",()=>{
+ opcionesFichas.hidden = !opcionesFichas.hidden;
+});
+
+document.querySelectorAll(".opcion-tablero").forEach(boton=>{
+ boton.addEventListener("click",()=>{
+  const tema = boton.dataset.tema;
+
+  tablero.classList.remove(
+   "tema-azul","tema-morado","tema-madera","tema-verde","tema-rojo"
+  );
+
+  if (tema!=="clasico") tablero.classList.add("tema-"+tema);
+
+  document.querySelectorAll(".opcion-tablero").forEach(b=>{
+   b.classList.remove("activo");
+  });
+
+  boton.classList.add("activo");
+ });
+});
+
+document.querySelectorAll(".opcion-ficha").forEach(boton=>{
+ boton.addEventListener("click",()=>{
+  const estilo = boton.dataset.ficha;
+
+  tablero.classList.remove(
+   "fichas-gotico","fichas-galaxia","fichas-dorado",
+   "fichas-neon","fichas-hielo","fichas-fuego",
+   "fichas-esmeralda","fichas-minimalista"
+  );
+
+  if (estilo!=="clasico") tablero.classList.add("fichas-"+estilo);
+
+  document.querySelectorAll(".opcion-ficha").forEach(b=>{
+   b.classList.remove("activo");
+  });
+
+  boton.classList.add("activo");
+ });
+});
+
+// ============================================
+// PESTAÑAS: JUGAR / ANALIZAR / ENTRENAR
+// ============================================
+
+document.querySelectorAll(".pestana").forEach(boton=>{
+ boton.addEventListener("click",()=>{
+  document.querySelectorAll(".pestana").forEach(b=>{
+   b.classList.remove("activa");
+  });
+  boton.classList.add("activa");
+
+  document.querySelectorAll(".vista-herramienta").forEach(v=>{
+   v.hidden = true;
+  });
+
+  $("vista"+boton.dataset.vista.charAt(0).toUpperCase()+
+   boton.dataset.vista.slice(1)).hidden = false;
+ });
+});
+
+// ============================================
+// ANÁLISIS AUTOMÁTICO DE LA PARTIDA
+// ============================================
+
+function detenerAnalisis() {
+ analisisPartidaActivo = false;
+ posicionesAnalisis = [];
+ indiceAnalisis = 0;
+
+ if (motorAnalisis && evaluacionOcupada) {
+  motorAnalisis.postMessage("stop");
+ }
+
+ evaluacionOcupada = false;
+ $("resultadoAnalisis").textContent = "Análisis detenido.";
+}
+
+$("detenerAnalisis").addEventListener("click",detenerAnalisis);
+
+$("analizarPartida").addEventListener("click",()=>{
+ if (modoPuzzle) {
+  $("resultadoAnalisis").textContent =
+   "Sal primero del modo entrenamiento iniciando una nueva partida.";
+  return;
+ }
+
+ if (!juego.history().length) {
+  $("resultadoAnalisis").textContent =
+   "Primero debes realizar algunos movimientos.";
+  return;
+ }
+
+ if (analisisPartidaActivo) return;
+
+ iniciarMotorAnalisis();
+
+ if (!analisisListo) {
+  $("resultadoAnalisis").textContent =
+   "Preparando Stockfish para el análisis...";
+  return;
+ }
+
+ const partidaAnalisis = new Chess();
+ const historialCompleto = juego.history({verbose:true});
+
+ posicionesAnalisis = [];
+ resultadosAnalisis = [];
+ indiceAnalisis = 0;
+
+ historialCompleto.forEach((movimiento,index)=>{
+  partidaAnalisis.move(movimiento);
+  posicionesAnalisis.push({
+   fen:partidaAnalisis.fen(),
+   turno:partidaAnalisis.turn(),
+   numero:index+1,
+   san:movimiento.san
+  });
+ });
+
+ analisisPartidaActivo = true;
+ evaluacionOcupada = false;
+
+ $("resultadoAnalisis").textContent =
+  "Analizando "+posicionesAnalisis.length+" movimientos...\nNo cierres la página.";
+
+ analizarSiguientePosicion();
+});
+
+function analizarSiguientePosicion() {
+ if (!analisisPartidaActivo) return;
+
+ if (indiceAnalisis>=posicionesAnalisis.length) {
+  finalizarAnalisis();
+  return;
+ }
+
+ const posicion = posicionesAnalisis[indiceAnalisis];
+
+ evaluacionOcupada = true;
+ ultimoCp = 0;
+ fenAnalisisActual = posicion.fen;
+
+ motorAnalisis.postMessage("position fen "+posicion.fen);
+ motorAnalisis.postMessage("go depth 9");
+}
+
+function finalizarAnalisis() {
+ analisisPartidaActivo = false;
+ evaluacionOcupada = false;
+
+ let texto = "ANÁLISIS TERMINADO\n\n";
+ let anterior = 0;
+ let errores = 0;
+ let imprecisiones = 0;
+
+ resultadosAnalisis.forEach((r,index)=>{
+  const cambio = index===0 ? 0 : Math.abs(r.evaluacion-anterior);
+
+  let etiqueta = "Correcta";
+
+  if (index>0 && cambio>=2) {
+   etiqueta = "Posible error";
+   errores++;
+  } else if (index>0 && cambio>=1) {
+   etiqueta = "Imprecisión";
+   imprecisiones++;
+  }
+
+  texto += r.numero+". "+r.san+
+   " | Evaluación: "+(r.evaluacion>0?"+":"")+
+   r.evaluacion.toFixed(2)+" | "+etiqueta+"\n";
+
+  anterior = r.evaluacion;
+ });
+
+ texto += "\nResumen aproximado:\n";
+ texto += "Movimientos analizados: "+resultadosAnalisis.length+"\n";
+ texto += "Posibles errores: "+errores+"\n";
+ texto += "Posibles imprecisiones: "+imprecisiones+"\n";
+ texto += "\nLas clasificaciones son orientativas y dependen de la profundidad de análisis.";
+
+ $("resultadoAnalisis").textContent = texto;
+
+ if (resultadosAnalisis.length) {
+  evaluacionActual = resultadosAnalisis[resultadosAnalisis.length-1].evaluacion;
+  actualizarBarraEvaluacion();
+ }
+
+ evaluarPosicionActual();
+}
+
+// ============================================
+// ENTRENAMIENTO: MATE EN UNO
+// ============================================
+
+function cargarPuzzle(indice) {
+ puzzleActual = (indice+puzzles.length)%puzzles.length;
+ puzzleGame = new Chess(puzzles[puzzleActual].fen);
+ modoPuzzle = true;
+ puzzleSeleccionada = null;
+ puzzlePosibles = [];
+
+ $("textoPuzzle").textContent =
+  puzzles[puzzleActual].nombre+"\n"+puzzles[puzzleActual].texto;
+
+ $("resultadoPuzzle").textContent =
+  "Busca la jugada que termina la partida con jaque mate.";
+
+ $("estado").textContent = "Modo entrenamiento";
+ detenerReloj();
+
+ dibujarTablero();
+}
+
+function seleccionarPuzzle(casilla) {
+ if (!modoPuzzle || !puzzleGame || puzzleGame.isGameOver()) return;
+
+ const pieza = puzzleGame.get(casilla);
+
+ if (puzzleSeleccionada) {
+  const movimiento = puzzlePosibles.find(m=>m.to===casilla);
+
+  if (movimiento) {
+   const origen = puzzleSeleccionada;
+   const uci = origen+casilla;
+
+   if (uci===puzzles[puzzleActual].solucion) {
+    const jugada = puzzleGame.move({from:origen,to:casilla});
+    puzzleSeleccionada = null;
+    puzzlePosibles = [];
 
     dibujarTablero();
 
-    if (
-        modo === "ai" &&
-        juego.turn() === colorIA &&
-        motorListo
-    ) {
-        jugarIA();
+    if (jugada && puzzleGame.isCheckmate()) {
+     $("resultadoPuzzle").textContent =
+      "¡Correcto! Has encontrado el jaque mate.";
+     sonido("correcto");
+    } else {
+     $("resultadoPuzzle").textContent =
+      "¡Jugada correcta!";
+     sonido("correcto");
     }
+   } else {
+    $("resultadoPuzzle").textContent =
+     "Esa no es la solución. Inténtalo de nuevo.";
+    sonido("incorrecto");
+   }
+
+   return;
+  }
+ }
+
+ if (pieza && pieza.color===puzzleGame.turn()) {
+  puzzleSeleccionada = casilla;
+  puzzlePosibles = puzzleGame.moves({square:casilla,verbose:true});
+ } else {
+  puzzleSeleccionada = null;
+  puzzlePosibles = [];
+ }
+
+ dibujarTablero();
 }
 
-// ===================================
-// 12. BOTONES
-// ===================================
-
-function actualizarBotones() {
-
-    document.getElementById("deshacer").disabled =
-        juego.history().length === 0 || pensando;
-}
-
-document.getElementById("iniciar")
-.addEventListener("click", nuevaPartida);
-
-document.getElementById("reiniciar")
-.addEventListener("click", nuevaPartida);
-
-document.getElementById("deshacer")
-.addEventListener("click", deshacerMovimiento);
-
-// ===================================
-// 13. AJUSTES
-// ===================================
-
-const panelAjustes =
-    document.getElementById("panelAjustes");
-
-const opcionesTableros =
-    document.getElementById("opcionesTableros");
-
-const opcionesFichas =
-    document.getElementById("opcionesFichas");
-
-document.getElementById("abrirAjustes")
-.addEventListener("click", () => {
-
-    panelAjustes.hidden = !panelAjustes.hidden;
-
+$("puzzleAnterior").addEventListener("click",()=>{
+ cargarPuzzle(puzzleActual-1);
 });
 
-document.getElementById("abrirTableros")
-.addEventListener("click", () => {
-
-    opcionesTableros.hidden =
-        !opcionesTableros.hidden;
-
+$("puzzleSiguiente").addEventListener("click",()=>{
+ cargarPuzzle(puzzleActual+1);
 });
 
-document.getElementById("abrirFichas")
-.addEventListener("click", () => {
-
-    opcionesFichas.hidden =
-        !opcionesFichas.hidden;
-
+$("mostrarSolucion").addEventListener("click",()=>{
+ const solucion = puzzles[puzzleActual].solucion;
+ $("resultadoPuzzle").textContent =
+  "Solución: "+solucion.slice(0,2)+" → "+solucion.slice(2,4);
 });
 
-document.querySelectorAll(".opcion-tablero")
-.forEach(boton => {
-
-    boton.addEventListener("click", () => {
-
-        const tema = boton.dataset.tema;
-
-        tablero.classList.remove(
-            "tema-azul",
-            "tema-morado",
-            "tema-madera",
-            "tema-verde",
-            "tema-rojo"
-        );
-
-        if (tema !== "clasico") {
-            tablero.classList.add("tema-" + tema);
-        }
-
-        document.querySelectorAll(".opcion-tablero")
-        .forEach(opcion => {
-            opcion.classList.remove("activo");
-        });
-
-        boton.classList.add("activo");
-
-    });
-
+document.querySelector('[data-vista="entrenar"]')
+.addEventListener("click",()=>{
+ if (!modoPuzzle) cargarPuzzle(0);
 });
 
-document.querySelectorAll(".opcion-ficha")
-.forEach(boton => {
+// ============================================
+// INICIAR
+// ============================================
 
-    boton.addEventListener("click", () => {
-
-        const estilo = boton.dataset.ficha;
-
-        tablero.classList.remove(
-            "fichas-gotico",
-            "fichas-galaxia",
-            "fichas-dorado",
-            "fichas-neon",
-            "fichas-hielo",
-            "fichas-fuego",
-            "fichas-esmeralda",
-            "fichas-minimalista"
-        );
-
-        if (estilo !== "clasico") {
-            tablero.classList.add("fichas-" + estilo);
-        }
-
-        document.querySelectorAll(".opcion-ficha")
-        .forEach(opcion => {
-            opcion.classList.remove("activo");
-        });
-
-        boton.classList.add("activo");
-
-    });
-
-});
-
-// ===================================
-// 14. INICIAR JUEGO
-// ===================================
-
-nuevaPartida();
+iniciarMotorAnalisis();
+nuevaPartida(false);
 
 </script>
-
 </body>
 </html>
