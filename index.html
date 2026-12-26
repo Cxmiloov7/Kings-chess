@@ -2187,6 +2187,7 @@ function deshacerMovimiento() {
   ? movimientos[movimientos.length-1] : null;
 
  partidaActiva = true;
+ iniciarReloj();
  dibujarTablero();
 
  if (modo==="ai" && juego.turn()===colorIA && motorListo) {
