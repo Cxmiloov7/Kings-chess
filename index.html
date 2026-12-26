@@ -3393,7 +3393,16 @@ $("editorCargar").addEventListener("click",()=>{
   }
   if(navegandoHistorial) volverAPosicionActual();
   detenerReloj();
-  reiniciarMotor();
+  // Mantener vivo el Worker principal: cancelar solo cualquier búsqueda anterior.
+  idPartida++;
+  if(temporizadorIA!==null){
+   clearTimeout(temporizadorIA);
+   temporizadorIA=null;
+  }
+  if(motor && pensando){
+   try{motor.postMessage("stop");}catch(error){console.warn("No se pudo detener la búsqueda anterior:",error);}
+  }
+  pensando=false;
   modoApertura=false;modoPuzzle=false;
   juego=nueva;
   modo=$("editorModo").value;
@@ -3407,7 +3416,7 @@ $("editorCargar").addEventListener("click",()=>{
   tiempos={w:tiempoInicial,b:tiempoInicial};
   $("estadoHerramienta").textContent="Posición personalizada cargada. Pulsa Iniciar partida para jugar.";
   informacion.textContent=modo==="ai" ? "Posición personalizada lista. Jugarás contra Stockfish con las "+(colorJugador==="w"?"blancas":"negras")+"." : "Posición personalizada lista. Modo jugador vs. jugador.";
-  if(modo==="ai") iniciarMotor();
+  if(modo==="ai" && !motorIniciado) iniciarMotor();
   actualizarEstado();actualizarRelojVisual();dibujarTablero();actualizarBotones();
   cerrarVentana();
  } catch(error) {
