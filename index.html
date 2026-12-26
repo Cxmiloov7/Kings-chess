@@ -888,7 +888,8 @@ select{
    <h3>Partida en curso</h3>
    <div class="resultado" id="estadoHerramienta">Juega una partida para comenzar.</div>
    <button class="boton-secundario" id="activarSonidos">🔊 Sonidos activados</button>
-   <div class="panel-estadisticas">
+   <button class="boton-secundario" id="toggleEstadisticas" type="button" aria-expanded="false" aria-controls="panelEstadisticas">📈 Mostrar estadísticas</button>
+   <div class="panel-estadisticas" id="panelEstadisticas" hidden>
     <h3>📈 Estadísticas de partidas</h3>
     <div class="estadisticas-grid">
      <div class="estadistica"><strong id="estadTotal">0</strong><small>Partidas</small></div>
@@ -903,7 +904,8 @@ select{
    </div>
 
 
-   <div class="bloque-herramienta" style="margin-top:12px">
+   <button class="boton-secundario" id="toggleBiblioteca" type="button" aria-expanded="false" aria-controls="panelBiblioteca">📚 Mostrar biblioteca de partidas</button>
+   <div class="bloque-herramienta bloque-biblioteca" id="panelBiblioteca" style="margin-top:12px" hidden>
     <h3>📚 Biblioteca de partidas</h3>
     <p class="aviso">Guarda partidas en este navegador o importa y exporta archivos PGN.</p>
     <button class="boton-secundario" id="guardarPartida">＋ Guardar partida actual</button>
@@ -2834,6 +2836,26 @@ $("abrirTableros").addEventListener("click",()=>{
 $("abrirFichas").addEventListener("click",()=>{
  opcionesFichas.hidden = !opcionesFichas.hidden;
 });
+
+function configurarPanelDesplegable(botonId,panelId,textoMostrar,textoOcultar) {
+ const boton = $(botonId);
+ const panel = $(panelId);
+ boton.addEventListener("click",()=>{
+  panel.hidden = !panel.hidden;
+  const abierto = !panel.hidden;
+  boton.setAttribute("aria-expanded",String(abierto));
+  boton.textContent = abierto ? textoOcultar : textoMostrar;
+ });
+}
+
+configurarPanelDesplegable(
+ "toggleEstadisticas","panelEstadisticas",
+ "📈 Mostrar estadísticas","📈 Ocultar estadísticas"
+);
+configurarPanelDesplegable(
+ "toggleBiblioteca","panelBiblioteca",
+ "📚 Mostrar biblioteca de partidas","📚 Ocultar biblioteca de partidas"
+);
 
 document.querySelectorAll(".opcion-tablero").forEach(boton=>{
  boton.addEventListener("click",()=>{
