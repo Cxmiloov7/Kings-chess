@@ -3449,12 +3449,11 @@ document.querySelectorAll(".opcion-ficha").forEach(boton=>{
 // ============================================
 
 document.querySelectorAll(".pestana").forEach(boton=>{
- if (boton.dataset.vista==="editor") {
-  abrirVentana("editor");
-  return;
- }
-
  boton.addEventListener("click",()=>{
+  if (boton.dataset.vista==="editor") {
+   abrirVentana("editor");
+   return;
+  }
   if (boton.dataset.vista==="aperturas") {
    abrirVentana("aperturas");
    return;
