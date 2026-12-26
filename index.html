@@ -3321,6 +3321,11 @@ function cargarEditorInicial() {
  }));
  $("editorTurno").value="w";
  dibujarEditor();
+ $("editorPaleta").querySelectorAll("[data-pieza]").forEach(b=>
+  b.classList.toggle("seleccionada",b.dataset.color==="w"&&b.dataset.pieza==="q")
+ );
+ editorSeleccion={color:"w",tipo:"q"};editorBorrando=false;
+ $("editorBorrar").classList.remove("seleccionada");
  $("editorEstado").textContent="Posición inicial cargada en el editor.";
 }
 function dibujarEditor() {
@@ -3384,9 +3389,9 @@ $("editorCargar").addEventListener("click",()=>{
   if(!["w","b"].every(color=>Object.values(editorPiezas).filter(p=>p.color===color&&p.tipo==="k").length===1)){
    throw new Error("Coloca exactamente un rey blanco y un rey negro.");
   }
+  if(navegandoHistorial) volverAPosicionActual();
   detenerReloj();
   reiniciarMotor();
-  if(navegandoHistorial) volverAPosicionActual();
   modoApertura=false;modoPuzzle=false;
   juego=nueva;modo="pvp";$("modo").value="pvp";
   colorJugador="w";colorIA="b";
