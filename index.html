@@ -2052,21 +2052,38 @@ function finalizarAnalisis() {
  evaluacionOcupada = false;
  tipoTrabajoAnalisis = null;
 
- let texto = "MEJOR JUGADA EN CADA POSICIÓN\n\n";
+ let aciertos = 0;
+ let oportunidades = 0;
+ let texto = "REVISIÓN DE JUGADAS\n\n";
+
  resultadosAnalisis.forEach(r=>{
   const mejor = notacionMejorMovimiento(r.fen,r.mejorUci);
-  const lado = r.jugador === "w" ? "blancas" : "negras";
-  const jugadaReal = r.mejorUci && r.mejorUci !== "0000"
-   ? r.mejorUci : "";
-  const coincide = jugadaReal && notacionMejorMovimiento(r.fen,jugadaReal) === r.san;
+  const coincide = Boolean(
+   r.mejorUci &&
+   r.mejorUci !== "0000" &&
+   mejor === r.san
+  );
+
+  if (coincide) aciertos++;
+  else oportunidades++;
+
   texto += Math.ceil(r.numero/2)+(r.jugador==="w"?". ":"... ")+
-   "Jugaste "+r.san+" ("+lado+").\n";
+   "Jugaste "+r.san+" ("+(r.jugador==="w"?"blancas":"negras")+").\n";
   texto += coincide
-   ? "Mejor jugada: "+mejor+" — ¡Elegiste la mejor!\n\n"
-   : "Mejor jugada: "+mejor+"\n\n";
+   ? "✓ Mejor jugada: "+mejor+" — ¡Muy bien!\n\n"
+   : "↗ Oportunidad de mejora. Mejor jugada: "+mejor+"\n\n";
  });
 
- texto += "Stockfish analizó cada posición justo antes de tu movimiento y muestra solo la mejor jugada que encontró.";
+ const total = resultadosAnalisis.length;
+ const porcentaje = total ? Math.round(aciertos/total*100) : 0;
+ texto = "RESUMEN\n"+
+  "Jugadas revisadas: "+total+"\n"+
+  "Mejor jugada encontrada: "+aciertos+"\n"+
+  "Oportunidades de mejora: "+oportunidades+"\n"+
+  "Coincidencia con la mejor jugada: "+porcentaje+"%\n\n"+
+  texto;
+
+ texto += "\nStockfish compara cada movimiento con la mejor jugada que encontró en esa posición. Una jugada distinta no siempre es un error: puede haber varias opciones buenas.";
  $("resultadoAnalisis").textContent = texto;
  evaluarPosicionActual();
 }
