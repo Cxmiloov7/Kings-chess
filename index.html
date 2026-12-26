@@ -1066,9 +1066,6 @@ let analisisIniciado = false;
 let evaluacionOcupada = false;
 let ultimaFenEvaluada = "";
 let evaluacionPendiente = "";
-let fenEvaluacionActual = "";
-let tipoTrabajoAnalisis = null;
-let solicitudAnalisisPendiente = false;
 let analisisPartidaActivo = false;
 let posicionesAnalisis = [];
 let indiceAnalisis = 0;
@@ -1342,75 +1339,88 @@ function reiniciarMotor() {
 
 function iniciarMotorAnalisis() {
  if (analisisIniciado) return;
+
  analisisIniciado = true;
+
  try {
   motorAnalisis = new Worker(STOCKFISH_URL);
+
   motorAnalisis.onmessage = event => {
    const mensaje = String(event.data).trim();
+
    if (mensaje === "uciok") {
     motorAnalisis.postMessage("isready");
     return;
    }
+
    if (mensaje === "readyok") {
     analisisListo = true;
-    if (solicitudAnalisisPendiente) prepararAnalisisPartida();
-    else evaluarPosicionActual();
+    evaluarPosicionActual();
     return;
    }
+
    if (mensaje.startsWith("info")) {
-    const cp = mensaje.match(/score cp (-?\\d+)/);
-    if (cp) ultimoCp = Number(cp[1]);
-    const mate = mensaje.match(/score mate (-?\\d+)/);
-    if (mate) ultimoCp = Number(mate[1]) > 0 ? 1000 : -1000;
+    const coincidencia = mensaje.match(/score cp (-?\d+)/);
+
+    if (coincidencia) {
+     ultimoCp = Number(coincidencia[1]);
+    }
+
+    const mate = mensaje.match(/score mate (-?\d+)/);
+    if (mate) {
+     ultimoCp = Number(mate[1]) > 0 ? 1000 : -1000;
+    }
+
     return;
    }
+
    if (mensaje.startsWith("bestmove")) {
-    const trabajoTerminado = tipoTrabajoAnalisis;
     evaluacionOcupada = false;
-    tipoTrabajoAnalisis = null;
-    if (trabajoTerminado === "partida") {
-     if (!analisisPartidaActivo) {
-      if (solicitudAnalisisPendiente) prepararAnalisisPartida();
-      else evaluarPosicionActual();
-      return;
-     }
+
+    if (analisisPartidaActivo) {
      const posicion = posicionesAnalisis[indiceAnalisis];
+
      if (posicion) {
-      const valorBlancas = posicion.turno === "w" ? ultimoCp : -ultimoCp;
+      const valorBlancas =
+       posicion.turno === "w" ? ultimoCp : -ultimoCp;
+
       resultadosAnalisis.push({
-       numero:posicion.numero, san:posicion.san,
-       jugador:posicion.jugador, evaluacion:valorBlancas / 100
+       numero:posicion.numero,
+       san:posicion.san,
+       evaluacion:valorBlancas / 100
       });
      }
+
      indiceAnalisis++;
      analizarSiguientePosicion();
      return;
     }
-    if (trabajoTerminado === "evaluacion") {
-     if (fenEvaluacionActual === juego.fen() && !analisisPartidaActivo && !modoPuzzle) {
-      const valorBlancas = juego.turn() === "w" ? ultimoCp : -ultimoCp;
-      evaluacionActual = valorBlancas / 100;
-      actualizarBarraEvaluacion();
-     }
-     if (solicitudAnalisisPendiente) {
-      prepararAnalisisPartida();
-      return;
-     }
-     if (!analisisPartidaActivo && !modoPuzzle && juego.fen() !== fenEvaluacionActual) {
-      evaluarPosicionActual();
-     }
+
+    const valorBlancas =
+     juego.turn() === "w" ? ultimoCp : -ultimoCp;
+
+    evaluacionActual = valorBlancas / 100;
+    actualizarBarraEvaluacion();
+
+    if (
+     evaluacionPendiente &&
+     evaluacionPendiente !== ultimaFenEvaluada
+    ) {
+     evaluarPosicionActual();
     }
    }
   };
+
   motorAnalisis.onerror = error => {
    console.error("Error del motor de análisis:",error);
-   analisisListo = false; analisisIniciado = false;
-   evaluacionOcupada = false; tipoTrabajoAnalisis = null;
-   solicitudAnalisisPendiente = false;
+   analisisListo = false;
+   analisisIniciado = false;
    $("resultadoAnalisis").textContent =
     "No se pudo cargar el motor de análisis. Comprueba los archivos Stockfish.";
   };
+
   motorAnalisis.postMessage("uci");
+
  } catch(error) {
   console.error(error);
   analisisIniciado = false;
@@ -1418,131 +1428,25 @@ function iniciarMotorAnalisis() {
 }
 
 function evaluarPosicionActual() {
- if (!analisisListo || analisisPartidaActivo || solicitudAnalisisPendiente || modoPuzzle) return;
+ if (
+  !analisisListo ||
+  evaluacionOcupada ||
+  analisisPartidaActivo ||
+  modoPuzzle
+ ) return;
+
  const fen = juego.fen();
- if (evaluacionOcupada) {
-  evaluacionPendiente = fen;
-  return;
- }
- if (fen === fenEvaluacionActual) return;
- evaluacionPendiente = "";
- fenEvaluacionActual = fen;
+
+ if (fen === ultimaFenEvaluada) return;
+
  ultimaFenEvaluada = fen;
+ evaluacionPendiente = fen;
  evaluacionOcupada = true;
- tipoTrabajoAnalisis = "evaluacion";
  ultimoCp = 0;
+
  motorAnalisis.postMessage("position fen " + fen);
  motorAnalisis.postMessage("go depth 8");
 }
-
-function solicitarAnalisisPartida() {
- if (modoPuzzle) {
-  $("resultadoAnalisis").textContent =
-   "Sal primero del modo entrenamiento iniciando una nueva partida.";
-  return;
- }
- if (!juego.history().length) {
-  $("resultadoAnalisis").textContent = "Primero debes realizar algunos movimientos.";
-  return;
- }
- if (analisisPartidaActivo || solicitudAnalisisPendiente) return;
- solicitudAnalisisPendiente = true;
- iniciarMotorAnalisis();
- if (!analisisListo) {
-  $("resultadoAnalisis").textContent =
-   "Preparando Stockfish para el análisis. El análisis comenzará automáticamente cuando el motor esté listo...";
-  return;
- }
- if (evaluacionOcupada) {
-  $("resultadoAnalisis").textContent =
-   "Terminando la evaluación actual. El análisis de la partida comenzará enseguida...";
-  return;
- }
- prepararAnalisisPartida();
-}
-
-function prepararAnalisisPartida() {
- if (!solicitudAnalisisPendiente || !analisisListo || evaluacionOcupada) return;
- if (!juego.history().length) {
-  solicitudAnalisisPendiente = false;
-  $("resultadoAnalisis").textContent = "Primero debes realizar algunos movimientos.";
-  return;
- }
- solicitudAnalisisPendiente = false;
- const partidaAnalisis = new Chess();
- const historialCompleto = juego.history({verbose:true});
- posicionesAnalisis = [];
- resultadosAnalisis = [];
- indiceAnalisis = 0;
- historialCompleto.forEach((movimiento,index)=>{
-  partidaAnalisis.move(movimiento);
-  posicionesAnalisis.push({
-   fen:partidaAnalisis.fen(), turno:partidaAnalisis.turn(),
-   jugador:movimiento.color, numero:index+1, san:movimiento.san
-  });
- });
- analisisPartidaActivo = true;
- $("resultadoAnalisis").textContent =
-  "Analizando "+posicionesAnalisis.length+" movimientos...\\nNo cierres la página.";
- analizarSiguientePosicion();
-}
-
-function analizarSiguientePosicion() {
- if (!analisisPartidaActivo) return;
- if (indiceAnalisis>=posicionesAnalisis.length) {
-  finalizarAnalisis();
-  return;
- }
- const posicion = posicionesAnalisis[indiceAnalisis];
- evaluacionOcupada = true;
- tipoTrabajoAnalisis = "partida";
- ultimoCp = 0;
- fenAnalisisActual = posicion.fen;
- motorAnalisis.postMessage("position fen "+posicion.fen);
- motorAnalisis.postMessage("go depth 9");
-}
-
-function finalizarAnalisis() {
- analisisPartidaActivo = false;
- evaluacionOcupada = false;
- tipoTrabajoAnalisis = null;
- let texto = "ANÁLISIS TERMINADO\\n\\n";
- let anterior = null, errores = 0, imprecisiones = 0;
- resultadosAnalisis.forEach(r=>{
-  let perdida = 0, etiqueta = "Referencia inicial";
-  if (anterior !== null) {
-   perdida = r.jugador === "w" ? anterior - r.evaluacion : r.evaluacion - anterior;
-   etiqueta = "Correcta";
-   if (perdida >= 2) { etiqueta = "Posible error"; errores++; }
-   else if (perdida >= 1) { etiqueta = "Imprecisión"; imprecisiones++; }
-  }
-  texto += r.numero+". "+r.san+" | Evaluación: "+
-   (r.evaluacion>0?"+":"")+r.evaluacion.toFixed(2)+" | "+etiqueta+"\\n";
-  anterior = r.evaluacion;
- });
- texto += "\\nResumen aproximado:\\nMovimientos analizados: "+resultadosAnalisis.length+
-  "\\nPosibles errores: "+errores+"\\nPosibles imprecisiones: "+imprecisiones+
-  "\\n\\nLas clasificaciones son orientativas y dependen de la profundidad de análisis.";
- $("resultadoAnalisis").textContent = texto;
- if (resultadosAnalisis.length) {
-  evaluacionActual = resultadosAnalisis[resultadosAnalisis.length-1].evaluacion;
-  actualizarBarraEvaluacion();
- }
- evaluarPosicionActual();
-}
-
-function detenerAnalisis() {
- solicitudAnalisisPendiente = false;
- analisisPartidaActivo = false;
- posicionesAnalisis = [];
- indiceAnalisis = 0;
- if (motorAnalisis && evaluacionOcupada) motorAnalisis.postMessage("stop");
- else tipoTrabajoAnalisis = null;
- $("resultadoAnalisis").textContent = "Análisis detenido.";
-}
-
-$("detenerAnalisis").addEventListener("click",detenerAnalisis);
-$("analizarPartida").addEventListener("click",solicitarAnalisisPartida);
 
 function actualizarBarraEvaluacion() {
  const valor = Math.max(-10,Math.min(10,evaluacionActual));
@@ -1672,9 +1576,7 @@ function iniciarReloj() {
  ultimoTick = Date.now();
 
  intervaloReloj = setInterval(()=>{
-  // partidaActiva es la fuente de verdad: después de deshacer un mate,
-  // chess.js puede seguir reportando un estado terminal transitorio.
-  if (!relojActivo || !partidaActiva) return;
+  if (!relojActivo || !partidaActiva || juego.isGameOver()) return;
 
   const ahora = Date.now();
   const transcurrido = (ahora - ultimoTick)/1000;
@@ -2120,7 +2022,6 @@ function deshacerMovimiento() {
   ? movimientos[movimientos.length-1] : null;
 
  partidaActiva = true;
- iniciarReloj();
  dibujarTablero();
 
  if (modo==="ai" && juego.turn()===colorIA && motorListo) {
