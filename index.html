@@ -3325,6 +3325,7 @@ function guardarPreferencias() {
    color:$("color").value,
    tiempoPartida:$("tiempoPartida").value,
    incrementoReloj:$("incrementoReloj").value,
+   controlTiempo:$("controlTiempo").value,
    alertaReloj:$("alertaReloj").value
   };
   localStorage.setItem(CLAVE_PREFERENCIAS,JSON.stringify(preferencias));
@@ -3353,6 +3354,7 @@ function cargarPreferencias() {
  asignarSelect("color",preferencias.color);
  asignarSelect("tiempoPartida",preferencias.tiempoPartida);
  asignarSelect("incrementoReloj",preferencias.incrementoReloj);
+ asignarSelect("controlTiempo",preferencias.controlTiempo);
  asignarSelect("alertaReloj",preferencias.alertaReloj);
 
  const tema = document.querySelector('.opcion-tablero[data-tema="'+(preferencias.tema || "clasico")+'"]');
