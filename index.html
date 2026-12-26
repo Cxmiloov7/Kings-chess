@@ -1330,6 +1330,7 @@ function cargarPartidaBiblioteca() {
   const movimientos = juego.history({verbose:true});
   ultimoMovimiento = movimientos.length ? movimientos[movimientos.length-1] : null;
   tiempos = {w:tiempoInicial,b:tiempoInicial};
+  if (modo === "ai") iniciarMotor();
   $("estadoHerramienta").textContent = "Partida cargada: "+guardada.nombre;
   $("resultadoAnalisis").textContent =
    "Partida cargada. Pulsa Analizar partida para revisarla con Stockfish.";
