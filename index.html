@@ -737,6 +737,15 @@ select{
  background:var(--acento);border-color:var(--acento);outline:2px solid var(--acento)
 }
 .opcion-promocion svg{width:100%;height:100%;display:block}
+
+
+/* Estadísticas de partidas */
+.panel-estadisticas{margin-top:14px;padding:12px;background:var(--panel2);border:1px solid var(--borde);border-radius:10px;text-align:left}
+.estadisticas-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.estadistica{padding:9px;background:var(--panel);border-radius:7px;text-align:center}
+.estadistica strong{display:block;font-size:21px}
+.estadistica small{color:var(--suave);font-size:11px}
+.historial-resultados{max-height:155px;overflow:auto;padding-left:18px;margin:8px 0 0;color:var(--suave);font-size:12px;line-height:1.6}
 </style>
 </head>
 
@@ -879,6 +888,20 @@ select{
    <h3>Partida en curso</h3>
    <div class="resultado" id="estadoHerramienta">Juega una partida para comenzar.</div>
    <button class="boton-secundario" id="activarSonidos">🔊 Sonidos activados</button>
+   <div class="panel-estadisticas">
+    <h3>📈 Estadísticas de partidas</h3>
+    <div class="estadisticas-grid">
+     <div class="estadistica"><strong id="estadTotal">0</strong><small>Partidas</small></div>
+     <div class="estadistica"><strong id="estadVictorias">0</strong><small>Victorias vs Stockfish</small></div>
+     <div class="estadistica"><strong id="estadDerrotas">0</strong><small>Derrotas vs Stockfish</small></div>
+     <div class="estadistica"><strong id="estadTablas">0</strong><small>Tablas</small></div>
+     <div class="estadistica"><strong id="estadPorcentaje">0%</strong><small>Victorias vs Stockfish</small></div>
+     <div class="estadistica"><strong id="estadPvp">0</strong><small>Partidas jugador vs jugador</small></div>
+    </div>
+    <small style="color:var(--suave)">Últimos resultados</small>
+    <ol class="historial-resultados" id="historialEstadisticas"><li>Aún no hay partidas finalizadas.</li></ol>
+   </div>
+
 
    <div class="bloque-herramienta" style="margin-top:12px">
     <h3>📚 Biblioteca de partidas</h3>
@@ -2043,11 +2066,82 @@ function actualizarBarraEvaluacion() {
   (valor > 0 ? "+" : "") + valor.toFixed(1);
 }
 
+
+
+// ============================================
+// ESTADÍSTICAS LOCALES DE PARTIDAS
+// ============================================
+const CLAVE_ESTADISTICAS = "kingsChessStatsV1";
+let estadisticasPartidas = {resultados:[]};
+let partidaYaRegistrada = false;
+
+function cargarEstadisticas() {
+ try {
+  const guardadas = JSON.parse(localStorage.getItem(CLAVE_ESTADISTICAS) || "{}");
+  estadisticasPartidas.resultados = Array.isArray(guardadas.resultados)
+   ? guardadas.resultados.filter(r=>r && ["victoria","derrota","tablas","blancas","negras"].includes(r.resultado)).slice(0,200)
+   : [];
+ } catch(error) {
+  console.warn("No se pudieron cargar las estadísticas:",error);
+  estadisticasPartidas.resultados = [];
+ }
+ actualizarEstadisticas();
+}
+
+function actualizarEstadisticas() {
+ const lista = estadisticasPartidas.resultados;
+ const contraIA = lista.filter(r=>r.modo==="ai");
+ const victorias = contraIA.filter(r=>r.resultado==="victoria").length;
+ const derrotas = contraIA.filter(r=>r.resultado==="derrota").length;
+ const tablas = lista.filter(r=>r.resultado==="tablas").length;
+ const porcentaje = contraIA.length ? Math.round(victorias/contraIA.length*100) : 0;
+ $("estadTotal").textContent = lista.length;
+ $("estadVictorias").textContent = victorias;
+ $("estadDerrotas").textContent = derrotas;
+ $("estadTablas").textContent = tablas;
+ $("estadPorcentaje").textContent = porcentaje+"%";
+ $("estadPvp").textContent = lista.filter(r=>r.modo==="pvp").length;
+ const historial = $("historialEstadisticas");
+ historial.innerHTML = "";
+ if (!lista.length) {
+  const item=document.createElement("li"); item.textContent="Aún no hay partidas finalizadas."; historial.appendChild(item); return;
+ }
+ lista.slice(0,12).forEach(r=>{
+  const item=document.createElement("li");
+  const fecha = new Date(r.fecha);
+  const fechaTexto = Number.isNaN(fecha.getTime()) ? "" : fecha.toLocaleDateString();
+  const texto = r.modo==="ai"
+   ? ({victoria:"Victoria",derrota:"Derrota",tablas:"Tablas"}[r.resultado] || "Partida") + " vs Stockfish"
+   : (r.resultado==="blancas" ? "Ganan blancas" : r.resultado==="negras" ? "Ganan negras" : "Tablas") + " · Jugador vs jugador";
+  item.textContent = texto+" · "+fechaTexto+(r.motivo ? " · "+r.motivo : "");
+  historial.appendChild(item);
+ });
+}
+
+function registrarResultadoPartida(motivo="") {
+ if (partidaYaRegistrada || modoPuzzle || !juego || !juego.isGameOver()) return;
+ partidaYaRegistrada = true;
+ const empate = juego.isDraw();
+ const ganador = empate ? null : (juego.turn()==="w" ? "b" : "w");
+ let resultado;
+ if (empate) resultado="tablas";
+ else if (modo==="ai") resultado=ganador===colorJugador ? "victoria" : "derrota";
+ else resultado=ganador==="w" ? "blancas" : "negras";
+ estadisticasPartidas.resultados.unshift({
+  fecha:new Date().toISOString(),modo,resultado,motivo:String(motivo||"")
+ });
+ estadisticasPartidas.resultados=estadisticasPartidas.resultados.slice(0,200);
+ try { localStorage.setItem(CLAVE_ESTADISTICAS,JSON.stringify(estadisticasPartidas)); }
+ catch(error) { console.warn("No se pudieron guardar las estadísticas:",error); }
+ actualizarEstadisticas();
+}
+
 // ============================================
 // NUEVA PARTIDA
 // ============================================
 
 function nuevaPartida(iniciarAhora = false) {
+ partidaYaRegistrada = false;
  detenerReloj();
  reiniciarMotor();
 
@@ -2183,6 +2277,7 @@ function detenerReloj() {
 }
 
 function finalizarPorTiempo(color) {
+ registrarResultadoPartida("tiempo");
  detenerReloj();
  partidaActiva = false;
  pensando = false;
@@ -2495,6 +2590,7 @@ function procesarDespuesDeJugada() {
  dibujarTablero();
 
  if (juego.isGameOver()) {
+  registrarResultadoPartida(juego.isCheckmate() ? "jaque mate" : "tablas");
   detenerReloj();
   partidaActiva = false;
   sonido("final");
@@ -2932,6 +3028,7 @@ document.querySelector('[data-vista="entrenar"]')
 // ============================================
 
 cargarPreferencias();
+cargarEstadisticas();
 cargarBiblioteca();
 iniciarMotorAnalisis();
 nuevaPartida(false);
