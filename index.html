@@ -2307,6 +2307,55 @@ const panelAjustes = $("panelAjustes");
 const opcionesTableros = $("opcionesTableros");
 const opcionesFichas = $("opcionesFichas");
 
+const CLAVE_PREFERENCIAS = "kingsChessPreferencesV1";
+
+function guardarPreferencias() {
+ try {
+  const preferencias = {
+   tema:document.querySelector(".opcion-tablero.activo")?.dataset.tema || "clasico",
+   ficha:document.querySelector(".opcion-ficha.activo")?.dataset.ficha || "clasico",
+   modo:$("modo").value,
+   dificultad:$("dificultad").value,
+   color:$("color").value,
+   tiempoPartida:$("tiempoPartida").value
+  };
+  localStorage.setItem(CLAVE_PREFERENCIAS,JSON.stringify(preferencias));
+ } catch(error) {
+  console.warn("No se pudieron guardar las preferencias:",error);
+ }
+}
+
+function cargarPreferencias() {
+ let preferencias = {};
+ try {
+  preferencias = JSON.parse(localStorage.getItem(CLAVE_PREFERENCIAS) || "{}");
+ } catch(error) {
+  console.warn("No se pudieron recuperar las preferencias:",error);
+ }
+
+ const asignarSelect = (id,valor) => {
+  const control = $(id);
+  if (valor && Array.from(control.options).some(opcion=>opcion.value===valor)) {
+   control.value = valor;
+  }
+ };
+
+ asignarSelect("modo",preferencias.modo);
+ asignarSelect("dificultad",preferencias.dificultad);
+ asignarSelect("color",preferencias.color);
+ asignarSelect("tiempoPartida",preferencias.tiempoPartida);
+
+ const tema = document.querySelector('.opcion-tablero[data-tema="'+(preferencias.tema || "clasico")+'"]');
+ if (tema) tema.click();
+
+ const ficha = document.querySelector('.opcion-ficha[data-ficha="'+(preferencias.ficha || "clasico")+'"]');
+ if (ficha) ficha.click();
+}
+
+["modo","dificultad","color","tiempoPartida"].forEach(id=>{
+ $(id).addEventListener("change",guardarPreferencias);
+});
+
 $("abrirAjustes").addEventListener("click",()=>{
  panelAjustes.hidden = !panelAjustes.hidden;
 });
@@ -2334,6 +2383,7 @@ document.querySelectorAll(".opcion-tablero").forEach(boton=>{
   });
 
   boton.classList.add("activo");
+  guardarPreferencias();
  });
 });
 
@@ -2354,6 +2404,7 @@ document.querySelectorAll(".opcion-ficha").forEach(boton=>{
   });
 
   boton.classList.add("activo");
+  guardarPreferencias();
  });
 });
 
@@ -2502,6 +2553,7 @@ document.querySelector('[data-vista="entrenar"]')
 // INICIAR
 // ============================================
 
+cargarPreferencias();
 iniciarMotorAnalisis();
 nuevaPartida(false);
 
