@@ -1115,7 +1115,7 @@ select{
 import { Chess } from
 "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js";
 
-const STOCKFISH_URL = "./stockfish/stockfish-19-lite-single.js";
+const STOCKFISH_URL = new URL("./stockfish/stockfish-19-lite-single.js", import.meta.url);
 
 const $ = id => document.getElementById(id);
 
