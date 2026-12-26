@@ -409,6 +409,22 @@ h1{margin:0;font-size:27px;letter-spacing:2px}
  box-shadow:0 0 0 1px #e6e6e644
 }
 
+.reloj.poco-tiempo{
+ border-color:#ef4444;
+ color:#fecaca;
+ box-shadow:0 0 0 1px #ef444466;
+ animation:alertaReloj .8s ease-in-out infinite alternate
+}
+
+@keyframes alertaReloj{
+ from{background:#351719}
+ to{background:#651b22}
+}
+
+@media(prefers-reduced-motion:reduce){
+ .reloj.poco-tiempo{animation:none}
+}
+
 .reloj small{
  display:block;
  color:var(--suave);
@@ -524,12 +540,15 @@ select{
 }
 
 #movimientos{
- max-height:130px;
- overflow:auto;
- color:#ccc;
- font:13px/1.9 Arial;
- overflow-wrap:anywhere
+ max-height:180px;overflow:auto;color:#ccc;font:13px/1.8 Arial;overflow-wrap:anywhere
 }
+.movimiento-jugada{display:inline-block;margin:2px 3px 2px 0;padding:3px 6px;border:1px solid transparent;border-radius:5px;background:#252a2e;color:#d7dce0;font:12px Arial}
+.movimiento-jugada:hover{background:#41484e;border-color:#777}
+.movimiento-jugada.activo{background:#e5e5e5;color:#17191b;border-color:white;font-weight:bold}
+.navegacion-historial{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.navegacion-historial button{flex:1;min-width:105px;padding:8px 6px;border:1px solid #4b535a;border-radius:7px;background:#30363b;color:white;font-size:11px;font-weight:bold}
+.navegacion-historial button:disabled{opacity:.35;cursor:not-allowed}
+.estado-navegacion{margin-top:8px;color:#aeb5bb;font:11px Arial;text-align:center}
 
 .info{
  margin-top:12px;
@@ -613,6 +632,17 @@ select{
 }
 
 .vista-herramienta[hidden]{display:none}
+.lista-aperturas{display:grid;gap:7px;margin-top:10px}
+.apertura-item{width:100%;text-align:left;padding:10px;border:1px solid #454c52;border-radius:7px;background:#252b30;color:#eee}
+.apertura-item.activa{border-color:#eee;background:#3b4248}
+.apertura-item strong{display:block;font-size:13px}
+.apertura-item small{display:block;color:#aeb5bb;margin-top:4px;font:11px Arial}
+.apertura-controles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.apertura-controles button{padding:9px 5px;border:1px solid #555d63;border-radius:7px;background:#343a3f;color:white;font-size:11px}
+.apertura-controles button:disabled{opacity:.4;cursor:not-allowed}
+.apertura-movimientos{margin-top:9px;color:#c9cdd1;font:12px/1.8 Arial;overflow-wrap:anywhere}
+.apertura-movimientos .actual{color:#fff;background:#505960;border-radius:4px;padding:2px 4px}
+
 
 .boton-secundario{
  background:#343a3f;
@@ -720,16 +750,79 @@ select{
   transition:none!important
  }
 }
+
+
+/* Selector visual de coronación */
+.selector-promocion{
+ position:fixed;z-index:10000;display:grid;grid-template-columns:repeat(4,46px);
+ gap:4px;padding:6px;background:var(--panel);border:1px solid var(--borde);
+ border-radius:10px;box-shadow:0 8px 28px #000b
+}
+.opcion-promocion{
+ width:46px;height:50px;padding:4px;border:1px solid var(--borde);
+ border-radius:7px;background:var(--panel2);display:flex;align-items:center;
+ justify-content:center;transition:background .15s,border-color .15s
+}
+.opcion-promocion:hover,.opcion-promocion:focus-visible{
+ background:var(--acento);border-color:var(--acento);outline:2px solid var(--acento)
+}
+.opcion-promocion svg{width:100%;height:100%;display:block}
+
+
+/* Estadísticas de partidas */
+.panel-estadisticas{margin-top:14px;padding:12px;background:var(--panel2);border:1px solid var(--borde);border-radius:10px;text-align:left}
+.estadisticas-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.estadistica{padding:9px;background:var(--panel);border-radius:7px;text-align:center}
+.estadistica strong{display:block;font-size:21px}
+.estadistica small{color:var(--suave);font-size:11px}
+.historial-resultados{max-height:155px;overflow:auto;padding-left:18px;margin:8px 0 0;color:var(--suave);font-size:12px;line-height:1.6}
+
+/* Pantallas completas: ocultan de verdad la interfaz del tablero */
+.encabezado[hidden],.contenedor[hidden]{display:none!important}
+.ventana-seccion[hidden]{display:none!important}
+.ventana-seccion:not([hidden]){
+ position:fixed!important;inset:0!important;z-index:10000!important;
+ display:block!important;width:100vw!important;max-width:none!important;
+ height:100vh!important;height:100dvh!important;min-height:100vh!important;
+ margin:0!important;padding:clamp(12px,3vw,28px)!important;
+ border:0!important;border-radius:0!important;box-sizing:border-box!important;
+ overflow-y:auto!important;overscroll-behavior:contain;background:var(--fondo,#17191b)!important;
+}
+.ventana-seccion .ventana-cabecera{position:static!important;top:auto!important;z-index:auto!important;background:transparent!important;padding:8px 0 14px}
+.ventana-seccion .ventana-contenido{width:100%;max-width:980px;margin:0 auto;padding-bottom:30px}
+.editor-panel{max-width:760px;margin:0 auto}
+.editor-tablero{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,560px);aspect-ratio:1;margin:14px auto;border:3px solid #454b50;border-radius:6px;overflow:hidden}
+.editor-casilla{border:0;border-radius:0!important;min-width:0;min-height:0;padding:0!important;display:flex;align-items:center;justify-content:center;aspect-ratio:1}
+.editor-casilla.clara{background:#e6d5b5!important}.editor-casilla.oscura{background:#77916a!important}
+.editor-casilla svg{width:88%;height:88%;pointer-events:none}
+.editor-paleta{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:10px 0 16px}
+.editor-paleta button{min-width:0;min-height:48px;padding:5px!important;background:#292e33!important;border:1px solid #596168!important}
+.editor-paleta button svg{width:34px;height:34px;max-width:100%}
+.editor-paleta button.seleccionada{outline:3px solid #e0b64c;outline-offset:1px}
+.editor-paleta .editor-borrador{font-size:24px}
+.editor-acciones{display:flex;flex-wrap:wrap;gap:8px}
+.editor-acciones button{flex:1 1 180px}
+@media(max-width:520px){.editor-paleta{gap:5px}.editor-paleta button{min-height:42px}.editor-acciones button{flex-basis:100%}}
+
+@media(max-width:600px){
+ .ventana-seccion:not([hidden]){padding:10px!important}
+ .ventana-seccion .ventana-cabecera{gap:10px}
+ .ventana-seccion .volver-ventana{width:auto;min-width:0;padding:10px 12px}
+ .ventana-seccion .ventana-cabecera h2{font-size:20px}
+ .ventana-seccion .ventana-contenido>.panel-estadisticas,
+ .ventana-seccion .ventana-contenido>#panelBiblioteca,
+ .ventana-seccion .ventana-contenido>#vistaAperturas{padding:12px}
+}
 </style>
 </head>
 
 <body>
-<header class="encabezado">
+<header class="encabezado" id="encabezadoPrincipal">
  <h1>♟ King's Chess ♟</h1>
  <p class="subtitulo">Juega, analiza y mejora tu ajedrez</p>
 </header>
 
-<main class="contenedor">
+<main class="contenedor" id="contenedorPrincipal">
  <section class="zona-tablero">
   <div class="estado" id="estado">Preparando partida...</div>
 
@@ -766,6 +859,13 @@ select{
   <div class="historial">
    <h3>📜 Historial de movimientos</h3>
    <div id="movimientos">La partida todavía no ha comenzado.</div>
+   <div class="navegacion-historial" aria-label="Navegación de movimientos">
+    <button id="historialInicio" type="button" title="Ir a la posición inicial">⏮ Inicio</button>
+    <button id="historialAnterior" type="button" title="Movimiento anterior">◀ Anterior</button>
+    <button id="historialSiguiente" type="button" title="Movimiento siguiente">Siguiente ▶</button>
+    <button id="historialActual" type="button" title="Volver a la posición actual">⏭ Posición actual</button>
+   </div>
+   <div class="estado-navegacion" id="estadoNavegacion" aria-live="polite">Selecciona una jugada para revisar esa posición.</div>
   </div>
 
   <div class="info" id="informacion">Cargando Stockfish...</div>
@@ -803,13 +903,49 @@ select{
    </div>
 
    <div class="campo">
-    <label for="tiempoPartida">Tiempo por jugador</label>
+    <label for="controlTiempo">Ritmo de juego</label>
+    <select id="controlTiempo">
+     <option value="personalizado" selected>Personalizado</option>
+     <option value="bullet1">Bullet · 1+0</option>
+     <option value="bullet2">Bullet · 2+1</option>
+     <option value="blitz3">Blitz · 3+0</option>
+     <option value="blitz5">Blitz · 5+0</option>
+     <option value="blitz5i">Blitz · 5+3</option>
+     <option value="rapid10">Rápidas · 10+0</option>
+     <option value="rapid15">Rápidas · 15+10</option>
+     <option value="classical">Clásicas · 30+0</option>
+    </select>
+   </div>
+   <div class="campo">
+    <label for="tiempoPartida">Tiempo por jugador (minutos)</label>
     <select id="tiempoPartida">
      <option value="1">1 minuto</option>
+     <option value="2">2 minutos</option>
      <option value="3">3 minutos</option>
      <option value="5">5 minutos</option>
      <option value="10" selected>10 minutos</option>
      <option value="15">15 minutos</option>
+     <option value="30">30 minutos</option>
+    </select>
+   </div>
+   <div class="campo">
+    <label for="incrementoReloj">Incremento por jugada</label>
+    <select id="incrementoReloj">
+     <option value="0" selected>Sin incremento</option>
+     <option value="1">+1 segundo</option>
+     <option value="2">+2 segundos</option>
+     <option value="3">+3 segundos</option>
+     <option value="5">+5 segundos</option>
+     <option value="10">+10 segundos</option>
+    </select>
+   </div>
+   <div class="campo">
+    <label for="alertaReloj">Aviso de poco tiempo</label>
+    <select id="alertaReloj">
+     <option value="5">A los 5 segundos</option>
+     <option value="10" selected>A los 10 segundos</option>
+     <option value="15">A los 15 segundos</option>
+     <option value="30">A los 30 segundos</option>
     </select>
    </div>
   </div>
@@ -856,17 +992,86 @@ select{
    <button class="pestana activa" data-vista="jugar">♟ Jugar</button>
    <button class="pestana" data-vista="analizar">📊 Analizar</button>
    <button class="pestana" data-vista="entrenar">🎯 Entrenar</button>
+   <button class="pestana" data-vista="aperturas">📖 Aperturas</button>
+   <button class="pestana" data-vista="editor">♟ Editor</button>
   </nav>
 
   <section class="bloque-herramienta vista-herramienta" id="vistaJugar">
    <h3>Partida en curso</h3>
    <div class="resultado" id="estadoHerramienta">Juega una partida para comenzar.</div>
    <button class="boton-secundario" id="activarSonidos">🔊 Sonidos activados</button>
+   <button class="boton-secundario" id="toggleEstadisticas" type="button" aria-expanded="false" aria-controls="panelEstadisticas">📈 Mostrar estadísticas</button>
+   <div class="panel-estadisticas" id="panelEstadisticas" hidden>
+    <h3>📈 Estadísticas de partidas</h3>
+    <div class="elo-panel" style="margin:10px 0;padding:12px;border:1px solid #50575d;border-radius:9px;background:rgba(255,255,255,.035)">
+     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><strong>🏆 Clasificación Elo</strong><span id="eloCambio" style="font-size:12px;color:var(--suave)">Sin partidas clasificadas</span></div>
+     <div style="font-size:30px;font-weight:800;margin:5px 0"><span id="eloActual">1200</span> <small style="font-size:12px;color:var(--suave);font-weight:400">puntos</small></div>
+     <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--suave)"><span>Mejor Elo: <strong id="eloMaximo">1200</strong></span><span>Partidas clasificadas: <strong id="eloPartidas">0</strong></span></div>
+     <p class="aviso" style="margin:7px 0 0">Tu Elo se calcula con resultados contra Stockfish. La fuerza asignada a cada dificultad es una referencia aproximada, no una medición oficial.</p>
+    </div>
+    <div class="estadisticas-grid">
+     <div class="estadistica"><strong id="estadTotal">0</strong><small>Partidas</small></div>
+     <div class="estadistica"><strong id="estadVictorias">0</strong><small>Victorias vs Stockfish</small></div>
+     <div class="estadistica"><strong id="estadDerrotas">0</strong><small>Derrotas vs Stockfish</small></div>
+     <div class="estadistica"><strong id="estadTablas">0</strong><small>Tablas</small></div>
+     <div class="estadistica"><strong id="estadPorcentaje">0%</strong><small>Victorias vs Stockfish</small></div>
+     <div class="estadistica"><strong id="estadPvp">0</strong><small>Partidas jugador vs jugador</small></div>
+    </div>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid #50575d">
+     <h4 style="margin:0 0 8px">📊 Rendimiento avanzado</h4>
+     <div class="estadisticas-grid">
+      <div class="estadistica"><strong id="estadRacha">—</strong><small>Racha actual vs Stockfish</small></div>
+      <div class="estadistica"><strong id="estadMejorRacha">0</strong><small>Mejor racha de victorias</small></div>
+      <div class="estadistica"><strong id="estadPuntos">0%</strong><small>Rendimiento vs Stockfish</small></div>
+      <div class="estadistica"><strong id="estadBlancas">—</strong><small>Rendimiento jugando blancas</small></div>
+      <div class="estadistica"><strong id="estadNegras">—</strong><small>Rendimiento jugando negras</small></div>
+     </div>
+     <strong style="display:block;margin:10px 0 5px">Rendimiento por dificultad</strong>
+     <ul id="estadPorDificultad" class="historial-resultados"><li>Juega contra Stockfish para generar estadísticas.</li></ul>
+    </div>
+    <small style="color:var(--suave)">Últimos resultados</small>
+    <ol class="historial-resultados" id="historialEstadisticas"><li>Aún no hay partidas finalizadas.</li></ol>
+   </div>
+
+
+   <button class="boton-secundario" id="toggleBiblioteca" type="button" aria-expanded="false" aria-controls="panelBiblioteca">📚 Mostrar biblioteca de partidas</button>
+   <div class="bloque-herramienta bloque-biblioteca" id="panelBiblioteca" style="margin-top:12px" hidden>
+    <h3>📚 Biblioteca de partidas</h3>
+    <p class="aviso">Guarda partidas en este navegador o importa y exporta archivos PGN.</p>
+    <button class="boton-secundario" id="guardarPartida">＋ Guardar partida actual</button>
+    <div class="campo" style="margin-top:10px">
+     <label for="partidasGuardadas">Partidas guardadas</label>
+     <select id="partidasGuardadas">
+      <option value="">No hay partidas guardadas</option>
+     </select>
+    </div>
+    <div class="puzzle-opciones">
+     <button id="cargarPartida">Abrir partida</button>
+     <button id="exportarPartida">Exportar PGN</button>
+    </div>
+    <div class="campo" style="margin-top:10px">
+     <label for="textoPGN">Importar / exportar PGN</label>
+     <textarea id="textoPGN" rows="5" placeholder="Pega aquí el contenido PGN para importar una partida..." style="width:100%;padding:10px;border-radius:8px;border:1px solid #494e52;background:#17191b;color:white;font:12px/1.5 monospace;resize:vertical"></textarea>
+    </div>
+    <div class="puzzle-opciones">
+     <button id="importarPGN">Importar PGN</button>
+     <button id="eliminarPartida">Eliminar guardada</button>
+    </div>
+    <div class="aviso" id="estadoBiblioteca" aria-live="polite">Las partidas se guardan localmente en este navegador.</div>
+   </div>
   </section>
 
   <section class="bloque-herramienta vista-herramienta" id="vistaAnalizar" hidden>
    <h3>Análisis de partida</h3>
-   <p class="aviso">Stockfish revisará las posiciones de la partida y estimará la calidad de las jugadas. El análisis puede tardar según la cantidad de movimientos y la velocidad del dispositivo.</p>
+   <p class="aviso">Stockfish revisará las posiciones de la partida y estimará la calidad de las jugadas. Una mayor profundidad puede mejorar la precisión, pero requiere más tiempo.</p>
+   <div class="campo" style="margin-bottom:10px">
+    <label for="profundidadAnalisis">Profundidad del análisis</label>
+    <select id="profundidadAnalisis">
+     <option value="8">Rápido — 8 niveles</option>
+     <option value="10" selected>Equilibrado — 10 niveles</option>
+     <option value="12">Profundo — 12 niveles</option>
+    </select>
+   </div>
    <button class="iniciar" id="analizarPartida">🔍 Analizar partida</button>
    <button class="boton-secundario" id="detenerAnalisis">Detener análisis</button>
    <div class="resultado" id="resultadoAnalisis">Todavía no se ha analizado ninguna partida.</div>
@@ -874,23 +1079,95 @@ select{
 
   <section class="bloque-herramienta vista-herramienta" id="vistaEntrenar" hidden>
    <h3>Entrenamiento de ajedrez</h3>
-   <p class="aviso">Resuelve posiciones de práctica. Encuentra la jugada que da jaque mate.</p>
+   <p class="aviso">Practica distintos recursos tácticos. Elige un nivel, encuentra la mejor jugada y completa el objetivo de cada posición.</p>
+   <div class="campo" style="margin-bottom:10px">
+    <label for="nivelPuzzle">Nivel de entrenamiento</label>
+    <select id="nivelPuzzle">
+     <option value="todos">Todos los niveles</option>
+     <option value="principiante">Principiante</option>
+     <option value="intermedio">Intermedio</option>
+    </select>
+   </div>
    <div class="resultado" id="textoPuzzle">Selecciona un desafío para comenzar.</div>
    <div class="puzzle-opciones">
     <button id="puzzleAnterior">← Anterior</button>
     <button id="puzzleSiguiente">Siguiente →</button>
    </div>
+   <div class="puzzle-opciones">
+    <button id="darPista">💡 Dar pista</button>
+    <button id="reiniciarPuzzle">↻ Reintentar</button>
+   </div>
    <button class="iniciar" id="mostrarSolucion" style="margin-top:10px">Mostrar solución</button>
+   <button class="boton-secundario" id="salirEntrenamiento">↩ Volver a jugar</button>
+   <div class="resultado" id="progresoPuzzle"></div>
    <div class="resultado" id="resultadoPuzzle"></div>
+  </section>
+  <section class="bloque-herramienta vista-herramienta" id="vistaAperturas" hidden>
+   <h3>📖 Explorador de aperturas</h3>
+   <p class="aviso">Busca aperturas por nombre o código ECO, estudia su línea principal y explora movimientos legales. Tu partida y su reloj se conservan al salir.</p>
+   <div class="campo"><label for="buscarApertura">Buscar apertura</label>
+    <input id="buscarApertura" type="search" placeholder="Ej. Siciliana o B20" style="width:100%;padding:11px;border-radius:8px;border:1px solid #494e52;background:#17191b;color:white">
+   </div>
+   <div class="lista-aperturas" id="listaAperturas"></div>
+   <div class="resultado" id="detalleApertura" style="margin-top:12px">Selecciona una apertura para comenzar.</div>
+   <div class="apertura-controles"><button id="aperturaInicio" type="button">⏮ Inicio</button><button id="aperturaAnterior" type="button">◀ Anterior</button><button id="aperturaSiguiente" type="button">Siguiente ▶</button></div>
+   <div class="apertura-movimientos" id="lineaApertura"></div>
+   <button class="boton-secundario" id="salirAperturas" type="button">↩ Volver a jugar</button>
+   <p class="aviso">En el tablero puedes probar variantes con cualquier movimiento legal. Usa «Siguiente» para recuperar la línea principal.</p>
   </section>
  </aside>
 </main>
+
+
+<section class="ventana-seccion" id="ventanaEditor" hidden>
+ <div class="ventana-cabecera"><button class="volver-ventana" type="button" data-cerrar-ventana>← Volver al tablero</button><div><h2>♟ Editor de posiciones</h2><p>Crea una posición personalizada y cárgala para jugarla.</p></div></div>
+ <div class="ventana-contenido" id="contenidoEditor">
+  <div class="editor-panel">
+   <p class="aviso">Selecciona una pieza y toca una casilla para colocarla. Usa el borrador para quitar piezas. Debe haber exactamente un rey de cada color y la posición debe ser válida.</p>
+   <div class="editor-tablero" id="editorTablero" role="group" aria-label="Tablero del editor"></div>
+   <h3>Seleccionar pieza</h3>
+   <div class="editor-paleta" id="editorPaleta">
+    <button type="button" data-color="w" data-pieza="k" aria-label="Rey blanco"></button>
+    <button type="button" data-color="w" data-pieza="q" aria-label="Dama blanca"></button>
+    <button type="button" data-color="w" data-pieza="r" aria-label="Torre blanca"></button>
+    <button type="button" data-color="w" data-pieza="b" aria-label="Alfil blanco"></button>
+    <button type="button" data-color="w" data-pieza="n" aria-label="Caballo blanco"></button>
+    <button type="button" data-color="w" data-pieza="p" aria-label="Peón blanco"></button>
+    <button type="button" data-color="b" data-pieza="k" aria-label="Rey negro"></button>
+    <button type="button" data-color="b" data-pieza="q" aria-label="Dama negra"></button>
+    <button type="button" data-color="b" data-pieza="r" aria-label="Torre negra"></button>
+    <button type="button" data-color="b" data-pieza="b" aria-label="Alfil negro"></button>
+    <button type="button" data-color="b" data-pieza="n" aria-label="Caballo negro"></button>
+    <button type="button" data-color="b" data-pieza="p" aria-label="Peón negro"></button>
+    <button type="button" id="editorBorrar" class="editor-borrador" aria-label="Borrador">⌫</button>
+   </div>
+   <div class="campo"><label for="editorTurno">Turno de juego</label><select id="editorTurno"><option value="w">Juegan las blancas</option><option value="b">Juegan las negras</option></select></div>
+   <div class="campo"><label for="editorModo">Modo de partida</label><select id="editorModo"><option value="ai" selected>Contra Stockfish</option><option value="pvp">Dos jugadores</option></select></div>
+   <div class="campo"><label for="editorColor">Tus piezas</label><select id="editorColor"><option value="white" selected>Blancas</option><option value="black">Negras</option></select></div>
+   <div class="editor-acciones"><button type="button" id="editorInicial">♟ Posición inicial</button><button type="button" id="editorLimpiar">Limpiar tablero</button><button type="button" class="iniciar" id="editorCargar">Usar posición en el tablero</button></div>
+   <div class="resultado" id="editorEstado" aria-live="polite">Prepara tu posición personalizada.</div>
+  </div>
+ </div>
+</section>
+
+<section class="ventana-seccion" id="ventanaEstadisticas" hidden>
+ <div class="ventana-cabecera"><button class="volver-ventana" type="button" data-cerrar-ventana>← Volver al tablero</button><div><h2>📈 Estadísticas</h2><p>Tu rendimiento, clasificación Elo y evolución en King's Chess.</p></div></div>
+ <div class="ventana-contenido" id="contenidoEstadisticas"></div>
+</section>
+<section class="ventana-seccion" id="ventanaBiblioteca" hidden>
+ <div class="ventana-cabecera"><button class="volver-ventana" type="button" data-cerrar-ventana>← Volver al tablero</button><div><h2>📚 Biblioteca de partidas</h2><p>Organiza, recupera e importa tus partidas.</p></div></div>
+ <div class="ventana-contenido" id="contenidoBiblioteca"></div>
+</section>
+<section class="ventana-seccion" id="ventanaAperturas" hidden>
+ <div class="ventana-cabecera"><button class="volver-ventana" type="button" data-cerrar-ventana>← Volver al tablero</button><div><h2>📖 Explorador de aperturas</h2><p>Busca, estudia y explora líneas principales y variantes.</p></div></div>
+ <div class="ventana-contenido" id="contenidoAperturas"></div>
+</section>
 
 <script type="module">
 import { Chess } from
 "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js";
 
-const STOCKFISH_URL = "./stockfish/stockfish-19-lite-single.js";
+const STOCKFISH_URL = new URL("./stockfish/stockfish-19-lite-single.js", import.meta.url);
 
 const $ = id => document.getElementById(id);
 
@@ -1037,6 +1314,13 @@ let colorIA = "b";
 let seleccionada = null;
 let posibles = [];
 let ultimoMovimiento = null;
+let navegandoHistorial = false;
+let juegoOriginalHistorial = null;
+let movimientosHistorialCompleto = [];
+let indiceHistorial = 0;
+let relojEstabaActivoHistorial = false;
+let partidaActivaAntesHistorial = false;
+let ultimoMovimientoAntesHistorial = null;
 
 let motor = null;
 let motorListo = false;
@@ -1051,6 +1335,8 @@ let premovimiento = null;
 // Reloj
 let tiempoInicial = 600;
 let tiempos = {w:600,b:600};
+let incrementoPorJugada = 0;
+let umbralAlertaReloj = 10;
 let relojActivo = false;
 let intervaloReloj = null;
 let ultimoTick = 0;
@@ -1077,29 +1363,390 @@ let indiceAnalisis = 0;
 let resultadosAnalisis = [];
 let evaluacionActual = 0;
 let ultimoCp = 0;
+let profundidadAlcanzada = 0;
+let mejorPV = [];
 let fenAnalisisActual = "";
+let profundidadTrabajoAnalisis = 10;
 
-// Entrenamiento
+// Entrenamiento táctico
+let modoApertura = false;
+let aperturaGame = null;
+let aperturaSeleccionada = null;
+let aperturaPly = 0;
+let aperturaCasillaSeleccionada = null;
+let aperturaMovimientosPosibles = [];
+let relojEstabaActivoApertura = false;
+let partidaActivaAntesApertura = false;
+const aperturasDisponibles = [
+ {nombre:"Apertura Española (Ruy López)",eco:"C60",movimientos:["e4","e5","Nf3","Nc6","Bb5"]},
+ {nombre:"Apertura Italiana",eco:"C50",movimientos:["e4","e5","Nf3","Nc6","Bc4"]},
+ {nombre:"Defensa Siciliana",eco:"B20",movimientos:["e4","c5"]},
+ {nombre:"Defensa Francesa",eco:"C00",movimientos:["e4","e6"]},
+ {nombre:"Defensa Caro-Kann",eco:"B10",movimientos:["e4","c6"]},
+ {nombre:"Defensa India de Rey",eco:"E60",movimientos:["d4","Nf6","c4","g6","Nc3","Bg7"]},
+ {nombre:"Gambito de Dama",eco:"D06",movimientos:["d4","d5","c4"]},
+ {nombre:"Apertura Inglesa",eco:"A10",movimientos:["c4"]},
+ {nombre:"Apertura Escocesa",eco:"C45",movimientos:["e4","e5","Nf3","Nc6","d4"]},
+ {nombre:"Apertura de los Cuatro Caballos",eco:"C47",movimientos:["e4","e5","Nf3","Nc6","Nc3","Nf6"]},
+ {nombre:"Defensa Petrov",eco:"C42",movimientos:["e4","e5","Nf3","Nf6"]},
+ {nombre:"Apertura Vienesa",eco:"C25",movimientos:["e4","e5","Nc3"]}
+];
 let modoPuzzle = false;
 let puzzleGame = null;
 let puzzleActual = 0;
 let puzzleSeleccionada = null;
 let puzzlePosibles = [];
+let puzzleResuelto = false;
 
 const puzzles = [
  {
   nombre:"Mate en uno - Desafío 1",
+  nivel:"principiante",
+  tipo:"mate",
   fen:"7k/8/5KQ1/8/8/8/8/8 w - - 0 1",
   solucion:"g6g7",
   texto:"Las blancas juegan. Encuentra el jaque mate."
  },
  {
   nombre:"Mate en uno - Desafío 2",
+  nivel:"principiante",
+  tipo:"mate",
   fen:"k7/2Q5/2K5/8/8/8/8/8 w - - 0 1",
   solucion:"c7b7",
   texto:"Las blancas juegan. Encuentra el jaque mate."
+ },
+ {
+  nombre:"Mate en uno - Desafío 3",
+  nivel:"principiante",
+  tipo:"mate",
+  fen:"8/8/8/8/8/1QK5/8/k7 w - - 0 1",
+  solucion:"b3b2",
+  texto:"Las blancas juegan. Busca el mate con la dama."
+ },
+ {
+  nombre:"Mate en uno - Desafío 4",
+  nivel:"principiante",
+  tipo:"mate",
+  fen:"k7/8/1QK5/8/8/8/8/8 w - - 0 1",
+  solucion:"b6b7",
+  texto:"Las blancas juegan. Encuentra la jugada decisiva."
+ },
+ {
+  nombre:"Gana la dama - Desafío 1",
+  nivel:"intermedio",
+  tipo:"captura",
+  piezaObjetivo:"q",
+  fen:"q6k/8/8/8/8/8/8/R6K w - - 0 1",
+  solucion:"a1a8",
+  texto:"Las blancas están en jaque. Encuentra la jugada que captura la dama negra y resuelve la amenaza."
  }
 ];
+
+const progresoEntrenamiento = {
+ completados:[],
+ intentos:0,
+ pistas:0,
+ pistasPorReto:{}
+};
+try {
+ const guardado = JSON.parse(localStorage.getItem("kingsChessTrainingV1") || "{}");
+ if (Array.isArray(guardado.completados)) progresoEntrenamiento.completados = guardado.completados;
+ progresoEntrenamiento.intentos = Number(guardado.intentos) || 0;
+ progresoEntrenamiento.pistas = Number(guardado.pistas) || 0;
+ progresoEntrenamiento.pistasPorReto = guardado.pistasPorReto || {};
+} catch(error) {
+ console.warn("No se pudo recuperar el progreso de entrenamiento:",error);
+}
+
+function guardarProgresoEntrenamiento() {
+ try {
+  localStorage.setItem("kingsChessTrainingV1",JSON.stringify(progresoEntrenamiento));
+ } catch(error) {
+  console.warn("No se pudo guardar el progreso de entrenamiento:",error);
+ }
+}
+
+function actualizarProgresoEntrenamiento() {
+ const total = desafiosValidos.length;
+ const completados = progresoEntrenamiento.completados
+  .filter(indice=>Number.isInteger(indice) && indice>=0 && indice<total).length;
+ $("progresoPuzzle").textContent =
+  "Progreso guardado: "+completados+"/"+total+
+  " desafíos completados · Intentos: "+progresoEntrenamiento.intentos+
+  " · Pistas usadas: "+progresoEntrenamiento.pistas;
+}
+
+function validarDesafios() {
+ return puzzles.filter(p=>{
+  try {
+   const prueba = new Chess(p.fen);
+   const uci = p.solucion;
+   const jugada = prueba.move({
+    from:uci.slice(0,2),
+    to:uci.slice(2,4),
+    ...(uci.length===5 ? {promotion:uci[4]} : {})
+   });
+   if (!jugada) return false;
+   if (p.tipo==="mate") return prueba.isCheckmate();
+   if (p.tipo==="captura") return jugada.captured===p.piezaObjetivo;
+   return false;
+  } catch(error) {
+   console.error("Desafío descartado por posición o solución inválida:",p.nombre,error);
+   return false;
+  }
+ });
+}
+
+const desafiosValidos = validarDesafios();
+
+// El progreso solo conserva referencias a desafíos que siguen disponibles.
+progresoEntrenamiento.completados = [...new Set(
+ progresoEntrenamiento.completados.filter(indice=>
+  Number.isInteger(indice) && indice>=0 && indice<desafiosValidos.length
+))];
+progresoEntrenamiento.pistasPorReto = Object.fromEntries(
+ Object.entries(progresoEntrenamiento.pistasPorReto || {}).filter(([indice])=>
+  /^[0-9]+$/.test(indice) && Number(indice)<desafiosValidos.length
+).map(([indice,nivel])=>[indice,Math.max(0,Math.min(2,Number(nivel)||0))])
+);
+
+// ============================================
+// BIBLIOTECA DE PARTIDAS Y PGN
+// ============================================
+
+const CLAVE_BIBLIOTECA = "kingsChessLibraryV1";
+let bibliotecaPartidas = [];
+
+function cargarBiblioteca() {
+ try {
+  const datos = JSON.parse(localStorage.getItem(CLAVE_BIBLIOTECA) || "[]");
+  bibliotecaPartidas = Array.isArray(datos)
+   ? datos.filter(p=>p && typeof p.id==="string" &&
+      typeof p.nombre==="string" && typeof p.pgn==="string")
+   : [];
+ } catch(error) {
+  console.warn("No se pudo cargar la biblioteca:",error);
+  bibliotecaPartidas = [];
+ }
+ actualizarListaPartidas();
+}
+
+function guardarBiblioteca() {
+ try {
+  localStorage.setItem(CLAVE_BIBLIOTECA,JSON.stringify(bibliotecaPartidas));
+  actualizarListaPartidas();
+  return true;
+ } catch(error) {
+  console.error("No se pudo guardar la biblioteca:",error);
+  $("estadoBiblioteca").textContent =
+   "No se pudo guardar. El almacenamiento del navegador podría estar lleno o desactivado.";
+  return false;
+ }
+}
+
+function actualizarListaPartidas() {
+ const selector = $("partidasGuardadas");
+ const seleccionado = selector.value;
+ selector.innerHTML = "";
+
+ if (!bibliotecaPartidas.length) {
+  const opcion = document.createElement("option");
+  opcion.value = "";
+  opcion.textContent = "No hay partidas guardadas";
+  selector.appendChild(opcion);
+  return;
+ }
+
+ bibliotecaPartidas.forEach(partida=>{
+  const opcion = document.createElement("option");
+  opcion.value = partida.id;
+  opcion.textContent = partida.nombre+" · "+new Date(partida.fecha).toLocaleDateString();
+  selector.appendChild(opcion);
+ });
+
+ if (bibliotecaPartidas.some(p=>p.id===seleccionado)) {
+  selector.value = seleccionado;
+ }
+}
+
+function guardarPartidaBiblioteca() {
+ if (modoPuzzle) {
+  $("estadoBiblioteca").textContent =
+   "Sal del entrenamiento antes de guardar una partida.";
+  return;
+ }
+ const pgn = juego.pgn();
+ if (!juego.history().length) {
+  $("estadoBiblioteca").textContent =
+   "Realiza al menos una jugada antes de guardar la partida.";
+  return;
+ }
+
+ const sugerido = "Partida "+new Date().toLocaleString();
+ const nombre = prompt("Nombre para guardar esta partida:",sugerido);
+ if (nombre === null) return;
+ const nombreFinal = nombre.trim().slice(0,70);
+ if (!nombreFinal) {
+  $("estadoBiblioteca").textContent = "Escribe un nombre para la partida.";
+  return;
+ }
+
+ const partida = {
+  id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),
+  nombre:nombreFinal,
+  fecha:new Date().toISOString(),
+  pgn
+ };
+ bibliotecaPartidas.unshift(partida);
+
+ if (guardarBiblioteca()) {
+  $("partidasGuardadas").value = partida.id;
+  $("estadoBiblioteca").textContent = "Partida guardada: "+nombreFinal;
+ }
+}
+
+function partidaSeleccionadaBiblioteca() {
+ return bibliotecaPartidas.find(p=>p.id===$("partidasGuardadas").value) || null;
+}
+
+function cargarPartidaBiblioteca() {
+ const guardada = partidaSeleccionadaBiblioteca();
+ if (!guardada) {
+  $("estadoBiblioteca").textContent = "Selecciona una partida guardada.";
+  return;
+ }
+
+ try {
+  detenerReloj();
+  reiniciarMotor();
+  juego = new Chess();
+  juego.loadPgn(guardada.pgn);
+  modoPuzzle = false;
+  puzzleGame = null;
+  pensando = false;
+  partidaActiva = false;
+  premovimiento = null;
+  seleccionada = null;
+  posibles = [];
+  const movimientos = juego.history({verbose:true});
+  ultimoMovimiento = movimientos.length ? movimientos[movimientos.length-1] : null;
+  tiempos = {w:tiempoInicial,b:tiempoInicial};
+  if (modo === "ai") iniciarMotor();
+  $("estadoHerramienta").textContent = "Partida cargada: "+guardada.nombre;
+  $("resultadoAnalisis").textContent =
+   "Partida cargada. Pulsa Analizar partida para revisarla con Stockfish.";
+  $("estadoBiblioteca").textContent =
+   "Partida recuperada. Puedes revisar sus movimientos o analizarla.";
+  dibujarTablero();
+  actualizarRelojVisual();
+  cerrarVentana();
+  document.querySelector('[data-vista="jugar"]').click();
+ } catch(error) {
+  console.error("No se pudo cargar la partida guardada:",error);
+  $("estadoBiblioteca").textContent =
+   "No se pudo abrir esta partida. El PGN guardado podría estar dañado.";
+ }
+}
+
+function exportarPartidaBiblioteca() {
+ const guardada = partidaSeleccionadaBiblioteca();
+ const pgn = guardada ? guardada.pgn : juego.pgn();
+ if (!pgn.trim()) {
+  $("estadoBiblioteca").textContent = "No hay movimientos para exportar.";
+  return;
+ }
+ $("textoPGN").value = pgn;
+ $("estadoBiblioteca").textContent =
+  "PGN preparado en el cuadro de texto. Puedes copiarlo o guardarlo como archivo.";
+}
+
+function importarPartidaPGN() {
+ const pgn = $("textoPGN").value.trim();
+ if (!pgn) {
+  $("estadoBiblioteca").textContent = "Pega un PGN en el cuadro antes de importarlo.";
+  return;
+ }
+
+ try {
+  const prueba = new Chess();
+  prueba.loadPgn(pgn);
+  if (!prueba.history().length) {
+   $("estadoBiblioteca").textContent = "El PGN no contiene movimientos.";
+   return;
+  }
+
+  const cabecera = prueba.header();
+  const evento = (cabecera.Event || "").trim();
+  const blancas = (cabecera.White || "").trim();
+  const negras = (cabecera.Black || "").trim();
+
+  // Algunos PGN usan "?" como marcador para datos desconocidos.
+  const datoValido = valor => valor && valor !== "?" && valor !== "-";
+  let nombre = datoValido(evento)
+   ? evento
+   : datoValido(blancas) && datoValido(negras)
+    ? blancas+" vs "+negras
+    : datoValido(blancas)
+     ? "Partida de "+blancas
+     : datoValido(negras)
+      ? "Partida de "+negras
+      : "Partida importada";
+  nombre = nombre.slice(0,70);
+
+  // Recuperar la fecha original del encabezado PGN cuando sea válida.
+  // Si el PGN no incluye una fecha completa, usar la fecha de importación.
+  let fecha = new Date().toISOString();
+  const fechaPGN = (cabecera.Date || "").trim();
+  const coincidenciaFecha = fechaPGN.match(/^(\d{4})\.(\d{2})\.(\d{2})$/);
+  if (coincidenciaFecha) {
+   const anio = Number(coincidenciaFecha[1]);
+   const mes = Number(coincidenciaFecha[2]);
+   const dia = Number(coincidenciaFecha[3]);
+   const fechaUTC = new Date(Date.UTC(anio,mes-1,dia,12));
+   if (
+    fechaUTC.getUTCFullYear()===anio &&
+    fechaUTC.getUTCMonth()===mes-1 &&
+    fechaUTC.getUTCDate()===dia
+   ) fecha = fechaUTC.toISOString();
+  }
+
+  const nueva = {
+   id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),
+   nombre,
+   fecha,
+   pgn:prueba.pgn()
+  };
+  bibliotecaPartidas.unshift(nueva);
+  if (guardarBiblioteca()) {
+   $("partidasGuardadas").value = nueva.id;
+   $("estadoBiblioteca").textContent =
+    "PGN importado y guardado correctamente: "+nombre;
+  }
+ } catch(error) {
+  console.warn("PGN no válido:",error);
+  $("estadoBiblioteca").textContent =
+   "No se pudo importar. Comprueba que el texto sea un PGN válido.";
+ }
+}
+
+function eliminarPartidaBiblioteca() {
+ const guardada = partidaSeleccionadaBiblioteca();
+ if (!guardada) {
+  $("estadoBiblioteca").textContent = "Selecciona una partida para eliminar.";
+  return;
+ }
+ if (!confirm('¿Eliminar la partida "'+guardada.nombre+'"?')) return;
+ bibliotecaPartidas = bibliotecaPartidas.filter(p=>p.id!==guardada.id);
+ if (guardarBiblioteca()) {
+  $("estadoBiblioteca").textContent = "Partida eliminada de la biblioteca.";
+ }
+}
+
+$("guardarPartida").addEventListener("click",guardarPartidaBiblioteca);
+$("cargarPartida").addEventListener("click",cargarPartidaBiblioteca);
+$("exportarPartida").addEventListener("click",exportarPartidaBiblioteca);
+$("importarPGN").addEventListener("click",importarPartidaPGN);
+$("eliminarPartida").addEventListener("click",eliminarPartidaBiblioteca);
 
 // ============================================
 // SONIDOS
@@ -1131,7 +1778,8 @@ function sonido(tipo="mover") {
    jaque:680,
    final:150,
    correcto:850,
-   incorrecto:180
+   incorrecto:180,
+   reloj:1000
   };
 
   osc.frequency.value = frecuencias[tipo] || 420;
@@ -1245,6 +1893,7 @@ function iniciarMotor() {
       if (!jugada) throw new Error("Movimiento no válido.");
 
       ultimoMovimiento = jugada;
+      aplicarIncrementoReloj(jugada.color);
       pensando = false;
       seleccionada = null;
       posibles = [];
@@ -1273,6 +1922,7 @@ function iniciarMotor() {
 
         if (jugadaPrevia) {
          ultimoMovimiento = jugadaPrevia;
+         aplicarIncrementoReloj(jugadaPrevia.color);
          sonido(jugadaPrevia.captured ? "captura" : "mover");
          informacion.textContent = "Premovimiento ejecutado.";
         }
@@ -1365,10 +2015,24 @@ function iniciarMotorAnalisis() {
    }
 
    if (mensaje.startsWith("info")) {
-    const cp = mensaje.match(/score cp (-?\d+)/);
-    if (cp) ultimoCp = Number(cp[1]);
-    const mate = mensaje.match(/score mate (-?\d+)/);
-    if (mate) ultimoCp = Number(mate[1]) > 0 ? 1000 : -1000;
+    const profundidad = mensaje.match(/\bdepth (\d+)/);
+    const multipv = mensaje.match(/\bmultipv (\d+)/);
+    const pv = mensaje.match(/\bpv (.+)$/);
+
+    // Conserva la variante principal de mayor profundidad alcanzada.
+    if (
+     profundidad &&
+     (!multipv || Number(multipv[1]) === 1) &&
+     Number(profundidad[1]) >= profundidadAlcanzada
+    ) {
+     const cp = mensaje.match(/\bscore cp (-?\d+)/);
+     const mate = mensaje.match(/\bscore mate (-?\d+)/);
+     if (cp) ultimoCp = Number(cp[1]);
+     else if (mate) ultimoCp = Number(mate[1]) > 0 ? 1000 : -1000;
+
+     profundidadAlcanzada = Number(profundidad[1]);
+     if (pv) mejorPV = pv[1].trim().split(/\s+/);
+    }
     return;
    }
 
@@ -1378,6 +2042,9 @@ function iniciarMotorAnalisis() {
     const fenEvaluado = fenTrabajoAnalisis;
     const turnoEvaluado = turnoTrabajoAnalisis;
     const puntuacion = ultimoCp;
+    const profundidadReal = profundidadAlcanzada;
+    const variacionPrincipal = mejorPV.slice();
+    const mejorMovimiento = mensaje.split(/\s+/)[1] || "";
 
     evaluacionOcupada = false;
     tipoTrabajoAnalisis = null;
@@ -1399,12 +2066,13 @@ function iniciarMotorAnalisis() {
 
      const posicion = posicionesAnalisis[indiceAnalisis];
      if (posicion) {
-      const valorBlancas = posicion.turno === "w" ? puntuacion : -puntuacion;
+      const mejorUci = variacionPrincipal[0] || mejorMovimiento;
       resultadosAnalisis.push({
        numero:posicion.numero,
        san:posicion.san,
        jugador:posicion.jugador,
-       evaluacion:valorBlancas / 100
+       fen:posicion.fen,
+       mejorUci:mejorUci
       });
      }
      indiceAnalisis++;
@@ -1475,6 +2143,8 @@ function evaluarPosicionActual() {
  trabajoAnalisisCancelado = false;
  evaluacionOcupada = true;
  ultimoCp = 0;
+ profundidadAlcanzada = 0;
+ mejorPV = [];
 
  motorAnalisis.postMessage("position fen " + fen);
  motorAnalisis.postMessage("go depth 8");
@@ -1517,6 +2187,7 @@ function prepararAnalisisPartida() {
  }
 
  solicitudAnalisisPendiente = false;
+ profundidadTrabajoAnalisis = Number($("profundidadAnalisis").value) || 10;
  const partidaAnalisis = new Chess();
  const historialCompleto = juego.history({verbose:true});
  posicionesAnalisis = [];
@@ -1524,7 +2195,7 @@ function prepararAnalisisPartida() {
  indiceAnalisis = 0;
 
  historialCompleto.forEach((movimiento,index)=>{
-  partidaAnalisis.move(movimiento);
+  // Analiza la posición anterior a la jugada para encontrar una alternativa mejor.
   posicionesAnalisis.push({
    fen:partidaAnalisis.fen(),
    turno:partidaAnalisis.turn(),
@@ -1532,12 +2203,13 @@ function prepararAnalisisPartida() {
    san:movimiento.san,
    jugador:movimiento.color
   });
+  partidaAnalisis.move(movimiento);
  });
 
  analisisPartidaActivo = true;
  evaluacionPendiente = "";
  $("resultadoAnalisis").textContent =
-  "Analizando "+posicionesAnalisis.length+" movimientos...\nNo cierres la página.";
+  "Buscando la mejor jugada que podías hacer antes de cada movimiento...\nNo cierres la página.";
  analizarSiguientePosicion();
 }
 
@@ -1576,10 +2248,38 @@ function analizarSiguientePosicion() {
  fenTrabajoAnalisis = posicion.fen;
  turnoTrabajoAnalisis = posicion.turno;
  ultimoCp = 0;
+ profundidadAlcanzada = 0;
+ mejorPV = [];
  fenAnalisisActual = posicion.fen;
 
  motorAnalisis.postMessage("position fen "+posicion.fen);
- motorAnalisis.postMessage("go depth 9");
+ motorAnalisis.postMessage("go depth "+profundidadTrabajoAnalisis);
+}
+
+function notacionMejorMovimiento(fen,uci) {
+ if (!fen || !uci || uci==="(none)" || uci==="0000") return "Sin continuación";
+ return notacionVariacion(fen,[uci]);
+}
+
+function notacionVariacion(fen,uciMovimientos) {
+ if (!fen || !Array.isArray(uciMovimientos) || !uciMovimientos.length) {
+  return "Sin continuación disponible";
+ }
+ try {
+  const copia = new Chess(fen);
+  const san = [];
+  for (const uci of uciMovimientos) {
+   if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/i.test(uci)) break;
+   const movimiento = {from:uci.slice(0,2),to:uci.slice(2,4)};
+   if (uci.length===5) movimiento.promotion = uci[4].toLowerCase();
+   const jugada = copia.move(movimiento);
+   if (!jugada) break;
+   san.push(jugada.san);
+  }
+  return san.length ? san.join(" ") : "Sin continuación disponible";
+ } catch(error) {
+  return "Sin continuación disponible";
+ }
 }
 
 function finalizarAnalisis() {
@@ -1587,29 +2287,39 @@ function finalizarAnalisis() {
  evaluacionOcupada = false;
  tipoTrabajoAnalisis = null;
 
- let texto = "ANÁLISIS TERMINADO\n\n";
- let anterior = null, errores = 0, imprecisiones = 0;
- resultadosAnalisis.forEach(r=>{
-  let perdida = 0, etiqueta = "Referencia inicial";
-  if (anterior !== null) {
-   perdida = r.jugador === "w" ? anterior - r.evaluacion : r.evaluacion - anterior;
-   etiqueta = "Correcta";
-   if (perdida >= 2) { etiqueta = "Posible error"; errores++; }
-   else if (perdida >= 1) { etiqueta = "Imprecisión"; imprecisiones++; }
-  }
-  texto += r.numero+". "+r.san+" | Evaluación: "+
-   (r.evaluacion>0?"+":"")+r.evaluacion.toFixed(2)+" | "+etiqueta+"\n";
-  anterior = r.evaluacion;
- });
- texto += "\nResumen aproximado:\nMovimientos analizados: "+resultadosAnalisis.length+
-  "\nPosibles errores: "+errores+"\nPosibles imprecisiones: "+imprecisiones+
-  "\n\nLas clasificaciones son orientativas y dependen de la profundidad de análisis.";
+ let aciertos = 0;
+ let oportunidades = 0;
+ let texto = "REVISIÓN DE JUGADAS\n\n";
 
+ resultadosAnalisis.forEach(r=>{
+  const mejor = notacionMejorMovimiento(r.fen,r.mejorUci);
+  const coincide = Boolean(
+   r.mejorUci &&
+   r.mejorUci !== "0000" &&
+   mejor === r.san
+  );
+
+  if (coincide) aciertos++;
+  else oportunidades++;
+
+  texto += Math.ceil(r.numero/2)+(r.jugador==="w"?". ":"... ")+
+   "Jugaste "+r.san+" ("+(r.jugador==="w"?"blancas":"negras")+").\n";
+  texto += coincide
+   ? "✓ Mejor jugada: "+mejor+" — ¡Muy bien!\n\n"
+   : "↗ Oportunidad de mejora. Mejor jugada: "+mejor+"\n\n";
+ });
+
+ const total = resultadosAnalisis.length;
+ const porcentaje = total ? Math.round(aciertos/total*100) : 0;
+ texto = "RESUMEN\n"+
+  "Jugadas revisadas: "+total+"\n"+
+  "Mejor jugada encontrada: "+aciertos+"\n"+
+  "Oportunidades de mejora: "+oportunidades+"\n"+
+  "Coincidencia con la mejor jugada: "+porcentaje+"%\n\n"+
+  texto;
+
+ texto += "\nStockfish compara cada movimiento con la mejor jugada que encontró en esa posición. Una jugada distinta no siempre es un error: puede haber varias opciones buenas.";
  $("resultadoAnalisis").textContent = texto;
- if (resultadosAnalisis.length) {
-  evaluacionActual = resultadosAnalisis[resultadosAnalisis.length-1].evaluacion;
-  actualizarBarraEvaluacion();
- }
  evaluarPosicionActual();
 }
 
@@ -1627,11 +2337,204 @@ function actualizarBarraEvaluacion() {
   (valor > 0 ? "+" : "") + valor.toFixed(1);
 }
 
+
+
+// ============================================
+// ESTADÍSTICAS LOCALES DE PARTIDAS
+// ============================================
+const CLAVE_ESTADISTICAS = "kingsChessStatsV1";
+const CLAVE_ELO = "kingsChessEloV1";
+const ELO_INICIAL = 1200;
+const FACTOR_ELO = 32;
+const eloOponente = {easy:800,medium:1200,hard:1600,expert:2000};
+let datosElo = {actual:ELO_INICIAL,maximo:ELO_INICIAL,partidas:0,ultimoCambio:0};
+try {
+ const guardadoElo=JSON.parse(localStorage.getItem(CLAVE_ELO)||"{}");
+ if(Number.isFinite(guardadoElo.actual)) datosElo.actual=Math.max(100,Math.round(guardadoElo.actual));
+ if(Number.isFinite(guardadoElo.maximo)) datosElo.maximo=Math.max(datosElo.actual,Math.round(guardadoElo.maximo));
+ if(Number.isFinite(guardadoElo.partidas)) datosElo.partidas=Math.max(0,Math.round(guardadoElo.partidas));
+ if(Number.isFinite(guardadoElo.ultimoCambio)) datosElo.ultimoCambio=Math.round(guardadoElo.ultimoCambio);
+} catch(error) { console.warn("No se pudo cargar el Elo:",error); }
+function guardarElo() {
+ try { localStorage.setItem(CLAVE_ELO,JSON.stringify(datosElo)); }
+ catch(error) { console.warn("No se pudo guardar el Elo:",error); }
+}
+function actualizarPanelElo() {
+ if(!$("eloActual")) return;
+ $("eloActual").textContent=datosElo.actual;
+ $("eloMaximo").textContent=datosElo.maximo;
+ $("eloPartidas").textContent=datosElo.partidas;
+ const cambio=datosElo.ultimoCambio;
+ $("eloCambio").textContent=datosElo.partidas
+  ? (cambio>0?"Último cambio: +"+cambio:cambio<0?"Último cambio: "+cambio:"Último cambio: 0")
+  : "Sin partidas clasificadas";
+ $("eloCambio").style.color=cambio>0?"#65c98b":cambio<0?"#e58a8a":"var(--suave)";
+}
+function calcularCambioElo(resultado,dificultad) {
+ const ratingRival=eloOponente[dificultad]||eloOponente.medium;
+ const esperado=1/(1+Math.pow(10,(ratingRival-datosElo.actual)/400));
+ const obtenido=resultado==="victoria"?1:resultado==="derrota"?0:0.5;
+ const cambio=Math.round(FACTOR_ELO*(obtenido-esperado));
+ datosElo.actual=Math.max(100,datosElo.actual+cambio);
+ datosElo.maximo=Math.max(datosElo.maximo,datosElo.actual);
+ datosElo.partidas++;
+ datosElo.ultimoCambio=cambio;
+ guardarElo();
+ return {cambio,rating:datosElo.actual,rival:ratingRival};
+}
+
+let estadisticasPartidas = {resultados:[]};
+let partidaYaRegistrada = false;
+
+function cargarEstadisticas() {
+ try {
+  const guardadas = JSON.parse(localStorage.getItem(CLAVE_ESTADISTICAS) || "{}");
+  estadisticasPartidas.resultados = Array.isArray(guardadas.resultados)
+   ? guardadas.resultados.filter(r=>r && ["victoria","derrota","tablas","blancas","negras"].includes(r.resultado)).slice(0,200)
+   : [];
+ } catch(error) {
+  console.warn("No se pudieron cargar las estadísticas:",error);
+  estadisticasPartidas.resultados = [];
+ }
+ actualizarEstadisticas();
+}
+
+function porcentajeRendimiento(partidas) {
+ if(!partidas.length) return null;
+ const puntos=partidas.reduce((total,r)=>total+(r.resultado==="victoria"?1:r.resultado==="tablas"?.5:0),0);
+ return Math.round(puntos/partidas.length*100);
+}
+function actualizarEstadisticas() {
+ const lista = estadisticasPartidas.resultados;
+ const contraIA = lista.filter(r=>r.modo==="ai");
+ const victorias = contraIA.filter(r=>r.resultado==="victoria").length;
+ const derrotas = contraIA.filter(r=>r.resultado==="derrota").length;
+ const tablas = lista.filter(r=>r.resultado==="tablas").length;
+ const porcentaje = contraIA.length ? Math.round(victorias/contraIA.length*100) : 0;
+ $("estadTotal").textContent = lista.length;
+ $("estadVictorias").textContent = victorias;
+ $("estadDerrotas").textContent = derrotas;
+ $("estadTablas").textContent = tablas;
+ $("estadPorcentaje").textContent = porcentaje+"%";
+ $("estadPvp").textContent = lista.filter(r=>r.modo==="pvp").length;
+ actualizarPanelElo();
+
+ const puntos=porcentajeRendimiento(contraIA);
+ $("estadPuntos").textContent=(puntos===null?"—":puntos+"%");
+ const porColor=color=>contraIA.filter(r=>r.colorJugador===color);
+ const blancas=porcentajeRendimiento(porColor("w"));
+ const negras=porcentajeRendimiento(porColor("b"));
+ $("estadBlancas").textContent=blancas===null?"—":blancas+"%";
+ $("estadNegras").textContent=negras===null?"—":negras+"%";
+
+ let racha=0, tipoRacha="";
+ for(const r of contraIA) {
+  if(r.resultado==="tablas") break;
+  const tipo=r.resultado;
+  if(!tipoRacha) tipoRacha=tipo;
+  if(tipo!==tipoRacha) break;
+  racha++;
+ }
+ $("estadRacha").textContent=racha?(tipoRacha==="victoria"?racha+" V":" "+racha+" D"): "—";
+ let mejor=0,actual=0;
+ contraIA.slice().reverse().forEach(r=>{
+  if(r.resultado==="victoria"){actual++;mejor=Math.max(mejor,actual);}
+  else actual=0;
+ });
+ $("estadMejorRacha").textContent=mejor;
+
+ const listaDificultad=$("estadPorDificultad");
+ listaDificultad.innerHTML="";
+ const nombresDificultad={easy:"Fácil",medium:"Intermedio",hard:"Difícil",expert:"Experto"};
+ ["easy","medium","hard","expert"].forEach(nivel=>{
+  const partidas=contraIA.filter(r=>r.dificultad===nivel);
+  const item=document.createElement("li");
+  const rendimiento=porcentajeRendimiento(partidas);
+  item.textContent=nombresDificultad[nivel]+": "+(rendimiento===null?"Sin partidas":rendimiento+"% · "+partidas.length+" partidas");
+  listaDificultad.appendChild(item);
+ });
+ if(!contraIA.some(r=>r.dificultad)) {
+  const item=document.createElement("li");
+  item.textContent="Las partidas anteriores a esta mejora no incluyen datos de dificultad.";
+  listaDificultad.appendChild(item);
+ }
+
+ const historial = $("historialEstadisticas");
+ historial.innerHTML = "";
+ if (!lista.length) {
+  const item=document.createElement("li"); item.textContent="Aún no hay partidas finalizadas."; historial.appendChild(item); return;
+ }
+ lista.slice(0,12).forEach(r=>{
+  const item=document.createElement("li");
+  const fecha = new Date(r.fecha);
+  const fechaTexto = Number.isNaN(fecha.getTime()) ? "" : fecha.toLocaleDateString();
+  const texto = r.modo==="ai"
+   ? ({victoria:"Victoria",derrota:"Derrota",tablas:"Tablas"}[r.resultado] || "Partida") + " vs Stockfish"
+   : (r.resultado==="blancas" ? "Ganan blancas" : r.resultado==="negras" ? "Ganan negras" : "Tablas") + " · Jugador vs jugador";
+  const dificultadTexto=r.dificultad?" · "+(nombresDificultad[r.dificultad]||r.dificultad):"";
+  item.textContent = texto+dificultadTexto+" · "+fechaTexto+(r.motivo ? " · "+r.motivo : "")+(Number.isFinite(r.cambioElo) ? " · Elo "+(r.cambioElo>0?"+":"")+r.cambioElo+" ("+r.elo+")" : "");
+  historial.appendChild(item);
+ });
+}
+
+function registrarResultadoPartida(motivo="") {
+ if (partidaYaRegistrada || modoPuzzle || !juego || !juego.isGameOver()) return;
+ partidaYaRegistrada = true;
+ const empate = juego.isDraw();
+ const ganador = empate ? null : (juego.turn()==="w" ? "b" : "w");
+ let resultado;
+ if (empate) resultado="tablas";
+ else if (modo==="ai") resultado=ganador===colorJugador ? "victoria" : "derrota";
+ else resultado=ganador==="w" ? "blancas" : "negras";
+ const cambioElo = modo==="ai" ? calcularCambioElo(resultado,$("dificultad").value) : null;
+ estadisticasPartidas.resultados.unshift({
+  fecha:new Date().toISOString(),modo,resultado,motivo:String(motivo||""),
+  ...(modo==="ai" ? {dificultad:$("dificultad").value,colorJugador} : {}),
+  ...(cambioElo ? {cambioElo:cambioElo.cambio,elo:cambioElo.rating} : {})
+ });
+ estadisticasPartidas.resultados=estadisticasPartidas.resultados.slice(0,200);
+ try { localStorage.setItem(CLAVE_ESTADISTICAS,JSON.stringify(estadisticasPartidas)); }
+ catch(error) { console.warn("No se pudieron guardar las estadísticas:",error); }
+ actualizarEstadisticas();
+}
+
+// ============================================
+// PRESETS DE CONTROL DE TIEMPO
+// ============================================
+
+const controlesTiempo = {
+ bullet1:{minutos:"1",incremento:"0"},
+ bullet2:{minutos:"2",incremento:"1"},
+ blitz3:{minutos:"3",incremento:"0"},
+ blitz5:{minutos:"5",incremento:"0"},
+ blitz5i:{minutos:"5",incremento:"3"},
+ rapid10:{minutos:"10",incremento:"0"},
+ rapid15:{minutos:"15",incremento:"10"},
+ classical:{minutos:"30",incremento:"0"}
+};
+
+$("controlTiempo").addEventListener("change",()=>{
+ const preset=controlesTiempo[$("controlTiempo").value];
+ if(!preset) return;
+ $("tiempoPartida").value=preset.minutos;
+ $("incrementoReloj").value=preset.incremento;
+ guardarPreferencias();
+});
+
+["tiempoPartida","incrementoReloj"].forEach(id=>{
+ $(id).addEventListener("change",()=>{
+  $("controlTiempo").value="personalizado";
+  guardarPreferencias();
+ });
+});
+
 // ============================================
 // NUEVA PARTIDA
 // ============================================
 
 function nuevaPartida(iniciarAhora = false) {
+ if (navegandoHistorial) volverAPosicionActual();
+ partidaYaRegistrada = false;
  detenerReloj();
  reiniciarMotor();
 
@@ -1657,6 +2560,8 @@ function nuevaPartida(iniciarAhora = false) {
  partidaActiva = false;
 
  tiempoInicial = Number($("tiempoPartida").value) * 60;
+ incrementoPorJugada = Number($("incrementoReloj").value) || 0;
+ umbralAlertaReloj = Number($("alertaReloj").value) || 10;
  tiempos = {w:tiempoInicial,b:tiempoInicial};
 
  $("resultadoAnalisis").textContent =
@@ -1689,6 +2594,12 @@ function nuevaPartida(iniciarAhora = false) {
 function iniciarPartida() {
  if (partidaActiva) return;
 
+ // Inicializar Stockfish al comenzar, no al cargar el editor.
+ if (modo==="ai" && (!motorIniciado || !motor)) {
+  motorIniciado=false;
+  iniciarMotor();
+ }
+
  partidaActiva = true;
 
  $("estadoHerramienta").textContent =
@@ -1714,11 +2625,24 @@ function iniciarPartida() {
 // ============================================
 
 function formatoTiempo(segundos) {
- const s = Math.max(0,Math.ceil(segundos));
+ const restante = Math.max(0,segundos);
+
+ // Bajo los 10 segundos, mostrar décimas para dar mayor precisión.
+ if (restante > 0 && restante < 10) {
+  return "0:" + restante.toFixed(1).padStart(4,"0");
+ }
+
+ const s = Math.ceil(restante);
  const minutos = Math.floor(s/60);
  const resto = s%60;
  return String(minutos).padStart(2,"0") + ":" +
   String(resto).padStart(2,"0");
+}
+
+function aplicarIncrementoReloj(color) {
+ if (!incrementoPorJugada || !color) return;
+ tiempos[color] += incrementoPorJugada;
+ actualizarRelojVisual();
 }
 
 function actualizarRelojVisual() {
@@ -1732,6 +2656,8 @@ function actualizarRelojVisual() {
  $("relojNegras").classList.toggle(
   "activo",relojActivo && juego.turn() === "b"
  );
+ $("relojBlancas").classList.toggle("poco-tiempo",tiempos.w<=umbralAlertaReloj && tiempos.w>0);
+ $("relojNegras").classList.toggle("poco-tiempo",tiempos.b<=umbralAlertaReloj && tiempos.b>0);
 }
 
 function iniciarReloj() {
@@ -1748,7 +2674,13 @@ function iniciarReloj() {
   ultimoTick = ahora;
 
   const color = juego.turn();
+  const tiempoAnterior = tiempos[color];
   tiempos[color] = Math.max(0,tiempos[color] - transcurrido);
+
+  // Avisar una sola vez al cruzar el umbral de los últimos 10 segundos.
+  if (tiempoAnterior > umbralAlertaReloj && tiempos[color] <= umbralAlertaReloj && tiempos[color] > 0) {
+   sonido("reloj");
+  }
 
   actualizarRelojVisual();
 
@@ -1767,6 +2699,7 @@ function detenerReloj() {
 }
 
 function finalizarPorTiempo(color) {
+ registrarResultadoPartida("tiempo");
  detenerReloj();
  partidaActiva = false;
  pensando = false;
@@ -1790,7 +2723,7 @@ function finalizarPorTiempo(color) {
 // ============================================
 
 function juegoActivo() {
- return modoPuzzle ? puzzleGame : juego;
+ return modoApertura ? aperturaGame : modoPuzzle ? puzzleGame : juego;
 }
 
 function dibujarTablero() {
@@ -1798,7 +2731,7 @@ function dibujarTablero() {
  tablero.innerHTML = "";
 
  const posicion = partida.board();
- const invertir = !modoPuzzle && modo === "ai" && colorJugador === "b";
+ const invertir = !modoPuzzle && !modoApertura && modo === "ai" && colorJugador === "b";
 
  $("zonaCapturas").classList.toggle("orientacion-invertida",invertir);
 
@@ -1823,20 +2756,22 @@ function dibujarTablero() {
     partida.isCheck()
    ) casilla.classList.add("rey-en-jaque");
 
-   const seleccionado = modoPuzzle ? puzzleSeleccionada : seleccionada;
-   const destinos = modoPuzzle ? puzzlePosibles : posibles;
+   const seleccionado = modoApertura ? aperturaCasillaSeleccionada : modoPuzzle ? puzzleSeleccionada : seleccionada;
+   const destinos = modoApertura ? aperturaMovimientosPosibles : modoPuzzle ? puzzlePosibles : posibles;
 
    if (seleccionado === nombre) casilla.classList.add("seleccionada");
 
    if (
-    !modoPuzzle &&
+    !modoPuzzle && !modoApertura &&
     premovimiento &&
     (premovimiento.from === nombre || premovimiento.to === nombre)
    ) casilla.classList.add("premovimiento");
 
-   const ultimo = modoPuzzle
-    ? (puzzleGame.history({verbose:true}).slice(-1)[0] || null)
-    : ultimoMovimiento;
+   const ultimo = modoApertura
+    ? (aperturaGame.history({verbose:true}).slice(-1)[0] || null)
+    : modoPuzzle
+     ? (puzzleGame.history({verbose:true}).slice(-1)[0] || null)
+     : ultimoMovimiento;
 
    if (ultimo && (ultimo.from===nombre || ultimo.to===nombre)) {
     casilla.classList.add("ultimo");
@@ -1865,7 +2800,8 @@ function dibujarTablero() {
    }
 
    casilla.addEventListener("click",()=>{
-    if (modoPuzzle) seleccionarPuzzle(nombre);
+    if (modoApertura) seleccionarCasillaApertura(nombre);
+    else if (modoPuzzle) seleccionarPuzzle(nombre);
     else seleccionarCasilla(nombre);
    });
 
@@ -1873,7 +2809,7 @@ function dibujarTablero() {
   }
  }
 
- if (!modoPuzzle) {
+ if (!modoPuzzle && !modoApertura) {
   actualizarEstado();
   actualizarHistorial();
   actualizarCapturas();
@@ -1890,8 +2826,23 @@ function dibujarTablero() {
 // SELECCIÓN Y MOVIMIENTOS
 // ============================================
 
+function seleccionarCasillaApertura(casilla) {
+ if (!modoApertura || !aperturaGame || aperturaGame.isGameOver()) return;
+ const pieza=aperturaGame.get(casilla);
+ if (aperturaCasillaSeleccionada) {
+  const movimiento=aperturaMovimientosPosibles.find(m=>m.to===casilla);
+  if (movimiento) {
+   try { aperturaGame.move({from:aperturaCasillaSeleccionada,to:casilla,promotion:"q"}); } catch(error) { console.warn(error); }
+   aperturaCasillaSeleccionada=null; aperturaMovimientosPosibles=[]; dibujarTablero(); return;
+  }
+ }
+ if (pieza && pieza.color===aperturaGame.turn()) { aperturaCasillaSeleccionada=casilla; aperturaMovimientosPosibles=aperturaGame.moves({square:casilla,verbose:true}); }
+ else { aperturaCasillaSeleccionada=null; aperturaMovimientosPosibles=[]; }
+ dibujarTablero();
+}
+
 function seleccionarCasilla(casilla) {
- if (!partidaActiva || juego.isGameOver()) return;
+ if (navegandoHistorial || !partidaActiva || juego.isGameOver()) return;
 
  if (modo==="ai" && pensando && juego.turn()===colorIA) {
   seleccionarPremovimiento(casilla);
@@ -1980,31 +2931,77 @@ $("cancelarPremovimientos").addEventListener("click",()=>{
  dibujarTablero();
 });
 
+function mostrarSelectorPromocion(destino,color,alElegir) {
+ const anterior = document.getElementById("selectorPromocion");
+ if (anterior) anterior.remove();
+
+ const casilla = tablero.querySelector('[data-square="'+destino+'"]');
+ if (!casilla) return;
+
+ const rect = casilla.getBoundingClientRect();
+ const selector = document.createElement("div");
+ selector.id = "selectorPromocion";
+ selector.className = "selector-promocion";
+ selector.setAttribute("role","group");
+ selector.setAttribute("aria-label","Elige la pieza para coronar");
+
+ ["q","r","b","n"].forEach(tipo=>{
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "opcion-promocion";
+  boton.setAttribute("aria-label",({
+   q:"Reina",r:"Torre",b:"Alfil",n:"Caballo"
+  })[tipo]);
+  boton.innerHTML = piezaSVG(color,tipo);
+  boton.addEventListener("click",()=>{
+   selector.remove();
+   alElegir(tipo);
+  });
+  selector.appendChild(boton);
+ });
+
+ document.body.appendChild(selector);
+
+ const ancho = selector.offsetWidth;
+ const alto = selector.offsetHeight;
+ let izquierda = rect.right + 8;
+ if (izquierda + ancho > window.innerWidth - 8) {
+  izquierda = rect.left - ancho - 8;
+ }
+ if (izquierda < 8) izquierda = Math.max(8,Math.min(
+  window.innerWidth-ancho-8,rect.left+(rect.width-ancho)/2
+ ));
+ const arriba = Math.max(8,Math.min(
+  window.innerHeight-alto-8,rect.top+(rect.height-alto)/2
+ ));
+ selector.style.left = izquierda+"px";
+ selector.style.top = arriba+"px";
+}
+
 function realizarMovimiento(origen,destino) {
  try {
   const pieza = juego.get(origen);
   const promocion = pieza && pieza.type==="p" &&
    (destino[1]==="8" || destino[1]==="1");
 
-  let opcion = "q";
-
   if (promocion) {
-   const respuesta = prompt(
-    "Elige la promoción:\nq = Reina\nr = Torre\nb = Alfil\nn = Caballo",
-    "q"
-   );
-
-   if (respuesta===null) {
-    seleccionada=null;
-    posibles=[];
-    dibujarTablero();
-    return;
-   }
-
-   opcion = respuesta.toLowerCase();
-   if (!["q","r","b","n"].includes(opcion)) opcion="q";
+   mostrarSelectorPromocion(destino,pieza.color,opcion=>{
+    completarMovimiento(origen,destino,opcion,true);
+   });
+   return;
   }
 
+  completarMovimiento(origen,destino,"q",false);
+ } catch(error) {
+  console.error("Movimiento inválido:",error);
+  seleccionada=null;
+  posibles=[];
+  dibujarTablero();
+ }
+}
+
+function completarMovimiento(origen,destino,opcion,promocion) {
+ try {
   const jugada = juego.move({
    from:origen,
    to:destino,
@@ -2014,14 +3011,14 @@ function realizarMovimiento(origen,destino) {
   if (!jugada) return;
 
   ultimoMovimiento = jugada;
+  aplicarIncrementoReloj(jugada.color);
   seleccionada = null;
   posibles = [];
 
   sonido(jugada.captured ? "captura" : "mover");
   procesarDespuesDeJugada();
-
  } catch(error) {
-  console.error("Movimiento inválido:",error);
+  console.error("No se pudo completar la coronación:",error);
   seleccionada=null;
   posibles=[];
   dibujarTablero();
@@ -2034,6 +3031,7 @@ function procesarDespuesDeJugada() {
  dibujarTablero();
 
  if (juego.isGameOver()) {
+  registrarResultadoPartida(juego.isCheckmate() ? "jaque mate" : "tablas");
   detenerReloj();
   partidaActiva = false;
   sonido("final");
@@ -2112,21 +3110,118 @@ function actualizarEstado() {
 }
 
 function actualizarHistorial() {
- const lista = juego.history();
+ const lista = navegandoHistorial
+  ? movimientosHistorialCompleto
+  : juego.history({verbose:true});
+ historial.innerHTML = "";
 
  if (!lista.length) {
   historial.textContent = "La partida todavía no ha comenzado.";
+  actualizarControlesHistorial();
   return;
  }
 
- let texto = "";
- for (let i=0;i<lista.length;i+=2) {
-  texto += (Math.floor(i/2)+1)+". "+lista[i];
-  if (lista[i+1]) texto += " "+lista[i+1];
-  texto += "   ";
- }
- historial.textContent = texto;
+ lista.forEach((movimiento,indice)=>{
+  if (indice%2===0) {
+   const numero = document.createElement("span");
+   numero.textContent = (Math.floor(indice/2)+1)+". ";
+   numero.style.color = "#899198";
+   historial.appendChild(numero);
+  }
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "movimiento-jugada";
+  boton.textContent = movimiento.san || movimiento;
+  boton.title = "Ver posición después de esta jugada";
+  const posicionActiva = navegandoHistorial ? indiceHistorial : lista.length;
+  if (indice+1===posicionActiva) boton.classList.add("activo");
+  boton.addEventListener("click",()=>irAIndiceHistorial(indice+1));
+  historial.appendChild(boton);
+ });
+ actualizarControlesHistorial();
 }
+
+function actualizarControlesHistorial() {
+ const total = navegandoHistorial
+  ? movimientosHistorialCompleto.length
+  : juego.history().length;
+ const actual = navegandoHistorial ? indiceHistorial : total;
+ const inicio = $("historialInicio");
+ const anterior = $("historialAnterior");
+ const siguiente = $("historialSiguiente");
+ const volver = $("historialActual");
+ if (!inicio) return;
+ inicio.disabled = total===0 || actual===0 || pensando;
+ anterior.disabled = total===0 || actual===0 || pensando;
+ siguiente.disabled = actual>=total || pensando;
+ volver.disabled = !navegandoHistorial || pensando;
+ $("estadoNavegacion").textContent = navegandoHistorial
+  ? "Revisando posición "+actual+" de "+total+". El reloj está pausado."
+  : "Posición actual"+(total ? " · "+total+" jugada"+(total===1?"":"s") : "")+". Selecciona una jugada para revisarla.";
+}
+
+function entrarNavegacionHistorial() {
+ if (navegandoHistorial || pensando || modoPuzzle) return;
+ const movimientos = juego.history({verbose:true});
+ if (!movimientos.length) return;
+ juegoOriginalHistorial = juego;
+ movimientosHistorialCompleto = movimientos.slice();
+ indiceHistorial = movimientos.length;
+ relojEstabaActivoHistorial = relojActivo;
+ partidaActivaAntesHistorial = partidaActiva;
+ ultimoMovimientoAntesHistorial = ultimoMovimiento;
+ detenerReloj();
+ navegandoHistorial = true;
+}
+
+function irAIndiceHistorial(indice) {
+ if (!navegandoHistorial) entrarNavegacionHistorial();
+ if (!navegandoHistorial) return;
+ const destino = Math.max(0,Math.min(movimientosHistorialCompleto.length,indice));
+ const vista = new Chess();
+ try {
+  for (let i=0;i<destino;i++) {
+   const m = movimientosHistorialCompleto[i];
+   const jugada = vista.move({from:m.from,to:m.to,promotion:m.promotion});
+   if (!jugada) throw new Error("No se pudo reconstruir la posición.");
+  }
+ } catch(error) {
+  console.error("Error al revisar el historial:",error);
+  $("estadoNavegacion").textContent = "No se pudo reconstruir esa posición.";
+  return;
+ }
+ indiceHistorial = destino;
+ juego = vista;
+ ultimoMovimiento = destino ? movimientosHistorialCompleto[destino-1] : null;
+ seleccionada = null;
+ posibles = [];
+ dibujarTablero();
+ actualizarControlesHistorial();
+}
+
+function volverAPosicionActual() {
+ if (!navegandoHistorial || !juegoOriginalHistorial) return;
+ juego = juegoOriginalHistorial;
+ juegoOriginalHistorial = null;
+ navegandoHistorial = false;
+ movimientosHistorialCompleto = [];
+ indiceHistorial = 0;
+ ultimoMovimiento = ultimoMovimientoAntesHistorial;
+ partidaActiva = partidaActivaAntesHistorial;
+ seleccionada = null;
+ posibles = [];
+ dibujarTablero();
+ if (relojEstabaActivoHistorial && partidaActiva && !juego.isGameOver()) iniciarReloj();
+ relojEstabaActivoHistorial = false;
+ partidaActivaAntesHistorial = false;
+ ultimoMovimientoAntesHistorial = null;
+ actualizarControlesHistorial();
+}
+
+$("historialInicio").addEventListener("click",()=>irAIndiceHistorial(0));
+$("historialAnterior").addEventListener("click",()=>irAIndiceHistorial((navegandoHistorial?indiceHistorial:juego.history().length)-1));
+$("historialSiguiente").addEventListener("click",()=>irAIndiceHistorial((navegandoHistorial?indiceHistorial:juego.history().length)+1));
+$("historialActual").addEventListener("click",volverAPosicionActual);
 
 function actualizarCapturas() {
  const valores = {p:1,n:3,b:3,r:5,q:9};
@@ -2158,7 +3253,8 @@ function actualizarCapturas() {
 }
 
 function actualizarBotones() {
- $("deshacer").disabled = juego.history().length===0 || pensando;
+ $("deshacer").disabled = juego.history().length===0 || pensando || navegandoHistorial;
+ actualizarControlesHistorial();
 }
 
 // ============================================
@@ -2217,6 +3313,61 @@ const panelAjustes = $("panelAjustes");
 const opcionesTableros = $("opcionesTableros");
 const opcionesFichas = $("opcionesFichas");
 
+const CLAVE_PREFERENCIAS = "kingsChessPreferencesV1";
+
+function guardarPreferencias() {
+ try {
+  const preferencias = {
+   tema:document.querySelector(".opcion-tablero.activo")?.dataset.tema || "clasico",
+   ficha:document.querySelector(".opcion-ficha.activo")?.dataset.ficha || "clasico",
+   modo:$("modo").value,
+   dificultad:$("dificultad").value,
+   color:$("color").value,
+   tiempoPartida:$("tiempoPartida").value,
+   incrementoReloj:$("incrementoReloj").value,
+   controlTiempo:$("controlTiempo").value,
+   alertaReloj:$("alertaReloj").value
+  };
+  localStorage.setItem(CLAVE_PREFERENCIAS,JSON.stringify(preferencias));
+ } catch(error) {
+  console.warn("No se pudieron guardar las preferencias:",error);
+ }
+}
+
+function cargarPreferencias() {
+ let preferencias = {};
+ try {
+  preferencias = JSON.parse(localStorage.getItem(CLAVE_PREFERENCIAS) || "{}");
+ } catch(error) {
+  console.warn("No se pudieron recuperar las preferencias:",error);
+ }
+
+ const asignarSelect = (id,valor) => {
+  const control = $(id);
+  if (valor && Array.from(control.options).some(opcion=>opcion.value===valor)) {
+   control.value = valor;
+  }
+ };
+
+ asignarSelect("modo",preferencias.modo);
+ asignarSelect("dificultad",preferencias.dificultad);
+ asignarSelect("color",preferencias.color);
+ asignarSelect("tiempoPartida",preferencias.tiempoPartida);
+ asignarSelect("incrementoReloj",preferencias.incrementoReloj);
+ asignarSelect("controlTiempo",preferencias.controlTiempo);
+ asignarSelect("alertaReloj",preferencias.alertaReloj);
+
+ const tema = document.querySelector('.opcion-tablero[data-tema="'+(preferencias.tema || "clasico")+'"]');
+ if (tema) tema.click();
+
+ const ficha = document.querySelector('.opcion-ficha[data-ficha="'+(preferencias.ficha || "clasico")+'"]');
+ if (ficha) ficha.click();
+}
+
+["modo","dificultad","color","tiempoPartida","incrementoReloj","alertaReloj","controlTiempo"].forEach(id=>{
+ $(id).addEventListener("change",guardarPreferencias);
+});
+
 $("abrirAjustes").addEventListener("click",()=>{
  panelAjustes.hidden = !panelAjustes.hidden;
 });
@@ -2228,6 +3379,181 @@ $("abrirTableros").addEventListener("click",()=>{
 $("abrirFichas").addEventListener("click",()=>{
  opcionesFichas.hidden = !opcionesFichas.hidden;
 });
+
+function configurarPanelDesplegable(botonId,panelId,textoMostrar,textoOcultar) {
+ const boton = $(botonId);
+ const panel = $(panelId);
+ boton.addEventListener("click",()=>{
+  panel.hidden = !panel.hidden;
+  const abierto = !panel.hidden;
+  boton.setAttribute("aria-expanded",String(abierto));
+  boton.textContent = abierto ? textoOcultar : textoMostrar;
+ });
+}
+
+function abrirVentana(nombre) {
+ const destinos = {
+  estadisticas:"ventanaEstadisticas",
+  biblioteca:"ventanaBiblioteca",
+  aperturas:"ventanaAperturas",
+  editor:"ventanaEditor"
+ };
+ const id = destinos[nombre];
+ if (!id) return;
+ if (nombre==="aperturas" && !modoApertura) entrarAperturas();
+ document.querySelectorAll(".ventana-seccion").forEach(v=>v.hidden=true);
+ $("contenedorPrincipal").hidden = true;
+ $("encabezadoPrincipal").hidden = true;
+ $(id).hidden = false;
+ document.body.classList.add("ventana-abierta");
+ window.scrollTo(0,0);
+}
+function cerrarVentana() {
+ const estabaEnAperturas = !$("ventanaAperturas").hidden;
+ document.querySelectorAll(".ventana-seccion").forEach(v=>v.hidden=true);
+ $("contenedorPrincipal").hidden = false;
+ $("encabezadoPrincipal").hidden = false;
+ document.body.classList.remove("ventana-abierta");
+ if (estabaEnAperturas && modoApertura) salirAperturas();
+ window.scrollTo(0,0);
+}
+function prepararVentanasIndependientes() {
+ $("contenidoEstadisticas").appendChild($("panelEstadisticas"));
+ $("contenidoBiblioteca").appendChild($("panelBiblioteca"));
+ $("contenidoAperturas").appendChild($("vistaAperturas"));
+ $("toggleEditor")?.addEventListener("click",()=>abrirVentana("editor"));
+ $("panelEstadisticas").hidden = false;
+ $("panelBiblioteca").hidden = false;
+ $("vistaAperturas").hidden = false;
+ $("vistaAperturas").classList.remove("vista-herramienta");
+ $("toggleEstadisticas").addEventListener("click",()=>abrirVentana("estadisticas"));
+ $("toggleBiblioteca").addEventListener("click",()=>abrirVentana("biblioteca"));
+ document.querySelectorAll("[data-cerrar-ventana]").forEach(b=>b.addEventListener("click",cerrarVentana));
+}
+prepararVentanasIndependientes();
+
+// ============================================
+// EDITOR DE POSICIONES PERSONALIZADAS
+// ============================================
+let editorPiezas = {};
+let editorSeleccion = {color:"w",tipo:"q"};
+let editorBorrando = false;
+function cargarEditorInicial() {
+ editorPiezas = {};
+ const inicial = new Chess().board();
+ inicial.forEach((fila,r)=>fila.forEach((pieza,col)=>{
+  if(pieza) editorPiezas["abcdefgh"[col]+(8-r)] = {color:pieza.color,tipo:pieza.type};
+ }));
+ $("editorTurno").value="w";
+ dibujarEditor();
+ $("editorPaleta").querySelectorAll("[data-pieza]").forEach(b=>
+  b.classList.toggle("seleccionada",b.dataset.color==="w"&&b.dataset.pieza==="q")
+ );
+ editorSeleccion={color:"w",tipo:"q"};editorBorrando=false;
+ $("editorBorrar").classList.remove("seleccionada");
+ $("editorEstado").textContent="Posición inicial cargada en el editor.";
+}
+function dibujarEditor() {
+ const zona=$("editorTablero");
+ if(!zona)return;
+ zona.innerHTML="";
+ for(let r=0;r<8;r++) for(let col=0;col<8;col++){
+  const casilla="abcdefgh"[col]+(8-r), pieza=editorPiezas[casilla];
+  const boton=document.createElement("button");
+  boton.type="button";
+  boton.className="editor-casilla "+((r+col)%2===0?"clara":"oscura");
+  boton.setAttribute("aria-label",casilla+(pieza?", "+(pieza.color==="w"?"blanca ":"negra ")+pieza.tipo:" vacía"));
+  if(pieza) boton.innerHTML=piezaSVG(pieza.color,pieza.tipo);
+  boton.addEventListener("click",()=>{
+   if(editorBorrando) delete editorPiezas[casilla];
+   else if(editorSeleccion) editorPiezas[casilla]={...editorSeleccion};
+   dibujarEditor();
+  });
+  zona.appendChild(boton);
+ }
+}
+$("editorPaleta").querySelectorAll("[data-pieza]").forEach(b=>{
+ b.innerHTML=piezaSVG(b.dataset.color,b.dataset.pieza);
+ b.addEventListener("click",()=>{
+  editorSeleccion={color:b.dataset.color,tipo:b.dataset.pieza};
+  editorBorrando=false;
+  $("editorBorrar").classList.remove("seleccionada");
+  $("editorPaleta").querySelectorAll("[data-pieza]").forEach(x=>x.classList.toggle("seleccionada",x===b));
+ });
+});
+$("editorBorrar").addEventListener("click",()=>{
+ editorBorrando=true;editorSeleccion=null;
+ $("editorPaleta").querySelectorAll("button").forEach(x=>x.classList.remove("seleccionada"));
+ $("editorBorrar").classList.add("seleccionada");
+});
+$("editorInicial").addEventListener("click",cargarEditorInicial);
+$("editorLimpiar").addEventListener("click",()=>{
+ editorPiezas={};dibujarEditor();
+ $("editorEstado").textContent="Tablero vacío. Coloca las piezas que necesites.";
+});
+function obtenerFENEditor() {
+ const filas=[];
+ for(let r=0;r<8;r++){
+  let fila="",vacias=0;
+  for(let col=0;col<8;col++){
+   const p=editorPiezas["abcdefgh"[col]+(8-r)];
+   if(!p){vacias++;continue;}
+   if(vacias){fila+=vacias;vacias=0;}
+   const letra=p.tipo;
+   fila+=p.color==="w"?letra.toUpperCase():letra;
+  }
+  if(vacias)fila+=vacias;
+  filas.push(fila);
+ }
+ return filas.join("/")+" "+$("editorTurno").value+" - - 0 1";
+}
+$("editorCargar").addEventListener("click",()=>{
+ try {
+  // Stockfish estándar admite como máximo 16 piezas por bando.
+  // Evita enviar posiciones con material imposible a los motores UCI.
+  const piezasBlancas=Object.values(editorPiezas).filter(p=>p.color==="w").length;
+  const piezasNegras=Object.values(editorPiezas).filter(p=>p.color==="b").length;
+  if(piezasBlancas>16 || piezasNegras>16){
+   throw new Error("Posición no compatible con Stockfish: cada bando puede tener como máximo 16 piezas en el tablero. Si añades piezas, retira primero otras del mismo color.");
+  }
+  const fen=obtenerFENEditor();
+  const nueva=new Chess(fen);
+  if(!["w","b"].every(color=>Object.values(editorPiezas).filter(p=>p.color===color&&p.tipo==="k").length===1)){
+   throw new Error("Coloca exactamente un rey blanco y un rey negro.");
+  }
+  if(navegandoHistorial) volverAPosicionActual();
+  detenerReloj();
+  // Mantener vivo el Worker principal: cancelar solo cualquier búsqueda anterior.
+  idPartida++;
+  if(temporizadorIA!==null){
+   clearTimeout(temporizadorIA);
+   temporizadorIA=null;
+  }
+  if(motor && pensando){
+   try{motor.postMessage("stop");}catch(error){console.warn("No se pudo detener la búsqueda anterior:",error);}
+  }
+  pensando=false;
+  modoApertura=false;modoPuzzle=false;
+  juego=nueva;
+  modo=$("editorModo").value;
+  $("modo").value=modo;
+  colorJugador=$("editorColor").value==="white"?"w":"b";
+  colorIA=colorJugador==="w"?"b":"w";
+  $("color").value=colorJugador==="w"?"white":"black";
+  seleccionada=null;posibles=[];ultimoMovimiento=null;premovimiento=null;
+  partidaActiva=false;partidaYaRegistrada=false;
+  pensando=false;
+  tiempos={w:tiempoInicial,b:tiempoInicial};
+  $("estadoHerramienta").textContent="Posición personalizada cargada. Pulsa Iniciar partida para jugar.";
+  informacion.textContent=modo==="ai" ? "Posición personalizada lista. Jugarás contra Stockfish con las "+(colorJugador==="w"?"blancas":"negras")+"." : "Posición personalizada lista. Modo jugador vs. jugador.";
+  actualizarEstado();actualizarRelojVisual();dibujarTablero();actualizarBotones();
+  cerrarVentana();
+ } catch(error) {
+  $("editorEstado").textContent="Posición no válida: "+error.message;
+ }
+});
+cargarEditorInicial();
+
 
 document.querySelectorAll(".opcion-tablero").forEach(boton=>{
  boton.addEventListener("click",()=>{
@@ -2244,6 +3570,7 @@ document.querySelectorAll(".opcion-tablero").forEach(boton=>{
   });
 
   boton.classList.add("activo");
+  guardarPreferencias();
  });
 });
 
@@ -2264,6 +3591,7 @@ document.querySelectorAll(".opcion-ficha").forEach(boton=>{
   });
 
   boton.classList.add("activo");
+  guardarPreferencias();
  });
 });
 
@@ -2273,6 +3601,16 @@ document.querySelectorAll(".opcion-ficha").forEach(boton=>{
 
 document.querySelectorAll(".pestana").forEach(boton=>{
  boton.addEventListener("click",()=>{
+  if (boton.dataset.vista==="editor") {
+   abrirVentana("editor");
+   return;
+  }
+  if (boton.dataset.vista==="aperturas") {
+   abrirVentana("aperturas");
+   return;
+  }
+  if (boton.dataset.vista==="aperturas" && !modoApertura) entrarAperturas();
+  if (boton.dataset.vista==="jugar" && modoApertura) salirAperturas();
   document.querySelectorAll(".pestana").forEach(b=>{
    b.classList.remove("activa");
   });
@@ -2288,30 +3626,124 @@ document.querySelectorAll(".pestana").forEach(boton=>{
 });
 
 // ============================================
+// EXPLORADOR DE APERTURAS
+// ============================================
+function dibujarListaAperturas() {
+ const filtro=$("buscarApertura").value.trim().toLowerCase(), lista=$("listaAperturas");
+ lista.innerHTML="";
+ const filtradas=aperturasDisponibles.filter(a=>a.nombre.toLowerCase().includes(filtro)||a.eco.toLowerCase().includes(filtro));
+ if(!filtradas.length){lista.textContent="No se encontraron aperturas con esa búsqueda.";return;}
+ filtradas.forEach(apertura=>{
+  const boton=document.createElement("button"); boton.type="button";
+  boton.className="apertura-item"+(apertura===aperturaSeleccionada?" activa":"");
+  boton.innerHTML="<strong>"+apertura.nombre+"</strong><small>Código ECO: "+apertura.eco+" · "+apertura.movimientos.length+" medias jugadas</small>";
+  boton.addEventListener("click",()=>cargarApertura(apertura)); lista.appendChild(boton);
+ });
+}
+function entrarAperturas() {
+ if(modoApertura)return;
+ relojEstabaActivoApertura=relojActivo; partidaActivaAntesApertura=partidaActiva; detenerReloj();
+ modoApertura=true; modoPuzzle=false; aperturaGame=new Chess(); aperturaSeleccionada=null; aperturaPly=0;
+ aperturaCasillaSeleccionada=null; aperturaMovimientosPosibles=[];
+ $("estado").textContent="Modo estudio de aperturas";
+ $("informacion").textContent="Explora aperturas sin modificar tu partida del tablero principal.";
+ dibujarListaAperturas(); actualizarControlesApertura(); dibujarTablero();
+}
+function cargarApertura(apertura) {
+ aperturaSeleccionada=apertura; aperturaPly=0; aperturaGame=new Chess(); aperturaCasillaSeleccionada=null; aperturaMovimientosPosibles=[];
+ $("detalleApertura").textContent=apertura.nombre+" · Código ECO "+apertura.eco+"\nLínea principal: "+apertura.movimientos.join(" ");
+ $("estado").textContent="Estudiando: "+apertura.nombre;
+ dibujarListaAperturas(); actualizarLineaApertura(); actualizarControlesApertura(); dibujarTablero();
+}
+function avanzarApertura() {
+ if(!aperturaSeleccionada||aperturaPly>=aperturaSeleccionada.movimientos.length)return;
+ const jugada=aperturaGame.move(aperturaSeleccionada.movimientos[aperturaPly]);
+ if(!jugada){$("detalleApertura").textContent="No se pudo reproducir la línea principal.";return;}
+ aperturaPly++; aperturaCasillaSeleccionada=null; aperturaMovimientosPosibles=[];
+ actualizarLineaApertura(); actualizarControlesApertura(); dibujarTablero();
+}
+function irInicioApertura() {
+ if(!aperturaSeleccionada)return;
+ aperturaGame=new Chess(); aperturaPly=0; aperturaCasillaSeleccionada=null; aperturaMovimientosPosibles=[];
+ actualizarLineaApertura(); actualizarControlesApertura(); dibujarTablero();
+}
+function retrocederApertura() {
+ if(!aperturaSeleccionada||aperturaPly===0)return;
+ const objetivo=aperturaPly-1; aperturaGame=new Chess();
+ for(let i=0;i<objetivo;i++)aperturaGame.move(aperturaSeleccionada.movimientos[i]);
+ aperturaPly=objetivo; aperturaCasillaSeleccionada=null; aperturaMovimientosPosibles=[];
+ actualizarLineaApertura(); actualizarControlesApertura(); dibujarTablero();
+}
+function actualizarLineaApertura() {
+ if(!aperturaSeleccionada){$("lineaApertura").textContent="";return;}
+ const partes=[];
+ aperturaSeleccionada.movimientos.forEach((san,i)=>{if(i%2===0)partes.push((Math.floor(i/2)+1)+".");partes.push(i===aperturaPly-1?'<span class="actual">'+san+'</span>':san);});
+ $("lineaApertura").innerHTML=partes.join(" ");
+}
+function actualizarControlesApertura() {
+ $("aperturaInicio").disabled=!aperturaSeleccionada||aperturaPly===0;
+ $("aperturaAnterior").disabled=!aperturaSeleccionada||aperturaPly===0;
+ $("aperturaSiguiente").disabled=!aperturaSeleccionada||aperturaPly>=aperturaSeleccionada.movimientos.length;
+}
+function salirAperturas() {
+ if(!modoApertura)return;
+ modoApertura=false; aperturaGame=null; aperturaSeleccionada=null; aperturaCasillaSeleccionada=null; aperturaMovimientosPosibles=[];
+ $("estado").textContent="Has vuelto a tu partida.";
+ $("informacion").textContent="Tu partida y su reloj se conservaron durante el estudio.";
+ dibujarTablero();
+ if(relojEstabaActivoApertura&&partidaActivaAntesApertura&&partidaActiva&&!juego.isGameOver())iniciarReloj();
+ relojEstabaActivoApertura=false; partidaActivaAntesApertura=false;
+}
+$("buscarApertura").addEventListener("input",dibujarListaAperturas);
+$("aperturaInicio").addEventListener("click",irInicioApertura);
+$("aperturaAnterior").addEventListener("click",retrocederApertura);
+$("aperturaSiguiente").addEventListener("click",avanzarApertura);
+$("salirAperturas").addEventListener("click",cerrarVentana);
+
+// ============================================
 // ENTRENAMIENTO: MATE EN UNO
 // ============================================
 
+function listaDesafiosEntrenamiento() {
+ const nivel = $("nivelPuzzle")?.value || "todos";
+ return desafiosValidos.map((desafio,indice)=>({...desafio,indiceOriginal:indice}))
+  .filter(desafio=>nivel==="todos" || desafio.nivel===nivel);
+}
+
+function desafioActual() {
+ return listaDesafiosEntrenamiento()[puzzleActual] || null;
+}
+
 function cargarPuzzle(indice) {
- puzzleActual = (indice+puzzles.length)%puzzles.length;
- puzzleGame = new Chess(puzzles[puzzleActual].fen);
+ const lista = listaDesafiosEntrenamiento();
+ if (!lista.length) {
+  $("textoPuzzle").textContent = "No hay desafíos disponibles en este nivel.";
+  return;
+ }
+ puzzleActual = (indice+lista.length)%lista.length;
+ const desafio = lista[puzzleActual];
+ puzzleGame = new Chess(desafio.fen);
  modoPuzzle = true;
+ puzzleResuelto = false;
  puzzleSeleccionada = null;
  puzzlePosibles = [];
 
  $("textoPuzzle").textContent =
-  puzzles[puzzleActual].nombre+"\n"+puzzles[puzzleActual].texto;
+  desafio.nombre+" · "+(desafio.nivel==="principiante"?"Principiante":"Intermedio")+
+  "\n"+desafio.texto;
 
- $("resultadoPuzzle").textContent =
-  "Busca la jugada que termina la partida con jaque mate.";
+ $("resultadoPuzzle").textContent = desafio.tipo==="mate"
+  ? "Objetivo: encuentra el jaque mate en una jugada."
+  : "Objetivo: captura la dama negra con una jugada legal.";
 
- $("estado").textContent = "Modo entrenamiento";
+ $("estado").textContent = "Modo entrenamiento táctico";
  detenerReloj();
-
+ actualizarProgresoEntrenamiento();
  dibujarTablero();
 }
 
 function seleccionarPuzzle(casilla) {
- if (!modoPuzzle || !puzzleGame || puzzleGame.isGameOver()) return;
+ if (!modoPuzzle || !puzzleGame || puzzleResuelto || puzzleGame.isGameOver()) return;
 
  const pieza = puzzleGame.get(casilla);
 
@@ -2322,21 +3754,37 @@ function seleccionarPuzzle(casilla) {
    const origen = puzzleSeleccionada;
    const uci = origen+casilla;
 
-   if (uci===puzzles[puzzleActual].solucion) {
+   progresoEntrenamiento.intentos++;
+   guardarProgresoEntrenamiento();
+   const desafio = desafioActual();
+   if (desafio && uci===desafio.solucion) {
     const jugada = puzzleGame.move({from:origen,to:casilla});
     puzzleSeleccionada = null;
     puzzlePosibles = [];
 
+    const objetivoCumplido = jugada && (
+     desafio.tipo==="mate" ? puzzleGame.isCheckmate()
+      : desafio.tipo==="captura" && jugada.captured===desafio.piezaObjetivo
+    );
+
     dibujarTablero();
 
-    if (jugada && puzzleGame.isCheckmate()) {
-     $("resultadoPuzzle").textContent =
-      "¡Correcto! Has encontrado el jaque mate.";
+    if (objetivoCumplido) {
+     puzzleResuelto = true;
+     const indiceOriginal = desafio.indiceOriginal;
+     if (!progresoEntrenamiento.completados.includes(indiceOriginal)) {
+      progresoEntrenamiento.completados.push(indiceOriginal);
+     }
+     guardarProgresoEntrenamiento();
+     actualizarProgresoEntrenamiento();
+     $("resultadoPuzzle").textContent = desafio.tipo==="mate"
+      ? "¡Correcto! Has encontrado el jaque mate. Desafío completado."
+      : "¡Excelente! Has ganado la dama y completado el desafío.";
      sonido("correcto");
     } else {
      $("resultadoPuzzle").textContent =
-      "¡Jugada correcta!";
-     sonido("correcto");
+      "La jugada coincide, pero no se completó el objetivo. Reintenta el desafío.";
+     sonido("incorrecto");
     }
    } else {
     $("resultadoPuzzle").textContent =
@@ -2359,6 +3807,8 @@ function seleccionarPuzzle(casilla) {
  dibujarTablero();
 }
 
+$("nivelPuzzle").addEventListener("change",()=>cargarPuzzle(0));
+
 $("puzzleAnterior").addEventListener("click",()=>{
  cargarPuzzle(puzzleActual-1);
 });
@@ -2367,10 +3817,39 @@ $("puzzleSiguiente").addEventListener("click",()=>{
  cargarPuzzle(puzzleActual+1);
 });
 
+$("darPista").addEventListener("click",()=>{
+ const desafio = desafioActual();
+ if (!desafio || puzzleResuelto) return;
+ const indiceOriginal = desafio.indiceOriginal;
+ const solucion = desafio.solucion;
+ const nivel = Math.min(2,(progresoEntrenamiento.pistasPorReto[indiceOriginal] || 0)+1);
+ progresoEntrenamiento.pistas++;
+ progresoEntrenamiento.pistasPorReto[indiceOriginal] = nivel;
+ guardarProgresoEntrenamiento();
+ const texto = nivel===1
+  ? "Pista: mueve la pieza que está en "+solucion.slice(0,2)+"."
+  : "Pista: el destino está en la casilla "+solucion.slice(2,4)+".";
+ $("resultadoPuzzle").textContent = texto;
+ actualizarProgresoEntrenamiento();
+});
+
+$("reiniciarPuzzle").addEventListener("click",()=>{
+ cargarPuzzle(puzzleActual);
+});
+
 $("mostrarSolucion").addEventListener("click",()=>{
- const solucion = puzzles[puzzleActual].solucion;
+ const desafio = desafioActual();
+ if (!desafio) return;
+ const solucion = desafio.solucion;
  $("resultadoPuzzle").textContent =
   "Solución: "+solucion.slice(0,2)+" → "+solucion.slice(2,4);
+});
+
+$("salirEntrenamiento").addEventListener("click",()=>{
+ nuevaPartida(false);
+ document.querySelector('[data-vista="jugar"]').click();
+ informacion.textContent =
+  "Has salido del entrenamiento. Tu progreso quedó guardado.";
 });
 
 document.querySelector('[data-vista="entrenar"]')
@@ -2382,6 +3861,9 @@ document.querySelector('[data-vista="entrenar"]')
 // INICIAR
 // ============================================
 
+cargarPreferencias();
+cargarEstadisticas();
+cargarBiblioteca();
 iniciarMotorAnalisis();
 nuevaPartida(false);
 
