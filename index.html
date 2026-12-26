@@ -903,13 +903,29 @@ select{
    </div>
 
    <div class="campo">
-    <label for="tiempoPartida">Tiempo por jugador</label>
+    <label for="controlTiempo">Ritmo de juego</label>
+    <select id="controlTiempo">
+     <option value="personalizado" selected>Personalizado</option>
+     <option value="bullet1">Bullet · 1+0</option>
+     <option value="bullet2">Bullet · 2+1</option>
+     <option value="blitz3">Blitz · 3+0</option>
+     <option value="blitz5">Blitz · 5+0</option>
+     <option value="blitz5i">Blitz · 5+3</option>
+     <option value="rapid10">Rápidas · 10+0</option>
+     <option value="rapid15">Rápidas · 15+10</option>
+     <option value="classical">Clásicas · 30+0</option>
+    </select>
+   </div>
+   <div class="campo">
+    <label for="tiempoPartida">Tiempo por jugador (minutos)</label>
     <select id="tiempoPartida">
      <option value="1">1 minuto</option>
+     <option value="2">2 minutos</option>
      <option value="3">3 minutos</option>
      <option value="5">5 minutos</option>
      <option value="10" selected>10 minutos</option>
      <option value="15">15 minutos</option>
+     <option value="30">30 minutos</option>
     </select>
    </div>
    <div class="campo">
@@ -2483,6 +2499,36 @@ function registrarResultadoPartida(motivo="") {
 }
 
 // ============================================
+// PRESETS DE CONTROL DE TIEMPO
+// ============================================
+
+const controlesTiempo = {
+ bullet1:{minutos:"1",incremento:"0"},
+ bullet2:{minutos:"2",incremento:"1"},
+ blitz3:{minutos:"3",incremento:"0"},
+ blitz5:{minutos:"5",incremento:"0"},
+ blitz5i:{minutos:"5",incremento:"3"},
+ rapid10:{minutos:"10",incremento:"0"},
+ rapid15:{minutos:"15",incremento:"10"},
+ classical:{minutos:"30",incremento:"0"}
+};
+
+$("controlTiempo").addEventListener("change",()=>{
+ const preset=controlesTiempo[$("controlTiempo").value];
+ if(!preset) return;
+ $("tiempoPartida").value=preset.minutos;
+ $("incrementoReloj").value=preset.incremento;
+ guardarPreferencias();
+});
+
+["tiempoPartida","incrementoReloj"].forEach(id=>{
+ $(id).addEventListener("change",()=>{
+  $("controlTiempo").value="personalizado";
+  guardarPreferencias();
+ });
+});
+
+// ============================================
 // NUEVA PARTIDA
 // ============================================
 
@@ -3316,7 +3362,7 @@ function cargarPreferencias() {
  if (ficha) ficha.click();
 }
 
-["modo","dificultad","color","tiempoPartida","incrementoReloj","alertaReloj"].forEach(id=>{
+["modo","dificultad","color","tiempoPartida","incrementoReloj","alertaReloj","controlTiempo"].forEach(id=>{
  $(id).addEventListener("change",guardarPreferencias);
 });
 
