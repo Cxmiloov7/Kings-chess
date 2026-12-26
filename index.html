@@ -720,6 +720,23 @@ select{
   transition:none!important
  }
 }
+
+
+/* Selector visual de coronación */
+.selector-promocion{
+ position:fixed;z-index:10000;display:grid;grid-template-columns:repeat(4,46px);
+ gap:4px;padding:6px;background:var(--panel);border:1px solid var(--borde);
+ border-radius:10px;box-shadow:0 8px 28px #000b
+}
+.opcion-promocion{
+ width:46px;height:50px;padding:4px;border:1px solid var(--borde);
+ border-radius:7px;background:var(--panel2);display:flex;align-items:center;
+ justify-content:center;transition:background .15s,border-color .15s
+}
+.opcion-promocion:hover,.opcion-promocion:focus-visible{
+ background:var(--acento);border-color:var(--acento);outline:2px solid var(--acento)
+}
+.opcion-promocion svg{width:100%;height:100%;display:block}
 </style>
 </head>
 
@@ -2379,31 +2396,77 @@ $("cancelarPremovimientos").addEventListener("click",()=>{
  dibujarTablero();
 });
 
+function mostrarSelectorPromocion(destino,color,alElegir) {
+ const anterior = document.getElementById("selectorPromocion");
+ if (anterior) anterior.remove();
+
+ const casilla = tablero.querySelector('[data-square="'+destino+'"]');
+ if (!casilla) return;
+
+ const rect = casilla.getBoundingClientRect();
+ const selector = document.createElement("div");
+ selector.id = "selectorPromocion";
+ selector.className = "selector-promocion";
+ selector.setAttribute("role","group");
+ selector.setAttribute("aria-label","Elige la pieza para coronar");
+
+ ["q","r","b","n"].forEach(tipo=>{
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "opcion-promocion";
+  boton.setAttribute("aria-label",({
+   q:"Reina",r:"Torre",b:"Alfil",n:"Caballo"
+  })[tipo]);
+  boton.innerHTML = piezaSVG(color,tipo);
+  boton.addEventListener("click",()=>{
+   selector.remove();
+   alElegir(tipo);
+  });
+  selector.appendChild(boton);
+ });
+
+ document.body.appendChild(selector);
+
+ const ancho = selector.offsetWidth;
+ const alto = selector.offsetHeight;
+ let izquierda = rect.right + 8;
+ if (izquierda + ancho > window.innerWidth - 8) {
+  izquierda = rect.left - ancho - 8;
+ }
+ if (izquierda < 8) izquierda = Math.max(8,Math.min(
+  window.innerWidth-ancho-8,rect.left+(rect.width-ancho)/2
+ ));
+ const arriba = Math.max(8,Math.min(
+  window.innerHeight-alto-8,rect.top+(rect.height-alto)/2
+ ));
+ selector.style.left = izquierda+"px";
+ selector.style.top = arriba+"px";
+}
+
 function realizarMovimiento(origen,destino) {
  try {
   const pieza = juego.get(origen);
   const promocion = pieza && pieza.type==="p" &&
    (destino[1]==="8" || destino[1]==="1");
 
-  let opcion = "q";
-
   if (promocion) {
-   const respuesta = prompt(
-    "Elige la promoción:\nq = Reina\nr = Torre\nb = Alfil\nn = Caballo",
-    "q"
-   );
-
-   if (respuesta===null) {
-    seleccionada=null;
-    posibles=[];
-    dibujarTablero();
-    return;
-   }
-
-   opcion = respuesta.toLowerCase();
-   if (!["q","r","b","n"].includes(opcion)) opcion="q";
+   mostrarSelectorPromocion(destino,pieza.color,opcion=>{
+    completarMovimiento(origen,destino,opcion,true);
+   });
+   return;
   }
 
+  completarMovimiento(origen,destino,"q",false);
+ } catch(error) {
+  console.error("Movimiento inválido:",error);
+  seleccionada=null;
+  posibles=[];
+  dibujarTablero();
+ }
+}
+
+function completarMovimiento(origen,destino,opcion,promocion) {
+ try {
   const jugada = juego.move({
    from:origen,
    to:destino,
@@ -2418,9 +2481,8 @@ function realizarMovimiento(origen,destino) {
 
   sonido(jugada.captured ? "captura" : "mover");
   procesarDespuesDeJugada();
-
  } catch(error) {
-  console.error("Movimiento inválido:",error);
+  console.error("No se pudo completar la coronación:",error);
   seleccionada=null;
   posibles=[];
   dibujarTablero();
