@@ -1180,7 +1180,7 @@ progresoEntrenamiento.completados = [...new Set(
 ))];
 progresoEntrenamiento.pistasPorReto = Object.fromEntries(
  Object.entries(progresoEntrenamiento.pistasPorReto || {}).filter(([indice])=>
-  /^\\d+$/.test(indice) && Number(indice)<desafiosValidos.length
+  /^[0-9]+$/.test(indice) && Number(indice)<desafiosValidos.length
 ).map(([indice,nivel])=>[indice,Math.max(0,Math.min(2,Number(nivel)||0))])
 );
 
