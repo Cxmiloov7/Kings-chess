@@ -885,6 +885,7 @@ select{
     <button id="reiniciarPuzzle">↻ Reintentar</button>
    </div>
    <button class="iniciar" id="mostrarSolucion" style="margin-top:10px">Mostrar solución</button>
+   <button class="boton-secundario" id="salirEntrenamiento">↩ Volver a jugar</button>
    <div class="resultado" id="progresoPuzzle"></div>
    <div class="resultado" id="resultadoPuzzle"></div>
   </section>
@@ -1143,9 +1144,11 @@ function guardarProgresoEntrenamiento() {
 }
 
 function actualizarProgresoEntrenamiento() {
- const completados = progresoEntrenamiento.completados.length;
+ const total = desafiosValidos.length;
+ const completados = progresoEntrenamiento.completados
+  .filter(indice=>Number.isInteger(indice) && indice>=0 && indice<total).length;
  $("progresoPuzzle").textContent =
-  "Progreso guardado: "+completados+"/"+puzzles.length+
+  "Progreso guardado: "+completados+"/"+total+
   " desafíos completados · Intentos: "+progresoEntrenamiento.intentos+
   " · Pistas usadas: "+progresoEntrenamiento.pistas;
 }
@@ -1169,6 +1172,17 @@ function validarDesafios() {
 }
 
 const desafiosValidos = validarDesafios();
+
+// El progreso solo conserva referencias a desafíos que siguen disponibles.
+progresoEntrenamiento.completados = [...new Set(
+ progresoEntrenamiento.completados.filter(indice=>
+  Number.isInteger(indice) && indice>=0 && indice<desafiosValidos.length
+))];
+progresoEntrenamiento.pistasPorReto = Object.fromEntries(
+ Object.entries(progresoEntrenamiento.pistasPorReto || {}).filter(([indice])=>
+  /^\\d+$/.test(indice) && Number(indice)<desafiosValidos.length
+).map(([indice,nivel])=>[indice,Math.max(0,Math.min(2,Number(nivel)||0))])
+);
 
 // ============================================
 // SONIDOS
@@ -2542,6 +2556,13 @@ $("mostrarSolucion").addEventListener("click",()=>{
  const solucion = desafiosValidos[puzzleActual].solucion;
  $("resultadoPuzzle").textContent =
   "Solución: "+solucion.slice(0,2)+" → "+solucion.slice(2,4);
+});
+
+$("salirEntrenamiento").addEventListener("click",()=>{
+ nuevaPartida(false);
+ document.querySelector('[data-vista="jugar"]').click();
+ informacion.textContent =
+  "Has salido del entrenamiento. Tu progreso quedó guardado.";
 });
 
 document.querySelector('[data-vista="entrenar"]')
