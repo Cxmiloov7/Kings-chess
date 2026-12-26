@@ -774,6 +774,20 @@ select{
 }
 .ventana-seccion .ventana-cabecera{position:static!important;top:auto!important;z-index:auto!important;background:transparent!important;padding:8px 0 14px}
 .ventana-seccion .ventana-contenido{width:100%;max-width:980px;margin:0 auto;padding-bottom:30px}
+.editor-panel{max-width:760px;margin:0 auto}
+.editor-tablero{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,560px);aspect-ratio:1;margin:14px auto;border:3px solid #454b50;border-radius:6px;overflow:hidden}
+.editor-casilla{border:0;border-radius:0!important;min-width:0;min-height:0;padding:0!important;display:flex;align-items:center;justify-content:center;aspect-ratio:1}
+.editor-casilla.clara{background:#e6d5b5!important}.editor-casilla.oscura{background:#77916a!important}
+.editor-casilla svg{width:88%;height:88%;pointer-events:none}
+.editor-paleta{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:10px 0 16px}
+.editor-paleta button{min-width:0;min-height:48px;padding:5px!important;background:#292e33!important;border:1px solid #596168!important}
+.editor-paleta button svg{width:34px;height:34px;max-width:100%}
+.editor-paleta button.seleccionada{outline:3px solid #e0b64c;outline-offset:1px}
+.editor-paleta .editor-borrador{font-size:24px}
+.editor-acciones{display:flex;flex-wrap:wrap;gap:8px}
+.editor-acciones button{flex:1 1 180px}
+@media(max-width:520px){.editor-paleta{gap:5px}.editor-paleta button{min-height:42px}.editor-acciones button{flex-basis:100%}}
+
 @media(max-width:600px){
  .ventana-seccion:not([hidden]){padding:10px!important}
  .ventana-seccion .ventana-cabecera{gap:10px}
@@ -927,6 +941,7 @@ select{
    <button class="pestana" data-vista="analizar">📊 Analizar</button>
    <button class="pestana" data-vista="entrenar">🎯 Entrenar</button>
    <button class="pestana" data-vista="aperturas">📖 Aperturas</button>
+   <button class="pestana" data-vista="editor">♟ Editor</button>
   </nav>
 
   <section class="bloque-herramienta vista-herramienta" id="vistaJugar">
@@ -1051,6 +1066,35 @@ select{
  </aside>
 </main>
 
+
+<section class="ventana-seccion" id="ventanaEditor" hidden>
+ <div class="ventana-cabecera"><button class="volver-ventana" type="button" data-cerrar-ventana>← Volver al tablero</button><div><h2>♟ Editor de posiciones</h2><p>Crea una posición personalizada y cárgala para jugarla.</p></div></div>
+ <div class="ventana-contenido" id="contenidoEditor">
+  <div class="editor-panel">
+   <p class="aviso">Selecciona una pieza y toca una casilla para colocarla. Usa el borrador para quitar piezas. Debe haber exactamente un rey de cada color y la posición debe ser válida.</p>
+   <div class="editor-tablero" id="editorTablero" role="group" aria-label="Tablero del editor"></div>
+   <h3>Seleccionar pieza</h3>
+   <div class="editor-paleta" id="editorPaleta">
+    <button type="button" data-color="w" data-pieza="k" aria-label="Rey blanco"></button>
+    <button type="button" data-color="w" data-pieza="q" aria-label="Dama blanca"></button>
+    <button type="button" data-color="w" data-pieza="r" aria-label="Torre blanca"></button>
+    <button type="button" data-color="w" data-pieza="b" aria-label="Alfil blanco"></button>
+    <button type="button" data-color="w" data-pieza="n" aria-label="Caballo blanco"></button>
+    <button type="button" data-color="w" data-pieza="p" aria-label="Peón blanco"></button>
+    <button type="button" data-color="b" data-pieza="k" aria-label="Rey negro"></button>
+    <button type="button" data-color="b" data-pieza="q" aria-label="Dama negra"></button>
+    <button type="button" data-color="b" data-pieza="r" aria-label="Torre negra"></button>
+    <button type="button" data-color="b" data-pieza="b" aria-label="Alfil negro"></button>
+    <button type="button" data-color="b" data-pieza="n" aria-label="Caballo negro"></button>
+    <button type="button" data-color="b" data-pieza="p" aria-label="Peón negro"></button>
+    <button type="button" id="editorBorrar" class="editor-borrador" aria-label="Borrador">⌫</button>
+   </div>
+   <div class="campo"><label for="editorTurno">Turno de juego</label><select id="editorTurno"><option value="w">Juegan las blancas</option><option value="b">Juegan las negras</option></select></div>
+   <div class="editor-acciones"><button type="button" id="editorInicial">♟ Posición inicial</button><button type="button" id="editorLimpiar">Limpiar tablero</button><button type="button" class="iniciar" id="editorCargar">Usar posición en el tablero</button></div>
+   <div class="resultado" id="editorEstado" aria-live="polite">Prepara tu posición personalizada.</div>
+  </div>
+ </div>
+</section>
 
 <section class="ventana-seccion" id="ventanaEstadisticas" hidden>
  <div class="ventana-cabecera"><button class="volver-ventana" type="button" data-cerrar-ventana>← Volver al tablero</button><div><h2>📈 Estadísticas</h2><p>Tu rendimiento, clasificación Elo y evolución en King's Chess.</p></div></div>
@@ -3226,7 +3270,8 @@ function abrirVentana(nombre) {
  const destinos = {
   estadisticas:"ventanaEstadisticas",
   biblioteca:"ventanaBiblioteca",
-  aperturas:"ventanaAperturas"
+  aperturas:"ventanaAperturas",
+  editor:"ventanaEditor"
  };
  const id = destinos[nombre];
  if (!id) return;
@@ -3251,6 +3296,7 @@ function prepararVentanasIndependientes() {
  $("contenidoEstadisticas").appendChild($("panelEstadisticas"));
  $("contenidoBiblioteca").appendChild($("panelBiblioteca"));
  $("contenidoAperturas").appendChild($("vistaAperturas"));
+ $("toggleEditor")?.addEventListener("click",()=>abrirVentana("editor"));
  $("panelEstadisticas").hidden = false;
  $("panelBiblioteca").hidden = false;
  $("vistaAperturas").hidden = false;
@@ -3260,6 +3306,103 @@ function prepararVentanasIndependientes() {
  document.querySelectorAll("[data-cerrar-ventana]").forEach(b=>b.addEventListener("click",cerrarVentana));
 }
 prepararVentanasIndependientes();
+
+// ============================================
+// EDITOR DE POSICIONES PERSONALIZADAS
+// ============================================
+let editorPiezas = {};
+let editorSeleccion = {color:"w",tipo:"q"};
+let editorBorrando = false;
+function cargarEditorInicial() {
+ editorPiezas = {};
+ const inicial = new Chess().board();
+ inicial.forEach((fila,r)=>fila.forEach((pieza,col)=>{
+  if(pieza) editorPiezas["abcdefgh"[col]+(8-r)] = {color:pieza.color,tipo:pieza.type};
+ }));
+ $("editorTurno").value="w";
+ dibujarEditor();
+ $("editorEstado").textContent="Posición inicial cargada en el editor.";
+}
+function dibujarEditor() {
+ const zona=$("editorTablero");
+ if(!zona)return;
+ zona.innerHTML="";
+ for(let r=0;r<8;r++) for(let col=0;col<8;col++){
+  const casilla="abcdefgh"[col]+(8-r), pieza=editorPiezas[casilla];
+  const boton=document.createElement("button");
+  boton.type="button";
+  boton.className="editor-casilla "+((r+col)%2===0?"clara":"oscura");
+  boton.setAttribute("aria-label",casilla+(pieza?", "+(pieza.color==="w"?"blanca ":"negra ")+pieza.tipo:" vacía"));
+  if(pieza) boton.innerHTML=piezaSVG(pieza.color,pieza.tipo);
+  boton.addEventListener("click",()=>{
+   if(editorBorrando) delete editorPiezas[casilla];
+   else if(editorSeleccion) editorPiezas[casilla]={...editorSeleccion};
+   dibujarEditor();
+  });
+  zona.appendChild(boton);
+ }
+}
+$("editorPaleta").querySelectorAll("[data-pieza]").forEach(b=>{
+ b.innerHTML=piezaSVG(b.dataset.color,b.dataset.pieza);
+ b.addEventListener("click",()=>{
+  editorSeleccion={color:b.dataset.color,tipo:b.dataset.pieza};
+  editorBorrando=false;
+  $("editorBorrar").classList.remove("seleccionada");
+  $("editorPaleta").querySelectorAll("[data-pieza]").forEach(x=>x.classList.toggle("seleccionada",x===b));
+ });
+});
+$("editorBorrar").addEventListener("click",()=>{
+ editorBorrando=true;editorSeleccion=null;
+ $("editorPaleta").querySelectorAll("button").forEach(x=>x.classList.remove("seleccionada"));
+ $("editorBorrar").classList.add("seleccionada");
+});
+$("editorInicial").addEventListener("click",cargarEditorInicial);
+$("editorLimpiar").addEventListener("click",()=>{
+ editorPiezas={};dibujarEditor();
+ $("editorEstado").textContent="Tablero vacío. Coloca las piezas que necesites.";
+});
+function obtenerFENEditor() {
+ const filas=[];
+ for(let r=0;r<8;r++){
+  let fila="",vacias=0;
+  for(let col=0;col<8;col++){
+   const p=editorPiezas["abcdefgh"[col]+(8-r)];
+   if(!p){vacias++;continue;}
+   if(vacias){fila+=vacias;vacias=0;}
+   const letra=p.tipo;
+   fila+=p.color==="w"?letra.toUpperCase():letra;
+  }
+  if(vacias)fila+=vacias;
+  filas.push(fila);
+ }
+ return filas.join("/")+" "+$("editorTurno").value+" - - 0 1";
+}
+$("editorCargar").addEventListener("click",()=>{
+ try {
+  const fen=obtenerFENEditor();
+  const nueva=new Chess(fen);
+  if(!["w","b"].every(color=>Object.values(editorPiezas).filter(p=>p.color===color&&p.tipo==="k").length===1)){
+   throw new Error("Coloca exactamente un rey blanco y un rey negro.");
+  }
+  detenerReloj();
+  reiniciarMotor();
+  if(navegandoHistorial) volverAPosicionActual();
+  modoApertura=false;modoPuzzle=false;
+  juego=nueva;modo="pvp";$("modo").value="pvp";
+  colorJugador="w";colorIA="b";
+  seleccionada=null;posibles=[];ultimoMovimiento=null;premovimiento=null;
+  partidaActiva=false;partidaYaRegistrada=false;
+  tiempos={w:tiempoInicial,b:tiempoInicial};
+  $("estadoHerramienta").textContent="Posición personalizada cargada. Pulsa Iniciar partida para jugar.";
+  informacion.textContent="Posición personalizada lista. Modo jugador vs. jugador.";
+  actualizarEstado();actualizarRelojVisual();dibujarTablero();actualizarBotones();
+  cerrarVentana();
+ } catch(error) {
+  $("editorEstado").textContent="Posición no válida: "+error.message;
+ }
+});
+cargarEditorInicial();
+
 
 document.querySelectorAll(".opcion-tablero").forEach(boton=>{
  boton.addEventListener("click",()=>{
@@ -3306,6 +3449,11 @@ document.querySelectorAll(".opcion-ficha").forEach(boton=>{
 // ============================================
 
 document.querySelectorAll(".pestana").forEach(boton=>{
+ if (boton.dataset.vista==="editor") {
+  abrirVentana("editor");
+  return;
+ }
+
  boton.addEventListener("click",()=>{
   if (boton.dataset.vista==="aperturas") {
    abrirVentana("aperturas");
