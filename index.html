@@ -1365,9 +1365,9 @@ function iniciarMotorAnalisis() {
    }
 
    if (mensaje.startsWith("info")) {
-    const cp = mensaje.match(/score cp (-?\\d+)/);
+    const cp = mensaje.match(/score cp (-?\d+)/);
     if (cp) ultimoCp = Number(cp[1]);
-    const mate = mensaje.match(/score mate (-?\\d+)/);
+    const mate = mensaje.match(/score mate (-?\d+)/);
     if (mate) ultimoCp = Number(mate[1]) > 0 ? 1000 : -1000;
     return;
    }
@@ -1537,7 +1537,7 @@ function prepararAnalisisPartida() {
  analisisPartidaActivo = true;
  evaluacionPendiente = "";
  $("resultadoAnalisis").textContent =
-  "Analizando "+posicionesAnalisis.length+" movimientos...\\nNo cierres la página.";
+  "Analizando "+posicionesAnalisis.length+" movimientos...\nNo cierres la página.";
  analizarSiguientePosicion();
 }
 
@@ -1587,7 +1587,7 @@ function finalizarAnalisis() {
  evaluacionOcupada = false;
  tipoTrabajoAnalisis = null;
 
- let texto = "ANÁLISIS TERMINADO\\n\\n";
+ let texto = "ANÁLISIS TERMINADO\n\n";
  let anterior = null, errores = 0, imprecisiones = 0;
  resultadosAnalisis.forEach(r=>{
   let perdida = 0, etiqueta = "Referencia inicial";
@@ -1598,12 +1598,12 @@ function finalizarAnalisis() {
    else if (perdida >= 1) { etiqueta = "Imprecisión"; imprecisiones++; }
   }
   texto += r.numero+". "+r.san+" | Evaluación: "+
-   (r.evaluacion>0?"+":"")+r.evaluacion.toFixed(2)+" | "+etiqueta+"\\n";
+   (r.evaluacion>0?"+":"")+r.evaluacion.toFixed(2)+" | "+etiqueta+"\n";
   anterior = r.evaluacion;
  });
- texto += "\\nResumen aproximado:\\nMovimientos analizados: "+resultadosAnalisis.length+
-  "\\nPosibles errores: "+errores+"\\nPosibles imprecisiones: "+imprecisiones+
-  "\\n\\nLas clasificaciones son orientativas y dependen de la profundidad de análisis.";
+ texto += "\nResumen aproximado:\nMovimientos analizados: "+resultadosAnalisis.length+
+  "\nPosibles errores: "+errores+"\nPosibles imprecisiones: "+imprecisiones+
+  "\n\nLas clasificaciones son orientativas y dependen de la profundidad de análisis.";
 
  $("resultadoAnalisis").textContent = texto;
  if (resultadosAnalisis.length) {
