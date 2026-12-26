@@ -1752,7 +1752,8 @@ function sonido(tipo="mover") {
    jaque:680,
    final:150,
    correcto:850,
-   incorrecto:180
+   incorrecto:180,
+   reloj:1000
   };
 
   osc.frequency.value = frecuencias[tipo] || 420;
@@ -2609,7 +2610,13 @@ function iniciarReloj() {
   ultimoTick = ahora;
 
   const color = juego.turn();
+  const tiempoAnterior = tiempos[color];
   tiempos[color] = Math.max(0,tiempos[color] - transcurrido);
+
+  // Avisar una sola vez al cruzar el umbral de los últimos 10 segundos.
+  if (tiempoAnterior > 10 && tiempos[color] <= 10 && tiempos[color] > 0) {
+   sonido("reloj");
+  }
 
   actualizarRelojVisual();
 
