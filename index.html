@@ -959,7 +959,15 @@ select{
 
   <section class="bloque-herramienta vista-herramienta" id="vistaEntrenar" hidden>
    <h3>Entrenamiento de ajedrez</h3>
-   <p class="aviso">Resuelve posiciones de práctica. Encuentra la jugada que da jaque mate.</p>
+   <p class="aviso">Practica distintos recursos tácticos. Elige un nivel, encuentra la mejor jugada y completa el objetivo de cada posición.</p>
+   <div class="campo" style="margin-bottom:10px">
+    <label for="nivelPuzzle">Nivel de entrenamiento</label>
+    <select id="nivelPuzzle">
+     <option value="todos">Todos los niveles</option>
+     <option value="principiante">Principiante</option>
+     <option value="intermedio">Intermedio</option>
+    </select>
+   </div>
    <div class="resultado" id="textoPuzzle">Selecciona un desafío para comenzar.</div>
    <div class="puzzle-opciones">
     <button id="puzzleAnterior">← Anterior</button>
@@ -1180,37 +1188,55 @@ let mejorPV = [];
 let fenAnalisisActual = "";
 let profundidadTrabajoAnalisis = 10;
 
-// Entrenamiento
+// Entrenamiento táctico
 let modoPuzzle = false;
 let puzzleGame = null;
 let puzzleActual = 0;
 let puzzleSeleccionada = null;
 let puzzlePosibles = [];
+let puzzleResuelto = false;
 
 const puzzles = [
  {
   nombre:"Mate en uno - Desafío 1",
+  nivel:"principiante",
+  tipo:"mate",
   fen:"7k/8/5KQ1/8/8/8/8/8 w - - 0 1",
   solucion:"g6g7",
   texto:"Las blancas juegan. Encuentra el jaque mate."
  },
  {
   nombre:"Mate en uno - Desafío 2",
+  nivel:"principiante",
+  tipo:"mate",
   fen:"k7/2Q5/2K5/8/8/8/8/8 w - - 0 1",
   solucion:"c7b7",
   texto:"Las blancas juegan. Encuentra el jaque mate."
  },
  {
   nombre:"Mate en uno - Desafío 3",
+  nivel:"principiante",
+  tipo:"mate",
   fen:"8/8/8/8/8/1QK5/8/k7 w - - 0 1",
   solucion:"b3b2",
   texto:"Las blancas juegan. Busca el mate con la dama."
  },
  {
   nombre:"Mate en uno - Desafío 4",
+  nivel:"principiante",
+  tipo:"mate",
   fen:"k7/8/1QK5/8/8/8/8/8 w - - 0 1",
   solucion:"b6b7",
   texto:"Las blancas juegan. Encuentra la jugada decisiva."
+ },
+ {
+  nombre:"Gana la dama - Desafío 1",
+  nivel:"intermedio",
+  tipo:"captura",
+  piezaObjetivo:"q",
+  fen:"q6k/8/8/8/8/8/8/R6K w - - 0 1",
+  solucion:"a1a8",
+  texto:"Las blancas están en jaque. Encuentra la jugada que captura la dama negra y resuelve la amenaza."
  }
 ];
 
@@ -1258,7 +1284,10 @@ function validarDesafios() {
     to:uci.slice(2,4),
     ...(uci.length===5 ? {promotion:uci[4]} : {})
    });
-   return Boolean(jugada && prueba.isCheckmate());
+   if (!jugada) return false;
+   if (p.tipo==="mate") return prueba.isCheckmate();
+   if (p.tipo==="captura") return jugada.captured===p.piezaObjetivo;
+   return false;
   } catch(error) {
    console.error("Desafío descartado por posición o solución inválida:",p.nombre,error);
    return false;
@@ -3054,31 +3083,46 @@ document.querySelectorAll(".pestana").forEach(boton=>{
 // ENTRENAMIENTO: MATE EN UNO
 // ============================================
 
+function listaDesafiosEntrenamiento() {
+ const nivel = $("nivelPuzzle")?.value || "todos";
+ return desafiosValidos.map((desafio,indice)=>({...desafio,indiceOriginal:indice}))
+  .filter(desafio=>nivel==="todos" || desafio.nivel===nivel);
+}
+
+function desafioActual() {
+ return listaDesafiosEntrenamiento()[puzzleActual] || null;
+}
+
 function cargarPuzzle(indice) {
- if (!desafiosValidos.length) {
-  $("textoPuzzle").textContent = "No hay desafíos válidos disponibles.";
+ const lista = listaDesafiosEntrenamiento();
+ if (!lista.length) {
+  $("textoPuzzle").textContent = "No hay desafíos disponibles en este nivel.";
   return;
  }
- puzzleActual = (indice+desafiosValidos.length)%desafiosValidos.length;
- puzzleGame = new Chess(desafiosValidos[puzzleActual].fen);
+ puzzleActual = (indice+lista.length)%lista.length;
+ const desafio = lista[puzzleActual];
+ puzzleGame = new Chess(desafio.fen);
  modoPuzzle = true;
+ puzzleResuelto = false;
  puzzleSeleccionada = null;
  puzzlePosibles = [];
 
  $("textoPuzzle").textContent =
-  desafiosValidos[puzzleActual].nombre+"\n"+desafiosValidos[puzzleActual].texto;
+  desafio.nombre+" · "+(desafio.nivel==="principiante"?"Principiante":"Intermedio")+
+  "\n"+desafio.texto;
 
- $("resultadoPuzzle").textContent =
-  "Busca la jugada que termina la partida con jaque mate.";
+ $("resultadoPuzzle").textContent = desafio.tipo==="mate"
+  ? "Objetivo: encuentra el jaque mate en una jugada."
+  : "Objetivo: captura la dama negra con una jugada legal.";
 
- $("estado").textContent = "Modo entrenamiento";
+ $("estado").textContent = "Modo entrenamiento táctico";
  detenerReloj();
  actualizarProgresoEntrenamiento();
  dibujarTablero();
 }
 
 function seleccionarPuzzle(casilla) {
- if (!modoPuzzle || !puzzleGame || puzzleGame.isGameOver()) return;
+ if (!modoPuzzle || !puzzleGame || puzzleResuelto || puzzleGame.isGameOver()) return;
 
  const pieza = puzzleGame.get(casilla);
 
@@ -3091,26 +3135,35 @@ function seleccionarPuzzle(casilla) {
 
    progresoEntrenamiento.intentos++;
    guardarProgresoEntrenamiento();
-   if (uci===desafiosValidos[puzzleActual].solucion) {
+   const desafio = desafioActual();
+   if (desafio && uci===desafio.solucion) {
     const jugada = puzzleGame.move({from:origen,to:casilla});
     puzzleSeleccionada = null;
     puzzlePosibles = [];
 
+    const objetivoCumplido = jugada && (
+     desafio.tipo==="mate" ? puzzleGame.isCheckmate()
+      : desafio.tipo==="captura" && jugada.captured===desafio.piezaObjetivo
+    );
+
     dibujarTablero();
 
-    if (jugada && puzzleGame.isCheckmate()) {
-     if (!progresoEntrenamiento.completados.includes(puzzleActual)) {
-      progresoEntrenamiento.completados.push(puzzleActual);
+    if (objetivoCumplido) {
+     puzzleResuelto = true;
+     const indiceOriginal = desafio.indiceOriginal;
+     if (!progresoEntrenamiento.completados.includes(indiceOriginal)) {
+      progresoEntrenamiento.completados.push(indiceOriginal);
      }
      guardarProgresoEntrenamiento();
      actualizarProgresoEntrenamiento();
-     $("resultadoPuzzle").textContent =
-      "¡Correcto! Has encontrado el jaque mate. Desafío completado.";
+     $("resultadoPuzzle").textContent = desafio.tipo==="mate"
+      ? "¡Correcto! Has encontrado el jaque mate. Desafío completado."
+      : "¡Excelente! Has ganado la dama y completado el desafío.";
      sonido("correcto");
     } else {
      $("resultadoPuzzle").textContent =
-      "¡Jugada correcta!";
-     sonido("correcto");
+      "La jugada coincide, pero no se completó el objetivo. Reintenta el desafío.";
+     sonido("incorrecto");
     }
    } else {
     $("resultadoPuzzle").textContent =
@@ -3133,6 +3186,8 @@ function seleccionarPuzzle(casilla) {
  dibujarTablero();
 }
 
+$("nivelPuzzle").addEventListener("change",()=>cargarPuzzle(0));
+
 $("puzzleAnterior").addEventListener("click",()=>{
  cargarPuzzle(puzzleActual-1);
 });
@@ -3142,15 +3197,17 @@ $("puzzleSiguiente").addEventListener("click",()=>{
 });
 
 $("darPista").addEventListener("click",()=>{
- if (!desafiosValidos.length) return;
- const solucion = desafiosValidos[puzzleActual].solucion;
- const nivel = Math.min(2,(progresoEntrenamiento.pistasPorReto[puzzleActual] || 0)+1);
+ const desafio = desafioActual();
+ if (!desafio || puzzleResuelto) return;
+ const indiceOriginal = desafio.indiceOriginal;
+ const solucion = desafio.solucion;
+ const nivel = Math.min(2,(progresoEntrenamiento.pistasPorReto[indiceOriginal] || 0)+1);
  progresoEntrenamiento.pistas++;
- progresoEntrenamiento.pistasPorReto[puzzleActual] = nivel;
+ progresoEntrenamiento.pistasPorReto[indiceOriginal] = nivel;
  guardarProgresoEntrenamiento();
  const texto = nivel===1
   ? "Pista: mueve la pieza que está en "+solucion.slice(0,2)+"."
-  : "Pista: el destino está en la columna "+solucion[2]+".";
+  : "Pista: el destino está en la casilla "+solucion.slice(2,4)+".";
  $("resultadoPuzzle").textContent = texto;
  actualizarProgresoEntrenamiento();
 });
@@ -3160,8 +3217,9 @@ $("reiniciarPuzzle").addEventListener("click",()=>{
 });
 
 $("mostrarSolucion").addEventListener("click",()=>{
- if (!desafiosValidos.length) return;
- const solucion = desafiosValidos[puzzleActual].solucion;
+ const desafio = desafioActual();
+ if (!desafio) return;
+ const solucion = desafio.solucion;
  $("resultadoPuzzle").textContent =
   "Solución: "+solucion.slice(0,2)+" → "+solucion.slice(2,4);
 });
