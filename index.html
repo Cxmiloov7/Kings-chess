@@ -1090,6 +1090,8 @@ select{
     <button type="button" id="editorBorrar" class="editor-borrador" aria-label="Borrador">⌫</button>
    </div>
    <div class="campo"><label for="editorTurno">Turno de juego</label><select id="editorTurno"><option value="w">Juegan las blancas</option><option value="b">Juegan las negras</option></select></div>
+   <div class="campo"><label for="editorModo">Modo de partida</label><select id="editorModo"><option value="ai" selected>Contra Stockfish</option><option value="pvp">Dos jugadores</option></select></div>
+   <div class="campo"><label for="editorColor">Tus piezas</label><select id="editorColor"><option value="white" selected>Blancas</option><option value="black">Negras</option></select></div>
    <div class="editor-acciones"><button type="button" id="editorInicial">♟ Posición inicial</button><button type="button" id="editorLimpiar">Limpiar tablero</button><button type="button" class="iniciar" id="editorCargar">Usar posición en el tablero</button></div>
    <div class="resultado" id="editorEstado" aria-live="polite">Prepara tu posición personalizada.</div>
   </div>
@@ -3393,13 +3395,19 @@ $("editorCargar").addEventListener("click",()=>{
   detenerReloj();
   reiniciarMotor();
   modoApertura=false;modoPuzzle=false;
-  juego=nueva;modo="pvp";$("modo").value="pvp";
-  colorJugador="w";colorIA="b";
+  juego=nueva;
+  modo=$("editorModo").value;
+  $("modo").value=modo;
+  colorJugador=$("editorColor").value==="white"?"w":"b";
+  colorIA=colorJugador==="w"?"b":"w";
+  $("color").value=colorJugador==="w"?"white":"black";
   seleccionada=null;posibles=[];ultimoMovimiento=null;premovimiento=null;
   partidaActiva=false;partidaYaRegistrada=false;
+  pensando=false;
   tiempos={w:tiempoInicial,b:tiempoInicial};
   $("estadoHerramienta").textContent="Posición personalizada cargada. Pulsa Iniciar partida para jugar.";
-  informacion.textContent="Posición personalizada lista. Modo jugador vs. jugador.";
+  informacion.textContent=modo==="ai" ? "Posición personalizada lista. Jugarás contra Stockfish con las "+(colorJugador==="w"?"blancas":"negras")+"." : "Posición personalizada lista. Modo jugador vs. jugador.";
+  if(modo==="ai") iniciarMotor();
   actualizarEstado();actualizarRelojVisual();dibujarTablero();actualizarBotones();
   cerrarVentana();
  } catch(error) {
