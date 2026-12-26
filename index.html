@@ -616,6 +616,17 @@ select{
 }
 
 .vista-herramienta[hidden]{display:none}
+.lista-aperturas{display:grid;gap:7px;margin-top:10px}
+.apertura-item{width:100%;text-align:left;padding:10px;border:1px solid #454c52;border-radius:7px;background:#252b30;color:#eee}
+.apertura-item.activa{border-color:#eee;background:#3b4248}
+.apertura-item strong{display:block;font-size:13px}
+.apertura-item small{display:block;color:#aeb5bb;margin-top:4px;font:11px Arial}
+.apertura-controles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.apertura-controles button{padding:9px 5px;border:1px solid #555d63;border-radius:7px;background:#343a3f;color:white;font-size:11px}
+.apertura-controles button:disabled{opacity:.4;cursor:not-allowed}
+.apertura-movimientos{margin-top:9px;color:#c9cdd1;font:12px/1.8 Arial;overflow-wrap:anywhere}
+.apertura-movimientos .actual{color:#fff;background:#505960;border-radius:4px;padding:2px 4px}
+
 
 .boton-secundario{
  background:#343a3f;
@@ -892,6 +903,7 @@ select{
    <button class="pestana activa" data-vista="jugar">♟ Jugar</button>
    <button class="pestana" data-vista="analizar">📊 Analizar</button>
    <button class="pestana" data-vista="entrenar">🎯 Entrenar</button>
+   <button class="pestana" data-vista="aperturas">📖 Aperturas</button>
   </nav>
 
   <section class="bloque-herramienta vista-herramienta" id="vistaJugar">
@@ -981,6 +993,19 @@ select{
    <button class="boton-secundario" id="salirEntrenamiento">↩ Volver a jugar</button>
    <div class="resultado" id="progresoPuzzle"></div>
    <div class="resultado" id="resultadoPuzzle"></div>
+  </section>
+  <section class="bloque-herramienta vista-herramienta" id="vistaAperturas" hidden>
+   <h3>📖 Explorador de aperturas</h3>
+   <p class="aviso">Busca aperturas por nombre o código ECO, estudia su línea principal y explora movimientos legales. Tu partida y su reloj se conservan al salir.</p>
+   <div class="campo"><label for="buscarApertura">Buscar apertura</label>
+    <input id="buscarApertura" type="search" placeholder="Ej. Siciliana o B20" style="width:100%;padding:11px;border-radius:8px;border:1px solid #494e52;background:#17191b;color:white">
+   </div>
+   <div class="lista-aperturas" id="listaAperturas"></div>
+   <div class="resultado" id="detalleApertura" style="margin-top:12px">Selecciona una apertura para comenzar.</div>
+   <div class="apertura-controles"><button id="aperturaInicio" type="button">⏮ Inicio</button><button id="aperturaAnterior" type="button">◀ Anterior</button><button id="aperturaSiguiente" type="button">Siguiente ▶</button></div>
+   <div class="apertura-movimientos" id="lineaApertura"></div>
+   <button class="boton-secundario" id="salirAperturas" type="button">↩ Volver a jugar</button>
+   <p class="aviso">En el tablero puedes probar variantes con cualquier movimiento legal. Usa «Siguiente» para recuperar la línea principal.</p>
   </section>
  </aside>
 </main>
@@ -1189,6 +1214,28 @@ let fenAnalisisActual = "";
 let profundidadTrabajoAnalisis = 10;
 
 // Entrenamiento táctico
+let modoApertura = false;
+let aperturaGame = null;
+let aperturaSeleccionada = null;
+let aperturaPly = 0;
+let aperturaCasillaSeleccionada = null;
+let aperturaMovimientosPosibles = [];
+let relojEstabaActivoApertura = false;
+let partidaActivaAntesApertura = false;
+const aperturasDisponibles = [
+ {nombre:"Apertura Española (Ruy López)",eco:"C60",movimientos:["e4","e5","Nf3","Nc6","Bb5"]},
+ {nombre:"Apertura Italiana",eco:"C50",movimientos:["e4","e5","Nf3","Nc6","Bc4"]},
+ {nombre:"Defensa Siciliana",eco:"B20",movimientos:["e4","c5"]},
+ {nombre:"Defensa Francesa",eco:"C00",movimientos:["e4","e6"]},
+ {nombre:"Defensa Caro-Kann",eco:"B10",movimientos:["e4","c6"]},
+ {nombre:"Defensa India de Rey",eco:"E60",movimientos:["d4","Nf6","c4","g6","Nc3","Bg7"]},
+ {nombre:"Gambito de Dama",eco:"D06",movimientos:["d4","d5","c4"]},
+ {nombre:"Apertura Inglesa",eco:"A10",movimientos:["c4"]},
+ {nombre:"Apertura Escocesa",eco:"C45",movimientos:["e4","e5","Nf3","Nc6","d4"]},
+ {nombre:"Apertura de los Cuatro Caballos",eco:"C47",movimientos:["e4","e5","Nf3","Nc6","Nc3","Nf6"]},
+ {nombre:"Defensa Petrov",eco:"C42",movimientos:["e4","e5","Nf3","Nf6"]},
+ {nombre:"Apertura Vienesa",eco:"C25",movimientos:["e4","e5","Nc3"]}
+];
 let modoPuzzle = false;
 let puzzleGame = null;
 let puzzleActual = 0;
