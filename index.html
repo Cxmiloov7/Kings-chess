@@ -1378,6 +1378,7 @@ function iniciarMotorAnalisis() {
     const fenEvaluado = fenTrabajoAnalisis;
     const turnoEvaluado = turnoTrabajoAnalisis;
     const puntuacion = ultimoCp;
+    const mejorMovimiento = mensaje.split(/\s+/)[1] || "";
 
     evaluacionOcupada = false;
     tipoTrabajoAnalisis = null;
@@ -1404,6 +1405,8 @@ function iniciarMotorAnalisis() {
        numero:posicion.numero,
        san:posicion.san,
        jugador:posicion.jugador,
+       fen:posicion.fen,
+       mejorUci:mejorMovimiento,
        evaluacion:valorBlancas / 100
       });
      }
@@ -1582,6 +1585,22 @@ function analizarSiguientePosicion() {
  motorAnalisis.postMessage("go depth 9");
 }
 
+function notacionMejorMovimiento(fen,uci) {
+ if (!fen || !uci || uci==="(none)" || uci==="0000") return "Sin continuación";
+ try {
+  const copia = new Chess(fen);
+  const movimiento = {
+   from:uci.slice(0,2),
+   to:uci.slice(2,4)
+  };
+  if (uci.length===5) movimiento.promotion = uci[4].toLowerCase();
+  const jugada = copia.move(movimiento);
+  return jugada ? jugada.san : uci;
+ } catch(error) {
+  return uci;
+ }
+}
+
 function finalizarAnalisis() {
  analisisPartidaActivo = false;
  evaluacionOcupada = false;
@@ -1598,9 +1617,11 @@ function finalizarAnalisis() {
    else if (perdida >= 1) { etiqueta = "Imprecisión"; imprecisiones++; }
   }
   texto += r.numero+". "+r.san+" | Evaluación: "+
-   (r.evaluacion>0?"+":"")+r.evaluacion.toFixed(2)+" | "+etiqueta+"\n";
+   (r.evaluacion>0?"+":"")+r.evaluacion.toFixed(2)+" | "+etiqueta+
+   "\n   Continuación de Stockfish: "+notacionMejorMovimiento(r.fen,r.mejorUci)+"\n";
   anterior = r.evaluacion;
  });
+ texto += "\nLa continuación indicada es la mejor respuesta que Stockfish encontró desde la posición posterior a cada jugada.\n";
  texto += "\nResumen aproximado:\nMovimientos analizados: "+resultadosAnalisis.length+
   "\nPosibles errores: "+errores+"\nPosibles imprecisiones: "+imprecisiones+
   "\n\nLas clasificaciones son orientativas y dependen de la profundidad de análisis.";
