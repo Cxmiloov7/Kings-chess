@@ -1395,7 +1395,7 @@ function importarPartidaPGN() {
   // Si el PGN no incluye una fecha completa, usar la fecha de importación.
   let fecha = new Date().toISOString();
   const fechaPGN = (cabecera.Date || "").trim();
-  const coincidenciaFecha = fechaPGN.match(/^(\\d{4})\\.(\\d{2})\\.(\\d{2})$/);
+  const coincidenciaFecha = fechaPGN.match(/^(\d{4})\.(\d{2})\.(\d{2})$/);
   if (coincidenciaFecha) {
    const anio = Number(coincidenciaFecha[1]);
    const mes = Number(coincidenciaFecha[2]);
