@@ -2367,7 +2367,7 @@ function finalizarPorTiempo(color) {
 // ============================================
 
 function juegoActivo() {
- return modoPuzzle ? puzzleGame : juego;
+ return modoApertura ? aperturaGame : modoPuzzle ? puzzleGame : juego;
 }
 
 function dibujarTablero() {
@@ -2375,7 +2375,7 @@ function dibujarTablero() {
  tablero.innerHTML = "";
 
  const posicion = partida.board();
- const invertir = !modoPuzzle && modo === "ai" && colorJugador === "b";
+ const invertir = !modoPuzzle && !modoApertura && modo === "ai" && colorJugador === "b";
 
  $("zonaCapturas").classList.toggle("orientacion-invertida",invertir);
 
@@ -2400,20 +2400,22 @@ function dibujarTablero() {
     partida.isCheck()
    ) casilla.classList.add("rey-en-jaque");
 
-   const seleccionado = modoPuzzle ? puzzleSeleccionada : seleccionada;
-   const destinos = modoPuzzle ? puzzlePosibles : posibles;
+   const seleccionado = modoApertura ? aperturaCasillaSeleccionada : modoPuzzle ? puzzleSeleccionada : seleccionada;
+   const destinos = modoApertura ? aperturaMovimientosPosibles : modoPuzzle ? puzzlePosibles : posibles;
 
    if (seleccionado === nombre) casilla.classList.add("seleccionada");
 
    if (
-    !modoPuzzle &&
+    !modoPuzzle && !modoApertura &&
     premovimiento &&
     (premovimiento.from === nombre || premovimiento.to === nombre)
    ) casilla.classList.add("premovimiento");
 
-   const ultimo = modoPuzzle
-    ? (puzzleGame.history({verbose:true}).slice(-1)[0] || null)
-    : ultimoMovimiento;
+   const ultimo = modoApertura
+    ? (aperturaGame.history({verbose:true}).slice(-1)[0] || null)
+    : modoPuzzle
+     ? (puzzleGame.history({verbose:true}).slice(-1)[0] || null)
+     : ultimoMovimiento;
 
    if (ultimo && (ultimo.from===nombre || ultimo.to===nombre)) {
     casilla.classList.add("ultimo");
@@ -2442,7 +2444,8 @@ function dibujarTablero() {
    }
 
    casilla.addEventListener("click",()=>{
-    if (modoPuzzle) seleccionarPuzzle(nombre);
+    if (modoApertura) seleccionarCasillaApertura(nombre);
+    else if (modoPuzzle) seleccionarPuzzle(nombre);
     else seleccionarCasilla(nombre);
    });
 
@@ -2450,7 +2453,7 @@ function dibujarTablero() {
   }
  }
 
- if (!modoPuzzle) {
+ if (!modoPuzzle && !modoApertura) {
   actualizarEstado();
   actualizarHistorial();
   actualizarCapturas();
@@ -2466,6 +2469,21 @@ function dibujarTablero() {
 // ============================================
 // SELECCIÓN Y MOVIMIENTOS
 // ============================================
+
+function seleccionarCasillaApertura(casilla) {
+ if (!modoApertura || !aperturaGame || aperturaGame.isGameOver()) return;
+ const pieza=aperturaGame.get(casilla);
+ if (aperturaCasillaSeleccionada) {
+  const movimiento=aperturaMovimientosPosibles.find(m=>m.to===casilla);
+  if (movimiento) {
+   try { aperturaGame.move({from:aperturaCasillaSeleccionada,to:casilla,promotion:"q"}); } catch(error) { console.warn(error); }
+   aperturaCasillaSeleccionada=null; aperturaMovimientosPosibles=[]; dibujarTablero(); return;
+  }
+ }
+ if (pieza && pieza.color===aperturaGame.turn()) { aperturaCasillaSeleccionada=casilla; aperturaMovimientosPosibles=aperturaGame.moves({square:casilla,verbose:true}); }
+ else { aperturaCasillaSeleccionada=null; aperturaMovimientosPosibles=[]; }
+ dibujarTablero();
+}
 
 function seleccionarCasilla(casilla) {
  if (navegandoHistorial || !partidaActiva || juego.isGameOver()) return;
@@ -3065,6 +3083,8 @@ document.querySelectorAll(".opcion-ficha").forEach(boton=>{
 
 document.querySelectorAll(".pestana").forEach(boton=>{
  boton.addEventListener("click",()=>{
+  if (boton.dataset.vista==="aperturas" && !modoApertura) entrarAperturas();
+  if (boton.dataset.vista==="jugar" && modoApertura) salirAperturas();
   document.querySelectorAll(".pestana").forEach(b=>{
    b.classList.remove("activa");
   });
@@ -3078,6 +3098,81 @@ document.querySelectorAll(".pestana").forEach(boton=>{
    boton.dataset.vista.slice(1)).hidden = false;
  });
 });
+
+// ============================================
+// EXPLORADOR DE APERTURAS
+// ============================================
+function dibujarListaAperturas() {
+ const filtro=$("buscarApertura").value.trim().toLowerCase(), lista=$("listaAperturas");
+ lista.innerHTML="";
+ const filtradas=aperturasDisponibles.filter(a=>a.nombre.toLowerCase().includes(filtro)||a.eco.toLowerCase().includes(filtro));
+ if(!filtradas.length){lista.textContent="No se encontraron aperturas con esa búsqueda.";return;}
+ filtradas.forEach(apertura=>{
+  const boton=document.createElement("button"); boton.type="button";
+  boton.className="apertura-item"+(apertura===aperturaSeleccionada?" activa":"");
+  boton.innerHTML="<strong>"+apertura.nombre+"</strong><small>Código ECO: "+apertura.eco+" · "+apertura.movimientos.length+" medias jugadas</small>";
+  boton.addEventListener("click",()=>cargarApertura(apertura)); lista.appendChild(boton);
+ });
+}
+function entrarAperturas() {
+ if(modoApertura)return;
+ relojEstabaActivoApertura=relojActivo; partidaActivaAntesApertura=partidaActiva; detenerReloj();
+ modoApertura=true; modoPuzzle=false; aperturaGame=new Chess(); aperturaSeleccionada=null; aperturaPly=0;
+ aperturaCasillaSeleccionada=null; aperturaMovimientosPosibles=[];
+ $("estado").textContent="Modo estudio de aperturas";
+ $("informacion").textContent="Explora aperturas sin modificar tu partida del tablero principal.";
+ dibujarListaAperturas(); actualizarControlesApertura(); dibujarTablero();
+}
+function cargarApertura(apertura) {
+ aperturaSeleccionada=apertura; aperturaPly=0; aperturaGame=new Chess(); aperturaCasillaSeleccionada=null; aperturaMovimientosPosibles=[];
+ $("detalleApertura").textContent=apertura.nombre+" · Código ECO "+apertura.eco+"\nLínea principal: "+apertura.movimientos.join(" ");
+ $("estado").textContent="Estudiando: "+apertura.nombre;
+ dibujarListaAperturas(); actualizarLineaApertura(); actualizarControlesApertura(); dibujarTablero();
+}
+function avanzarApertura() {
+ if(!aperturaSeleccionada||aperturaPly>=aperturaSeleccionada.movimientos.length)return;
+ const jugada=aperturaGame.move(aperturaSeleccionada.movimientos[aperturaPly]);
+ if(!jugada){$("detalleApertura").textContent="No se pudo reproducir la línea principal.";return;}
+ aperturaPly++; aperturaCasillaSeleccionada=null; aperturaMovimientosPosibles=[];
+ actualizarLineaApertura(); actualizarControlesApertura(); dibujarTablero();
+}
+function irInicioApertura() {
+ if(!aperturaSeleccionada)return;
+ aperturaGame=new Chess(); aperturaPly=0; aperturaCasillaSeleccionada=null; aperturaMovimientosPosibles=[];
+ actualizarLineaApertura(); actualizarControlesApertura(); dibujarTablero();
+}
+function retrocederApertura() {
+ if(!aperturaSeleccionada||aperturaPly===0)return;
+ const objetivo=aperturaPly-1; aperturaGame=new Chess();
+ for(let i=0;i<objetivo;i++)aperturaGame.move(aperturaSeleccionada.movimientos[i]);
+ aperturaPly=objetivo; aperturaCasillaSeleccionada=null; aperturaMovimientosPosibles=[];
+ actualizarLineaApertura(); actualizarControlesApertura(); dibujarTablero();
+}
+function actualizarLineaApertura() {
+ if(!aperturaSeleccionada){$("lineaApertura").textContent="";return;}
+ const partes=[];
+ aperturaSeleccionada.movimientos.forEach((san,i)=>{if(i%2===0)partes.push((Math.floor(i/2)+1)+".");partes.push(i===aperturaPly-1?'<span class="actual">'+san+'</span>':san);});
+ $("lineaApertura").innerHTML=partes.join(" ");
+}
+function actualizarControlesApertura() {
+ $("aperturaInicio").disabled=!aperturaSeleccionada||aperturaPly===0;
+ $("aperturaAnterior").disabled=!aperturaSeleccionada||aperturaPly===0;
+ $("aperturaSiguiente").disabled=!aperturaSeleccionada||aperturaPly>=aperturaSeleccionada.movimientos.length;
+}
+function salirAperturas() {
+ if(!modoApertura)return;
+ modoApertura=false; aperturaGame=null; aperturaSeleccionada=null; aperturaCasillaSeleccionada=null; aperturaMovimientosPosibles=[];
+ $("estado").textContent="Has vuelto a tu partida.";
+ $("informacion").textContent="Tu partida y su reloj se conservaron durante el estudio.";
+ dibujarTablero();
+ if(relojEstabaActivoApertura&&partidaActivaAntesApertura&&partidaActiva&&!juego.isGameOver())iniciarReloj();
+ relojEstabaActivoApertura=false; partidaActivaAntesApertura=false;
+}
+$("buscarApertura").addEventListener("input",dibujarListaAperturas);
+$("aperturaInicio").addEventListener("click",irInicioApertura);
+$("aperturaAnterior").addEventListener("click",retrocederApertura);
+$("aperturaSiguiente").addEventListener("click",avanzarApertura);
+$("salirAperturas").addEventListener("click",()=>{salirAperturas();document.querySelector('[data-vista="jugar"]').click();});
 
 // ============================================
 // ENTRENAMIENTO: MATE EN UNO
