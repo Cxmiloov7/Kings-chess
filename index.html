@@ -1672,7 +1672,9 @@ function iniciarReloj() {
  ultimoTick = Date.now();
 
  intervaloReloj = setInterval(()=>{
-  if (!relojActivo || !partidaActiva || juego.isGameOver()) return;
+  // partidaActiva es la fuente de verdad: después de deshacer un mate,
+  // chess.js puede seguir reportando un estado terminal transitorio.
+  if (!relojActivo || !partidaActiva) return;
 
   const ahora = Date.now();
   const transcurrido = (ahora - ultimoTick)/1000;
