@@ -880,7 +880,12 @@ select{
     <button id="puzzleAnterior">← Anterior</button>
     <button id="puzzleSiguiente">Siguiente →</button>
    </div>
+   <div class="puzzle-opciones">
+    <button id="darPista">💡 Dar pista</button>
+    <button id="reiniciarPuzzle">↻ Reintentar</button>
+   </div>
    <button class="iniciar" id="mostrarSolucion" style="margin-top:10px">Mostrar solución</button>
+   <div class="resultado" id="progresoPuzzle"></div>
    <div class="resultado" id="resultadoPuzzle"></div>
   </section>
  </aside>
@@ -1098,8 +1103,72 @@ const puzzles = [
   fen:"k7/2Q5/2K5/8/8/8/8/8 w - - 0 1",
   solucion:"c7b7",
   texto:"Las blancas juegan. Encuentra el jaque mate."
+ },
+ {
+  nombre:"Mate en uno - Desafío 3",
+  fen:"8/8/8/8/8/1QK5/8/k7 w - - 0 1",
+  solucion:"b3b2",
+  texto:"Las blancas juegan. Busca el mate con la dama."
+ },
+ {
+  nombre:"Mate en uno - Desafío 4",
+  fen:"k7/8/1QK5/8/8/8/8/8 w - - 0 1",
+  solucion:"b6b7",
+  texto:"Las blancas juegan. Encuentra la jugada decisiva."
  }
 ];
+
+const progresoEntrenamiento = {
+ completados:[],
+ intentos:0,
+ pistas:0,
+ pistasPorReto:{}
+};
+try {
+ const guardado = JSON.parse(localStorage.getItem("kingsChessTrainingV1") || "{}");
+ if (Array.isArray(guardado.completados)) progresoEntrenamiento.completados = guardado.completados;
+ progresoEntrenamiento.intentos = Number(guardado.intentos) || 0;
+ progresoEntrenamiento.pistas = Number(guardado.pistas) || 0;
+ progresoEntrenamiento.pistasPorReto = guardado.pistasPorReto || {};
+} catch(error) {
+ console.warn("No se pudo recuperar el progreso de entrenamiento:",error);
+}
+
+function guardarProgresoEntrenamiento() {
+ try {
+  localStorage.setItem("kingsChessTrainingV1",JSON.stringify(progresoEntrenamiento));
+ } catch(error) {
+  console.warn("No se pudo guardar el progreso de entrenamiento:",error);
+ }
+}
+
+function actualizarProgresoEntrenamiento() {
+ const completados = progresoEntrenamiento.completados.length;
+ $("progresoPuzzle").textContent =
+  "Progreso guardado: "+completados+"/"+puzzles.length+
+  " desafíos completados · Intentos: "+progresoEntrenamiento.intentos+
+  " · Pistas usadas: "+progresoEntrenamiento.pistas;
+}
+
+function validarDesafios() {
+ return puzzles.filter(p=>{
+  try {
+   const prueba = new Chess(p.fen);
+   const uci = p.solucion;
+   const jugada = prueba.move({
+    from:uci.slice(0,2),
+    to:uci.slice(2,4),
+    ...(uci.length===5 ? {promotion:uci[4]} : {})
+   });
+   return Boolean(jugada && prueba.isCheckmate());
+  } catch(error) {
+   console.error("Desafío descartado por posición o solución inválida:",p.nombre,error);
+   return false;
+  }
+ });
+}
+
+const desafiosValidos = validarDesafios();
 
 // ============================================
 // SONIDOS
@@ -2313,21 +2382,25 @@ document.querySelectorAll(".pestana").forEach(boton=>{
 // ============================================
 
 function cargarPuzzle(indice) {
- puzzleActual = (indice+puzzles.length)%puzzles.length;
- puzzleGame = new Chess(puzzles[puzzleActual].fen);
+ if (!desafiosValidos.length) {
+  $("textoPuzzle").textContent = "No hay desafíos válidos disponibles.";
+  return;
+ }
+ puzzleActual = (indice+desafiosValidos.length)%desafiosValidos.length;
+ puzzleGame = new Chess(desafiosValidos[puzzleActual].fen);
  modoPuzzle = true;
  puzzleSeleccionada = null;
  puzzlePosibles = [];
 
  $("textoPuzzle").textContent =
-  puzzles[puzzleActual].nombre+"\n"+puzzles[puzzleActual].texto;
+  desafiosValidos[puzzleActual].nombre+"\n"+desafiosValidos[puzzleActual].texto;
 
  $("resultadoPuzzle").textContent =
   "Busca la jugada que termina la partida con jaque mate.";
 
  $("estado").textContent = "Modo entrenamiento";
  detenerReloj();
-
+ actualizarProgresoEntrenamiento();
  dibujarTablero();
 }
 
@@ -2343,7 +2416,9 @@ function seleccionarPuzzle(casilla) {
    const origen = puzzleSeleccionada;
    const uci = origen+casilla;
 
-   if (uci===puzzles[puzzleActual].solucion) {
+   progresoEntrenamiento.intentos++;
+   guardarProgresoEntrenamiento();
+   if (uci===desafiosValidos[puzzleActual].solucion) {
     const jugada = puzzleGame.move({from:origen,to:casilla});
     puzzleSeleccionada = null;
     puzzlePosibles = [];
@@ -2351,8 +2426,13 @@ function seleccionarPuzzle(casilla) {
     dibujarTablero();
 
     if (jugada && puzzleGame.isCheckmate()) {
+     if (!progresoEntrenamiento.completados.includes(puzzleActual)) {
+      progresoEntrenamiento.completados.push(puzzleActual);
+     }
+     guardarProgresoEntrenamiento();
+     actualizarProgresoEntrenamiento();
      $("resultadoPuzzle").textContent =
-      "¡Correcto! Has encontrado el jaque mate.";
+      "¡Correcto! Has encontrado el jaque mate. Desafío completado.";
      sonido("correcto");
     } else {
      $("resultadoPuzzle").textContent =
@@ -2388,8 +2468,27 @@ $("puzzleSiguiente").addEventListener("click",()=>{
  cargarPuzzle(puzzleActual+1);
 });
 
+$("darPista").addEventListener("click",()=>{
+ if (!desafiosValidos.length) return;
+ const solucion = desafiosValidos[puzzleActual].solucion;
+ const nivel = Math.min(2,(progresoEntrenamiento.pistasPorReto[puzzleActual] || 0)+1);
+ progresoEntrenamiento.pistas++;
+ progresoEntrenamiento.pistasPorReto[puzzleActual] = nivel;
+ guardarProgresoEntrenamiento();
+ const texto = nivel===1
+  ? "Pista: mueve la pieza que está en "+solucion.slice(0,2)+"."
+  : "Pista: el destino está en la columna "+solucion[2]+".";
+ $("resultadoPuzzle").textContent = texto;
+ actualizarProgresoEntrenamiento();
+});
+
+$("reiniciarPuzzle").addEventListener("click",()=>{
+ cargarPuzzle(puzzleActual);
+});
+
 $("mostrarSolucion").addEventListener("click",()=>{
- const solucion = puzzles[puzzleActual].solucion;
+ if (!desafiosValidos.length) return;
+ const solucion = desafiosValidos[puzzleActual].solucion;
  $("resultadoPuzzle").textContent =
   "Solución: "+solucion.slice(0,2)+" → "+solucion.slice(2,4);
 });
