@@ -923,6 +923,15 @@ select{
      <option value="10">+10 segundos</option>
     </select>
    </div>
+   <div class="campo">
+    <label for="alertaReloj">Aviso de poco tiempo</label>
+    <select id="alertaReloj">
+     <option value="5">A los 5 segundos</option>
+     <option value="10" selected>A los 10 segundos</option>
+     <option value="15">A los 15 segundos</option>
+     <option value="30">A los 30 segundos</option>
+    </select>
+   </div>
   </div>
 
   <button class="iniciar" id="iniciar">♟ Iniciar nueva partida</button>
@@ -1311,6 +1320,7 @@ let premovimiento = null;
 let tiempoInicial = 600;
 let tiempos = {w:600,b:600};
 let incrementoPorJugada = 0;
+let umbralAlertaReloj = 10;
 let relojActivo = false;
 let intervaloReloj = null;
 let ultimoTick = 0;
@@ -2505,6 +2515,7 @@ function nuevaPartida(iniciarAhora = false) {
 
  tiempoInicial = Number($("tiempoPartida").value) * 60;
  incrementoPorJugada = Number($("incrementoReloj").value) || 0;
+ umbralAlertaReloj = Number($("alertaReloj").value) || 10;
  tiempos = {w:tiempoInicial,b:tiempoInicial};
 
  $("resultadoAnalisis").textContent =
@@ -2592,8 +2603,8 @@ function actualizarRelojVisual() {
  $("relojNegras").classList.toggle(
   "activo",relojActivo && juego.turn() === "b"
  );
- $("relojBlancas").classList.toggle("poco-tiempo",tiempos.w<=10 && tiempos.w>0);
- $("relojNegras").classList.toggle("poco-tiempo",tiempos.b<=10 && tiempos.b>0);
+ $("relojBlancas").classList.toggle("poco-tiempo",tiempos.w<=umbralAlertaReloj && tiempos.w>0);
+ $("relojNegras").classList.toggle("poco-tiempo",tiempos.b<=umbralAlertaReloj && tiempos.b>0);
 }
 
 function iniciarReloj() {
@@ -2614,7 +2625,7 @@ function iniciarReloj() {
   tiempos[color] = Math.max(0,tiempos[color] - transcurrido);
 
   // Avisar una sola vez al cruzar el umbral de los últimos 10 segundos.
-  if (tiempoAnterior > 10 && tiempos[color] <= 10 && tiempos[color] > 0) {
+  if (tiempoAnterior > umbralAlertaReloj && tiempos[color] <= umbralAlertaReloj && tiempos[color] > 0) {
    sonido("reloj");
   }
 
@@ -3260,7 +3271,8 @@ function guardarPreferencias() {
    dificultad:$("dificultad").value,
    color:$("color").value,
    tiempoPartida:$("tiempoPartida").value,
-   incrementoReloj:$("incrementoReloj").value
+   incrementoReloj:$("incrementoReloj").value,
+   alertaReloj:$("alertaReloj").value
   };
   localStorage.setItem(CLAVE_PREFERENCIAS,JSON.stringify(preferencias));
  } catch(error) {
@@ -3288,6 +3300,7 @@ function cargarPreferencias() {
  asignarSelect("color",preferencias.color);
  asignarSelect("tiempoPartida",preferencias.tiempoPartida);
  asignarSelect("incrementoReloj",preferencias.incrementoReloj);
+ asignarSelect("alertaReloj",preferencias.alertaReloj);
 
  const tema = document.querySelector('.opcion-tablero[data-tema="'+(preferencias.tema || "clasico")+'"]');
  if (tema) tema.click();
@@ -3296,7 +3309,7 @@ function cargarPreferencias() {
  if (ficha) ficha.click();
 }
 
-["modo","dificultad","color","tiempoPartida","incrementoReloj"].forEach(id=>{
+["modo","dificultad","color","tiempoPartida","incrementoReloj","alertaReloj"].forEach(id=>{
  $(id).addEventListener("change",guardarPreferencias);
 });
 
