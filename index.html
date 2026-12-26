@@ -913,6 +913,12 @@ select{
    <button class="boton-secundario" id="toggleEstadisticas" type="button" aria-expanded="false" aria-controls="panelEstadisticas">📈 Mostrar estadísticas</button>
    <div class="panel-estadisticas" id="panelEstadisticas" hidden>
     <h3>📈 Estadísticas de partidas</h3>
+    <div class="elo-panel" style="margin:10px 0;padding:12px;border:1px solid #50575d;border-radius:9px;background:rgba(255,255,255,.035)">
+     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><strong>🏆 Clasificación Elo</strong><span id="eloCambio" style="font-size:12px;color:var(--suave)">Sin partidas clasificadas</span></div>
+     <div style="font-size:30px;font-weight:800;margin:5px 0"><span id="eloActual">1200</span> <small style="font-size:12px;color:var(--suave);font-weight:400">puntos</small></div>
+     <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--suave)"><span>Mejor Elo: <strong id="eloMaximo">1200</strong></span><span>Partidas clasificadas: <strong id="eloPartidas">0</strong></span></div>
+     <p class="aviso" style="margin:7px 0 0">Tu Elo se calcula con resultados contra Stockfish. La fuerza asignada a cada dificultad es una referencia aproximada, no una medición oficial.</p>
+    </div>
     <div class="estadisticas-grid">
      <div class="estadistica"><strong id="estadTotal">0</strong><small>Partidas</small></div>
      <div class="estadistica"><strong id="estadVictorias">0</strong><small>Victorias vs Stockfish</small></div>
@@ -2184,6 +2190,46 @@ function actualizarBarraEvaluacion() {
 // ESTADÍSTICAS LOCALES DE PARTIDAS
 // ============================================
 const CLAVE_ESTADISTICAS = "kingsChessStatsV1";
+const CLAVE_ELO = "kingsChessEloV1";
+const ELO_INICIAL = 1200;
+const FACTOR_ELO = 32;
+const eloOponente = {easy:800,medium:1200,hard:1600,expert:2000};
+let datosElo = {actual:ELO_INICIAL,maximo:ELO_INICIAL,partidas:0,ultimoCambio:0};
+try {
+ const guardadoElo=JSON.parse(localStorage.getItem(CLAVE_ELO)||"{}");
+ if(Number.isFinite(guardadoElo.actual)) datosElo.actual=Math.max(100,Math.round(guardadoElo.actual));
+ if(Number.isFinite(guardadoElo.maximo)) datosElo.maximo=Math.max(datosElo.actual,Math.round(guardadoElo.maximo));
+ if(Number.isFinite(guardadoElo.partidas)) datosElo.partidas=Math.max(0,Math.round(guardadoElo.partidas));
+ if(Number.isFinite(guardadoElo.ultimoCambio)) datosElo.ultimoCambio=Math.round(guardadoElo.ultimoCambio);
+} catch(error) { console.warn("No se pudo cargar el Elo:",error); }
+function guardarElo() {
+ try { localStorage.setItem(CLAVE_ELO,JSON.stringify(datosElo)); }
+ catch(error) { console.warn("No se pudo guardar el Elo:",error); }
+}
+function actualizarPanelElo() {
+ if(!$("eloActual")) return;
+ $("eloActual").textContent=datosElo.actual;
+ $("eloMaximo").textContent=datosElo.maximo;
+ $("eloPartidas").textContent=datosElo.partidas;
+ const cambio=datosElo.ultimoCambio;
+ $("eloCambio").textContent=datosElo.partidas
+  ? (cambio>0?"Último cambio: +"+cambio:cambio<0?"Último cambio: "+cambio:"Último cambio: 0")
+  : "Sin partidas clasificadas";
+ $("eloCambio").style.color=cambio>0?"#65c98b":cambio<0?"#e58a8a":"var(--suave)";
+}
+function calcularCambioElo(resultado,dificultad) {
+ const ratingRival=eloOponente[dificultad]||eloOponente.medium;
+ const esperado=1/(1+Math.pow(10,(ratingRival-datosElo.actual)/400));
+ const obtenido=resultado==="victoria"?1:resultado==="derrota"?0:0.5;
+ const cambio=Math.round(FACTOR_ELO*(obtenido-esperado));
+ datosElo.actual=Math.max(100,datosElo.actual+cambio);
+ datosElo.maximo=Math.max(datosElo.maximo,datosElo.actual);
+ datosElo.partidas++;
+ datosElo.ultimoCambio=cambio;
+ guardarElo();
+ return {cambio,rating:datosElo.actual,rival:ratingRival};
+}
+
 let estadisticasPartidas = {resultados:[]};
 let partidaYaRegistrada = false;
 
@@ -2213,6 +2259,7 @@ function actualizarEstadisticas() {
  $("estadTablas").textContent = tablas;
  $("estadPorcentaje").textContent = porcentaje+"%";
  $("estadPvp").textContent = lista.filter(r=>r.modo==="pvp").length;
+ actualizarPanelElo();
  const historial = $("historialEstadisticas");
  historial.innerHTML = "";
  if (!lista.length) {
@@ -2225,7 +2272,7 @@ function actualizarEstadisticas() {
   const texto = r.modo==="ai"
    ? ({victoria:"Victoria",derrota:"Derrota",tablas:"Tablas"}[r.resultado] || "Partida") + " vs Stockfish"
    : (r.resultado==="blancas" ? "Ganan blancas" : r.resultado==="negras" ? "Ganan negras" : "Tablas") + " · Jugador vs jugador";
-  item.textContent = texto+" · "+fechaTexto+(r.motivo ? " · "+r.motivo : "");
+  item.textContent = texto+" · "+fechaTexto+(r.motivo ? " · "+r.motivo : "")+(Number.isFinite(r.cambioElo) ? " · Elo "+(r.cambioElo>0?"+":"")+r.cambioElo+" ("+r.elo+")" : "");
   historial.appendChild(item);
  });
 }
@@ -2239,8 +2286,10 @@ function registrarResultadoPartida(motivo="") {
  if (empate) resultado="tablas";
  else if (modo==="ai") resultado=ganador===colorJugador ? "victoria" : "derrota";
  else resultado=ganador==="w" ? "blancas" : "negras";
+ const cambioElo = modo==="ai" ? calcularCambioElo(resultado,$("dificultad").value) : null;
  estadisticasPartidas.resultados.unshift({
-  fecha:new Date().toISOString(),modo,resultado,motivo:String(motivo||"")
+  fecha:new Date().toISOString(),modo,resultado,motivo:String(motivo||""),
+  ...(cambioElo ? {cambioElo:cambioElo.cambio,elo:cambioElo.rating} : {})
  });
  estadisticasPartidas.resultados=estadisticasPartidas.resultados.slice(0,200);
  try { localStorage.setItem(CLAVE_ESTADISTICAS,JSON.stringify(estadisticasPartidas)); }
