@@ -524,12 +524,15 @@ select{
 }
 
 #movimientos{
- max-height:130px;
- overflow:auto;
- color:#ccc;
- font:13px/1.9 Arial;
- overflow-wrap:anywhere
+ max-height:180px;overflow:auto;color:#ccc;font:13px/1.8 Arial;overflow-wrap:anywhere
 }
+.movimiento-jugada{display:inline-block;margin:2px 3px 2px 0;padding:3px 6px;border:1px solid transparent;border-radius:5px;background:#252a2e;color:#d7dce0;font:12px Arial}
+.movimiento-jugada:hover{background:#41484e;border-color:#777}
+.movimiento-jugada.activo{background:#e5e5e5;color:#17191b;border-color:white;font-weight:bold}
+.navegacion-historial{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.navegacion-historial button{flex:1;min-width:105px;padding:8px 6px;border:1px solid #4b535a;border-radius:7px;background:#30363b;color:white;font-size:11px;font-weight:bold}
+.navegacion-historial button:disabled{opacity:.35;cursor:not-allowed}
+.estado-navegacion{margin-top:8px;color:#aeb5bb;font:11px Arial;text-align:center}
 
 .info{
  margin-top:12px;
@@ -792,6 +795,13 @@ select{
   <div class="historial">
    <h3>📜 Historial de movimientos</h3>
    <div id="movimientos">La partida todavía no ha comenzado.</div>
+   <div class="navegacion-historial" aria-label="Navegación de movimientos">
+    <button id="historialInicio" type="button" title="Ir a la posición inicial">⏮ Inicio</button>
+    <button id="historialAnterior" type="button" title="Movimiento anterior">◀ Anterior</button>
+    <button id="historialSiguiente" type="button" title="Movimiento siguiente">Siguiente ▶</button>
+    <button id="historialActual" type="button" title="Volver a la posición actual">⏭ Posición actual</button>
+   </div>
+   <div class="estado-navegacion" id="estadoNavegacion" aria-live="polite">Selecciona una jugada para revisar esa posición.</div>
   </div>
 
   <div class="info" id="informacion">Cargando Stockfish...</div>
@@ -1118,6 +1128,13 @@ let colorIA = "b";
 let seleccionada = null;
 let posibles = [];
 let ultimoMovimiento = null;
+let navegandoHistorial = false;
+let juegoOriginalHistorial = null;
+let movimientosHistorialCompleto = [];
+let indiceHistorial = 0;
+let relojEstabaActivoHistorial = false;
+let partidaActivaAntesHistorial = false;
+let ultimoMovimientoAntesHistorial = null;
 
 let motor = null;
 let motorListo = false;
@@ -2143,6 +2160,7 @@ function registrarResultadoPartida(motivo="") {
 // ============================================
 
 function nuevaPartida(iniciarAhora = false) {
+ if (navegandoHistorial) volverAPosicionActual();
  partidaYaRegistrada = false;
  detenerReloj();
  reiniciarMotor();
@@ -2404,7 +2422,7 @@ function dibujarTablero() {
 // ============================================
 
 function seleccionarCasilla(casilla) {
- if (!partidaActiva || juego.isGameOver()) return;
+ if (navegandoHistorial || !partidaActiva || juego.isGameOver()) return;
 
  if (modo==="ai" && pensando && juego.turn()===colorIA) {
   seleccionarPremovimiento(casilla);
@@ -2671,21 +2689,119 @@ function actualizarEstado() {
 }
 
 function actualizarHistorial() {
- const lista = juego.history();
+ const lista = navegandoHistorial
+  ? movimientosHistorialCompleto
+  : juego.history({verbose:true});
+ historial.innerHTML = "";
 
  if (!lista.length) {
   historial.textContent = "La partida todavía no ha comenzado.";
+  actualizarControlesHistorial();
   return;
  }
 
- let texto = "";
- for (let i=0;i<lista.length;i+=2) {
-  texto += (Math.floor(i/2)+1)+". "+lista[i];
-  if (lista[i+1]) texto += " "+lista[i+1];
-  texto += "   ";
- }
- historial.textContent = texto;
+ lista.forEach((movimiento,indice)=>{
+  if (indice%2===0) {
+   const numero = document.createElement("span");
+   numero.textContent = (Math.floor(indice/2)+1)+". ";
+   numero.style.color = "#899198";
+   historial.appendChild(numero);
+  }
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "movimiento-jugada";
+  boton.textContent = movimiento.san || movimiento;
+  boton.title = "Ver posición después de esta jugada";
+  const posicionActiva = navegandoHistorial ? indiceHistorial : lista.length;
+  if (indice+1===posicionActiva) boton.classList.add("activo");
+  boton.addEventListener("click",()=>irAIndiceHistorial(indice+1));
+  historial.appendChild(boton);
+ });
+ actualizarControlesHistorial();
 }
+
+function actualizarControlesHistorial() {
+ const total = navegandoHistorial
+  ? movimientosHistorialCompleto.length
+  : juego.history().length;
+ const actual = navegandoHistorial ? indiceHistorial : total;
+ const inicio = $("historialInicio");
+ const anterior = $("historialAnterior");
+ const siguiente = $("historialSiguiente");
+ const volver = $("historialActual");
+ if (!inicio) return;
+ inicio.disabled = total===0 || actual===0 || pensando;
+ anterior.disabled = total===0 || actual===0 || pensando;
+ siguiente.disabled = actual>=total || pensando;
+ volver.disabled = !navegandoHistorial || pensando;
+ $("estadoNavegacion").textContent = navegandoHistorial
+  ? "Revisando posición "+actual+" de "+total+". El reloj está pausado."
+  : "Posición actual"+(total ? " · "+total+" jugada"+(total===1?"":"s") : "")+". Selecciona una jugada para revisarla.";
+}
+
+function entrarNavegacionHistorial() {
+ if (navegandoHistorial || pensando || modoPuzzle) return;
+ const movimientos = juego.history({verbose:true});
+ if (!movimientos.length) return;
+ juegoOriginalHistorial = juego;
+ movimientosHistorialCompleto = movimientos.slice();
+ indiceHistorial = movimientos.length;
+ relojEstabaActivoHistorial = relojActivo;
+ partidaActivaAntesHistorial = partidaActiva;
+ ultimoMovimientoAntesHistorial = ultimoMovimiento;
+ detenerReloj();
+ navegandoHistorial = true;
+ irAIndiceHistorial(indiceHistorial);
+}
+
+function irAIndiceHistorial(indice) {
+ if (!navegandoHistorial) entrarNavegacionHistorial();
+ if (!navegandoHistorial) return;
+ const destino = Math.max(0,Math.min(movimientosHistorialCompleto.length,indice));
+ const vista = new Chess();
+ try {
+  for (let i=0;i<destino;i++) {
+   const m = movimientosHistorialCompleto[i];
+   const jugada = vista.move({from:m.from,to:m.to,promotion:m.promotion});
+   if (!jugada) throw new Error("No se pudo reconstruir la posición.");
+  }
+ } catch(error) {
+  console.error("Error al revisar el historial:",error);
+  $("estadoNavegacion").textContent = "No se pudo reconstruir esa posición.";
+  return;
+ }
+ indiceHistorial = destino;
+ juego = vista;
+ ultimoMovimiento = destino ? movimientosHistorialCompleto[destino-1] : null;
+ seleccionada = null;
+ posibles = [];
+ dibujarTablero();
+ actualizarControlesHistorial();
+}
+
+function volverAPosicionActual() {
+ if (!navegandoHistorial || !juegoOriginalHistorial) return;
+ juego = juegoOriginalHistorial;
+ juegoOriginalHistorial = null;
+ navegandoHistorial = false;
+ movimientosHistorialCompleto = [];
+ indiceHistorial = 0;
+ ultimoMovimiento = ultimoMovimientoAntesHistorial;
+ partidaActiva = partidaActivaAntesHistorial;
+ seleccionada = null;
+ posibles = [];
+ dibujarTablero();
+ if (relojEstabaActivoHistorial && partidaActiva && !juego.isGameOver()) iniciarReloj();
+ relojEstabaActivoHistorial = false;
+ partidaActivaAntesHistorial = false;
+ ultimoMovimientoAntesHistorial = null;
+ actualizarControlesHistorial();
+}
+
+$("historialInicio").addEventListener("click",()=>irAIndiceHistorial(0));
+$("historialAnterior").addEventListener("click",()=>irAIndiceHistorial((navegandoHistorial?indiceHistorial:juego.history().length)-1));
+$("historialSiguiente").addEventListener("click",()=>irAIndiceHistorial((navegandoHistorial?indiceHistorial:juego.history().length)+1));
+$("historialActual").addEventListener("click",volverAPosicionActual);
 
 function actualizarCapturas() {
  const valores = {p:1,n:3,b:3,r:5,q:9};
@@ -2717,7 +2833,8 @@ function actualizarCapturas() {
 }
 
 function actualizarBotones() {
- $("deshacer").disabled = juego.history().length===0 || pensando;
+ $("deshacer").disabled = juego.history().length===0 || pensando || navegandoHistorial;
+ actualizarControlesHistorial();
 }
 
 // ============================================
