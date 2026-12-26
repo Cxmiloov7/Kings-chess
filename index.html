@@ -1373,11 +1373,45 @@ function importarPartidaPGN() {
    return;
   }
 
-  const nombre = (prueba.header().Event || "Partida importada").slice(0,70);
+  const cabecera = prueba.header();
+  const evento = (cabecera.Event || "").trim();
+  const blancas = (cabecera.White || "").trim();
+  const negras = (cabecera.Black || "").trim();
+
+  // Algunos PGN usan "?" como marcador para datos desconocidos.
+  const datoValido = valor => valor && valor !== "?" && valor !== "-";
+  let nombre = datoValido(evento)
+   ? evento
+   : datoValido(blancas) && datoValido(negras)
+    ? blancas+" vs "+negras
+    : datoValido(blancas)
+     ? "Partida de "+blancas
+     : datoValido(negras)
+      ? "Partida de "+negras
+      : "Partida importada";
+  nombre = nombre.slice(0,70);
+
+  // Recuperar la fecha original del encabezado PGN cuando sea válida.
+  // Si el PGN no incluye una fecha completa, usar la fecha de importación.
+  let fecha = new Date().toISOString();
+  const fechaPGN = (cabecera.Date || "").trim();
+  const coincidenciaFecha = fechaPGN.match(/^(\\d{4})\\.(\\d{2})\\.(\\d{2})$/);
+  if (coincidenciaFecha) {
+   const anio = Number(coincidenciaFecha[1]);
+   const mes = Number(coincidenciaFecha[2]);
+   const dia = Number(coincidenciaFecha[3]);
+   const fechaUTC = new Date(Date.UTC(anio,mes-1,dia,12));
+   if (
+    fechaUTC.getUTCFullYear()===anio &&
+    fechaUTC.getUTCMonth()===mes-1 &&
+    fechaUTC.getUTCDate()===dia
+   ) fecha = fechaUTC.toISOString();
+  }
+
   const nueva = {
    id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),
    nombre,
-   fecha:new Date().toISOString(),
+   fecha,
    pgn:prueba.pgn()
   };
   bibliotecaPartidas.unshift(nueva);
