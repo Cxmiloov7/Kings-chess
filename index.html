@@ -891,7 +891,15 @@ select{
 
   <section class="bloque-herramienta vista-herramienta" id="vistaAnalizar" hidden>
    <h3>Análisis de partida</h3>
-   <p class="aviso">Stockfish revisará las posiciones de la partida y estimará la calidad de las jugadas. El análisis puede tardar según la cantidad de movimientos y la velocidad del dispositivo.</p>
+   <p class="aviso">Stockfish revisará las posiciones de la partida y estimará la calidad de las jugadas. Una mayor profundidad puede mejorar la precisión, pero requiere más tiempo.</p>
+   <div class="campo" style="margin-bottom:10px">
+    <label for="profundidadAnalisis">Profundidad del análisis</label>
+    <select id="profundidadAnalisis">
+     <option value="8">Rápido — 8 niveles</option>
+     <option value="10" selected>Equilibrado — 10 niveles</option>
+     <option value="12">Profundo — 12 niveles</option>
+    </select>
+   </div>
    <button class="iniciar" id="analizarPartida">🔍 Analizar partida</button>
    <button class="boton-secundario" id="detenerAnalisis">Detener análisis</button>
    <div class="resultado" id="resultadoAnalisis">Todavía no se ha analizado ninguna partida.</div>
@@ -1109,6 +1117,7 @@ let resultadosAnalisis = [];
 let evaluacionActual = 0;
 let ultimoCp = 0;
 let fenAnalisisActual = "";
+let profundidadTrabajoAnalisis = 10;
 
 // Entrenamiento
 let modoPuzzle = false;
@@ -1865,6 +1874,7 @@ function prepararAnalisisPartida() {
  }
 
  solicitudAnalisisPendiente = false;
+ profundidadTrabajoAnalisis = Number($("profundidadAnalisis").value) || 10;
  const partidaAnalisis = new Chess();
  const historialCompleto = juego.history({verbose:true});
  posicionesAnalisis = [];
@@ -1885,7 +1895,7 @@ function prepararAnalisisPartida() {
  analisisPartidaActivo = true;
  evaluacionPendiente = "";
  $("resultadoAnalisis").textContent =
-  "Analizando "+posicionesAnalisis.length+" movimientos...\nNo cierres la página.";
+  "Analizando "+posicionesAnalisis.length+" movimientos a profundidad "+profundidadTrabajoAnalisis+"...\nNo cierres la página.";
  analizarSiguientePosicion();
 }
 
@@ -1927,7 +1937,7 @@ function analizarSiguientePosicion() {
  fenAnalisisActual = posicion.fen;
 
  motorAnalisis.postMessage("position fen "+posicion.fen);
- motorAnalisis.postMessage("go depth 9");
+ motorAnalisis.postMessage("go depth "+profundidadTrabajoAnalisis);
 }
 
 function notacionMejorMovimiento(fen,uci) {
@@ -1969,7 +1979,7 @@ function finalizarAnalisis() {
  texto += "\nLa continuación indicada es la mejor respuesta que Stockfish encontró desde la posición posterior a cada jugada.\n";
  texto += "\nResumen aproximado:\nMovimientos analizados: "+resultadosAnalisis.length+
   "\nPosibles errores: "+errores+"\nPosibles imprecisiones: "+imprecisiones+
-  "\n\nLas clasificaciones son orientativas y dependen de la profundidad de análisis.";
+  "\n\nProfundidad utilizada: "+profundidadTrabajoAnalisis+".\nLas clasificaciones son orientativas y dependen de la profundidad de análisis.";
 
  $("resultadoAnalisis").textContent = texto;
  if (resultadosAnalisis.length) {
