@@ -409,6 +409,22 @@ h1{margin:0;font-size:27px;letter-spacing:2px}
  box-shadow:0 0 0 1px #e6e6e644
 }
 
+.reloj.poco-tiempo{
+ border-color:#ef4444;
+ color:#fecaca;
+ box-shadow:0 0 0 1px #ef444466;
+ animation:alertaReloj .8s ease-in-out infinite alternate
+}
+
+@keyframes alertaReloj{
+ from{background:#351719}
+ to{background:#651b22}
+}
+
+@media(prefers-reduced-motion:reduce){
+ .reloj.poco-tiempo{animation:none}
+}
+
 .reloj small{
  display:block;
  color:var(--suave);
@@ -2575,6 +2591,8 @@ function actualizarRelojVisual() {
  $("relojNegras").classList.toggle(
   "activo",relojActivo && juego.turn() === "b"
  );
+ $("relojBlancas").classList.toggle("poco-tiempo",tiempos.w<=10 && tiempos.w>0);
+ $("relojNegras").classList.toggle("poco-tiempo",tiempos.b<=10 && tiempos.b>0);
 }
 
 function iniciarReloj() {
