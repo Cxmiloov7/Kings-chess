@@ -3392,6 +3392,13 @@ function obtenerFENEditor() {
 }
 $("editorCargar").addEventListener("click",()=>{
  try {
+  // Stockfish estándar admite como máximo 16 piezas por bando.
+  // Evita enviar posiciones con material imposible a los motores UCI.
+  const piezasBlancas=Object.values(editorPiezas).filter(p=>p.color==="w").length;
+  const piezasNegras=Object.values(editorPiezas).filter(p=>p.color==="b").length;
+  if(piezasBlancas>16 || piezasNegras>16){
+   throw new Error("Posición no compatible con Stockfish: cada bando puede tener como máximo 16 piezas en el tablero. Si añades piezas, retira primero otras del mismo color.");
+  }
   const fen=obtenerFENEditor();
   const nueva=new Chess(fen);
   if(!["w","b"].every(color=>Object.values(editorPiezas).filter(p=>p.color===color&&p.tipo==="k").length===1)){
