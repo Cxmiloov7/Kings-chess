@@ -896,6 +896,17 @@ select{
      <option value="15">15 minutos</option>
     </select>
    </div>
+   <div class="campo">
+    <label for="incrementoReloj">Incremento por jugada</label>
+    <select id="incrementoReloj">
+     <option value="0" selected>Sin incremento</option>
+     <option value="1">+1 segundo</option>
+     <option value="2">+2 segundos</option>
+     <option value="3">+3 segundos</option>
+     <option value="5">+5 segundos</option>
+     <option value="10">+10 segundos</option>
+    </select>
+   </div>
   </div>
 
   <button class="iniciar" id="iniciar">♟ Iniciar nueva partida</button>
@@ -1283,6 +1294,7 @@ let premovimiento = null;
 // Reloj
 let tiempoInicial = 600;
 let tiempos = {w:600,b:600};
+let incrementoPorJugada = 0;
 let relojActivo = false;
 let intervaloReloj = null;
 let ultimoTick = 0;
@@ -1838,6 +1850,7 @@ function iniciarMotor() {
       if (!jugada) throw new Error("Movimiento no válido.");
 
       ultimoMovimiento = jugada;
+      aplicarIncrementoReloj(jugada.color);
       pensando = false;
       seleccionada = null;
       posibles = [];
@@ -1866,6 +1879,7 @@ function iniciarMotor() {
 
         if (jugadaPrevia) {
          ultimoMovimiento = jugadaPrevia;
+         aplicarIncrementoReloj(jugadaPrevia.color);
          sonido(jugadaPrevia.captured ? "captura" : "mover");
          informacion.textContent = "Premovimiento ejecutado.";
         }
@@ -2473,6 +2487,7 @@ function nuevaPartida(iniciarAhora = false) {
  partidaActiva = false;
 
  tiempoInicial = Number($("tiempoPartida").value) * 60;
+ incrementoPorJugada = Number($("incrementoReloj").value) || 0;
  tiempos = {w:tiempoInicial,b:tiempoInicial};
 
  $("resultadoAnalisis").textContent =
@@ -2541,6 +2556,12 @@ function formatoTiempo(segundos) {
  const resto = s%60;
  return String(minutos).padStart(2,"0") + ":" +
   String(resto).padStart(2,"0");
+}
+
+function aplicarIncrementoReloj(color) {
+ if (!incrementoPorJugada || !color) return;
+ tiempos[color] += incrementoPorJugada;
+ actualizarRelojVisual();
 }
 
 function actualizarRelojVisual() {
@@ -2901,6 +2922,7 @@ function completarMovimiento(origen,destino,opcion,promocion) {
   if (!jugada) return;
 
   ultimoMovimiento = jugada;
+  aplicarIncrementoReloj(jugada.color);
   seleccionada = null;
   posibles = [];
 
@@ -3212,7 +3234,8 @@ function guardarPreferencias() {
    modo:$("modo").value,
    dificultad:$("dificultad").value,
    color:$("color").value,
-   tiempoPartida:$("tiempoPartida").value
+   tiempoPartida:$("tiempoPartida").value,
+   incrementoReloj:$("incrementoReloj").value
   };
   localStorage.setItem(CLAVE_PREFERENCIAS,JSON.stringify(preferencias));
  } catch(error) {
@@ -3239,6 +3262,7 @@ function cargarPreferencias() {
  asignarSelect("dificultad",preferencias.dificultad);
  asignarSelect("color",preferencias.color);
  asignarSelect("tiempoPartida",preferencias.tiempoPartida);
+ asignarSelect("incrementoReloj",preferencias.incrementoReloj);
 
  const tema = document.querySelector('.opcion-tablero[data-tema="'+(preferencias.tema || "clasico")+'"]');
  if (tema) tema.click();
@@ -3247,7 +3271,7 @@ function cargarPreferencias() {
  if (ficha) ficha.click();
 }
 
-["modo","dificultad","color","tiempoPartida"].forEach(id=>{
+["modo","dificultad","color","tiempoPartida","incrementoReloj"].forEach(id=>{
  $(id).addEventListener("change",guardarPreferencias);
 });
 
