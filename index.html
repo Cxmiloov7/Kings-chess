@@ -2579,7 +2579,14 @@ function iniciarPartida() {
 // ============================================
 
 function formatoTiempo(segundos) {
- const s = Math.max(0,Math.ceil(segundos));
+ const restante = Math.max(0,segundos);
+
+ // Bajo los 10 segundos, mostrar décimas para dar mayor precisión.
+ if (restante > 0 && restante < 10) {
+  return "0:" + restante.toFixed(1).padStart(4,"0");
+ }
+
+ const s = Math.ceil(restante);
  const minutos = Math.floor(s/60);
  const resto = s%60;
  return String(minutos).padStart(2,"0") + ":" +
