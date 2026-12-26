@@ -927,6 +927,18 @@ select{
      <div class="estadistica"><strong id="estadPorcentaje">0%</strong><small>Victorias vs Stockfish</small></div>
      <div class="estadistica"><strong id="estadPvp">0</strong><small>Partidas jugador vs jugador</small></div>
     </div>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid #50575d">
+     <h4 style="margin:0 0 8px">📊 Rendimiento avanzado</h4>
+     <div class="estadisticas-grid">
+      <div class="estadistica"><strong id="estadRacha">—</strong><small>Racha actual vs Stockfish</small></div>
+      <div class="estadistica"><strong id="estadMejorRacha">0</strong><small>Mejor racha de victorias</small></div>
+      <div class="estadistica"><strong id="estadPuntos">0%</strong><small>Rendimiento vs Stockfish</small></div>
+      <div class="estadistica"><strong id="estadBlancas">—</strong><small>Rendimiento jugando blancas</small></div>
+      <div class="estadistica"><strong id="estadNegras">—</strong><small>Rendimiento jugando negras</small></div>
+     </div>
+     <strong style="display:block;margin:10px 0 5px">Rendimiento por dificultad</strong>
+     <ul id="estadPorDificultad" class="historial-resultados"><li>Juega contra Stockfish para generar estadísticas.</li></ul>
+    </div>
     <small style="color:var(--suave)">Últimos resultados</small>
     <ol class="historial-resultados" id="historialEstadisticas"><li>Aún no hay partidas finalizadas.</li></ol>
    </div>
@@ -2246,6 +2258,11 @@ function cargarEstadisticas() {
  actualizarEstadisticas();
 }
 
+function porcentajeRendimiento(partidas) {
+ if(!partidas.length) return null;
+ const puntos=partidas.reduce((total,r)=>total+(r.resultado==="victoria"?1:r.resultado==="tablas"?.5:0),0);
+ return Math.round(puntos/partidas.length*100);
+}
 function actualizarEstadisticas() {
  const lista = estadisticasPartidas.resultados;
  const contraIA = lista.filter(r=>r.modo==="ai");
@@ -2260,6 +2277,47 @@ function actualizarEstadisticas() {
  $("estadPorcentaje").textContent = porcentaje+"%";
  $("estadPvp").textContent = lista.filter(r=>r.modo==="pvp").length;
  actualizarPanelElo();
+
+ const puntos=porcentajeRendimiento(contraIA);
+ $("estadPuntos").textContent=(puntos===null?"—":puntos+"%");
+ const porColor=color=>contraIA.filter(r=>r.colorJugador===color);
+ const blancas=porcentajeRendimiento(porColor("w"));
+ const negras=porcentajeRendimiento(porColor("b"));
+ $("estadBlancas").textContent=blancas===null?"—":blancas+"%";
+ $("estadNegras").textContent=negras===null?"—":negras+"%";
+
+ let racha=0, tipoRacha="";
+ for(const r of contraIA) {
+  if(r.resultado==="tablas") break;
+  const tipo=r.resultado;
+  if(!tipoRacha) tipoRacha=tipo;
+  if(tipo!==tipoRacha) break;
+  racha++;
+ }
+ $("estadRacha").textContent=racha?(tipoRacha==="victoria"?racha+" V":" "+racha+" D"): "—";
+ let mejor=0,actual=0;
+ contraIA.slice().reverse().forEach(r=>{
+  if(r.resultado==="victoria"){actual++;mejor=Math.max(mejor,actual);}
+  else actual=0;
+ });
+ $("estadMejorRacha").textContent=mejor;
+
+ const listaDificultad=$("estadPorDificultad");
+ listaDificultad.innerHTML="";
+ const nombresDificultad={easy:"Fácil",medium:"Intermedio",hard:"Difícil",expert:"Experto"};
+ ["easy","medium","hard","expert"].forEach(nivel=>{
+  const partidas=contraIA.filter(r=>r.dificultad===nivel);
+  const item=document.createElement("li");
+  const rendimiento=porcentajeRendimiento(partidas);
+  item.textContent=nombresDificultad[nivel]+": "+(rendimiento===null?"Sin partidas":rendimiento+"% · "+partidas.length+" partidas");
+  listaDificultad.appendChild(item);
+ });
+ if(!contraIA.some(r=>r.dificultad)) {
+  const item=document.createElement("li");
+  item.textContent="Las partidas anteriores a esta mejora no incluyen datos de dificultad.";
+  listaDificultad.appendChild(item);
+ }
+
  const historial = $("historialEstadisticas");
  historial.innerHTML = "";
  if (!lista.length) {
@@ -2272,7 +2330,8 @@ function actualizarEstadisticas() {
   const texto = r.modo==="ai"
    ? ({victoria:"Victoria",derrota:"Derrota",tablas:"Tablas"}[r.resultado] || "Partida") + " vs Stockfish"
    : (r.resultado==="blancas" ? "Ganan blancas" : r.resultado==="negras" ? "Ganan negras" : "Tablas") + " · Jugador vs jugador";
-  item.textContent = texto+" · "+fechaTexto+(r.motivo ? " · "+r.motivo : "")+(Number.isFinite(r.cambioElo) ? " · Elo "+(r.cambioElo>0?"+":"")+r.cambioElo+" ("+r.elo+")" : "");
+  const dificultadTexto=r.dificultad?" · "+(nombresDificultad[r.dificultad]||r.dificultad):"";
+  item.textContent = texto+dificultadTexto+" · "+fechaTexto+(r.motivo ? " · "+r.motivo : "")+(Number.isFinite(r.cambioElo) ? " · Elo "+(r.cambioElo>0?"+":"")+r.cambioElo+" ("+r.elo+")" : "");
   historial.appendChild(item);
  });
 }
@@ -2289,6 +2348,7 @@ function registrarResultadoPartida(motivo="") {
  const cambioElo = modo==="ai" ? calcularCambioElo(resultado,$("dificultad").value) : null;
  estadisticasPartidas.resultados.unshift({
   fecha:new Date().toISOString(),modo,resultado,motivo:String(motivo||""),
+  ...(modo==="ai" ? {dificultad:$("dificultad").value,colorJugador} : {}),
   ...(cambioElo ? {cambioElo:cambioElo.cambio,elo:cambioElo.rating} : {})
  });
  estadisticasPartidas.resultados=estadisticasPartidas.resultados.slice(0,200);
