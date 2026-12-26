@@ -1772,16 +1772,13 @@ function iniciarMotorAnalisis() {
 
      const posicion = posicionesAnalisis[indiceAnalisis];
      if (posicion) {
-      const valorBlancas = posicion.turno === "w" ? puntuacion : -puntuacion;
+      const mejorUci = variacionPrincipal[0] || mejorMovimiento;
       resultadosAnalisis.push({
        numero:posicion.numero,
        san:posicion.san,
        jugador:posicion.jugador,
        fen:posicion.fen,
-       mejorUci:mejorMovimiento,
-       variacion:variacionPrincipal,
-       profundidad:profundidadReal,
-       evaluacion:valorBlancas / 100
+       mejorUci:mejorUci
       });
      }
      indiceAnalisis++;
@@ -1904,7 +1901,7 @@ function prepararAnalisisPartida() {
  indiceAnalisis = 0;
 
  historialCompleto.forEach((movimiento,index)=>{
-  partidaAnalisis.move(movimiento);
+  // Analiza la posición anterior a la jugada para encontrar una alternativa mejor.
   posicionesAnalisis.push({
    fen:partidaAnalisis.fen(),
    turno:partidaAnalisis.turn(),
@@ -1912,12 +1909,13 @@ function prepararAnalisisPartida() {
    san:movimiento.san,
    jugador:movimiento.color
   });
+  partidaAnalisis.move(movimiento);
  });
 
  analisisPartidaActivo = true;
  evaluacionPendiente = "";
  $("resultadoAnalisis").textContent =
-  "Analizando "+posicionesAnalisis.length+" movimientos a profundidad "+profundidadTrabajoAnalisis+"...\nNo cierres la página.";
+  "Buscando la mejor jugada que podías hacer antes de cada movimiento...\nNo cierres la página.";
  analizarSiguientePosicion();
 }
 
@@ -1995,32 +1993,22 @@ function finalizarAnalisis() {
  evaluacionOcupada = false;
  tipoTrabajoAnalisis = null;
 
- let texto = "ANÁLISIS TERMINADO\n\n";
- let anterior = null, errores = 0, imprecisiones = 0;
+ let texto = "MEJOR JUGADA EN CADA POSICIÓN\n\n";
  resultadosAnalisis.forEach(r=>{
-  let perdida = 0, etiqueta = "Referencia inicial";
-  if (anterior !== null) {
-   perdida = r.jugador === "w" ? anterior - r.evaluacion : r.evaluacion - anterior;
-   etiqueta = "Correcta";
-   if (perdida >= 2) { etiqueta = "Posible error"; errores++; }
-   else if (perdida >= 1) { etiqueta = "Imprecisión"; imprecisiones++; }
-  }
-  texto += r.numero+". "+r.san+" | Evaluación: "+
-   (r.evaluacion>0?"+":"")+r.evaluacion.toFixed(2)+" | "+etiqueta+
-   "\n   Profundidad alcanzada: "+(r.profundidad || "no disponible")+
-   "\n   Variación principal: "+notacionVariacion(r.fen,r.variacion)+"\n";
-  anterior = r.evaluacion;
+  const mejor = notacionMejorMovimiento(r.fen,r.mejorUci);
+  const lado = r.jugador === "w" ? "blancas" : "negras";
+  const jugadaReal = r.mejorUci && r.mejorUci !== "0000"
+   ? r.mejorUci : "";
+  const coincide = jugadaReal && notacionMejorMovimiento(r.fen,jugadaReal) === r.san;
+  texto += Math.ceil(r.numero/2)+(r.jugador==="w"?". ":"... ")+
+   "Jugaste "+r.san+" ("+lado+").\n";
+  texto += coincide
+   ? "Mejor jugada: "+mejor+" — ¡Elegiste la mejor!\n\n"
+   : "Mejor jugada: "+mejor+"\n\n";
  });
- texto += "\nLa variación principal muestra la secuencia que Stockfish consideró más prometedora desde cada posición. La profundidad indicada es la realmente reportada por el motor.\n";
- texto += "\nResumen aproximado:\nMovimientos analizados: "+resultadosAnalisis.length+
-  "\nPosibles errores: "+errores+"\nPosibles imprecisiones: "+imprecisiones+
-  "\n\nProfundidad utilizada: "+profundidadTrabajoAnalisis+".\nLas clasificaciones son orientativas y dependen de la profundidad de análisis.";
 
+ texto += "Stockfish analizó cada posición justo antes de tu movimiento y muestra solo la mejor jugada que encontró.";
  $("resultadoAnalisis").textContent = texto;
- if (resultadosAnalisis.length) {
-  evaluacionActual = resultadosAnalisis[resultadosAnalisis.length-1].evaluacion;
-  actualizarBarraEvaluacion();
- }
  evaluarPosicionActual();
 }
 
