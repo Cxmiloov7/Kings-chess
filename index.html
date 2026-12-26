@@ -761,24 +761,28 @@ select{
 .estadistica small{color:var(--suave);font-size:11px}
 .historial-resultados{max-height:155px;overflow:auto;padding-left:18px;margin:8px 0 0;color:var(--suave);font-size:12px;line-height:1.6}
 
-/* Ventanas independientes para estadísticas, biblioteca y aperturas */
+/* Pantallas completas: ocultan de verdad la interfaz del tablero */
+.encabezado[hidden],.contenedor[hidden]{display:none!important}
 .ventana-seccion[hidden]{display:none!important}
-.ventana-seccion{max-width:1050px;margin:0 auto;background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:clamp(14px,3vw,28px);min-height:65vh}
-.ventana-cabecera{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:15px;border-bottom:1px solid var(--borde)}
-.ventana-cabecera h2{margin:0;font-size:clamp(20px,3vw,27px)}
-.ventana-cabecera p{margin:5px 0 0;color:var(--suave);font:13px Arial}
-.volver-ventana{flex:0 0 auto;border:1px solid #555d63;border-radius:8px;background:#343a3f;color:white;padding:10px 13px;font-weight:bold}
-.ventana-contenido{max-width:900px;margin:0 auto}
-.ventana-contenido>.panel-estadisticas,.ventana-contenido>#panelBiblioteca{display:block;width:100%;margin:0;padding:clamp(12px,2vw,22px)}
-.ventana-contenido>#vistaAperturas{display:block;width:100%;margin:0;padding:clamp(12px,2vw,22px)}
-.ventana-contenido .estadisticas-grid{grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
-.ventana-contenido .estadistica{padding:16px 10px}
-.ventana-contenido .historial-resultados{max-height:260px}
-.ventana-contenido .lista-aperturas{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));max-height:380px;overflow:auto;padding-right:4px}
-.ventana-contenido #panelBiblioteca .puzzle-opciones{grid-template-columns:repeat(2,minmax(0,1fr))}
-body.ventana-abierta{padding-top:18px}
-@media(max-width:520px){.ventana-seccion{padding:12px}.ventana-cabecera{align-items:flex-start;flex-wrap:wrap}.volver-ventana{width:100%}}
-
+.ventana-seccion:not([hidden]){
+ position:fixed!important;inset:0!important;z-index:10000!important;
+ display:block!important;width:100vw!important;max-width:none!important;
+ height:100vh!important;height:100dvh!important;min-height:100vh!important;
+ margin:0!important;padding:clamp(12px,3vw,28px)!important;
+ border:0!important;border-radius:0!important;box-sizing:border-box!important;
+ overflow-y:auto!important;overscroll-behavior:contain;background:var(--fondo,#17191b)!important;
+}
+.ventana-seccion .ventana-cabecera{position:sticky;top:0;z-index:2;background:var(--fondo,#17191b);padding:8px 0 14px}
+.ventana-seccion .ventana-contenido{width:100%;max-width:980px;margin:0 auto;padding-bottom:30px}
+@media(max-width:600px){
+ .ventana-seccion:not([hidden]){padding:10px!important}
+ .ventana-seccion .ventana-cabecera{gap:10px}
+ .ventana-seccion .volver-ventana{width:auto;min-width:0;padding:10px 12px}
+ .ventana-seccion .ventana-cabecera h2{font-size:20px}
+ .ventana-seccion .ventana-contenido>.panel-estadisticas,
+ .ventana-seccion .ventana-contenido>#panelBiblioteca,
+ .ventana-seccion .ventana-contenido>#vistaAperturas{padding:12px}
+}
 </style>
 </head>
 
