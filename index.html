@@ -760,16 +760,35 @@ select{
 .estadistica strong{display:block;font-size:21px}
 .estadistica small{color:var(--suave);font-size:11px}
 .historial-resultados{max-height:155px;overflow:auto;padding-left:18px;margin:8px 0 0;color:var(--suave);font-size:12px;line-height:1.6}
+
+/* Ventanas independientes para estadísticas, biblioteca y aperturas */
+.ventana-seccion[hidden]{display:none!important}
+.ventana-seccion{max-width:1050px;margin:0 auto;background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:clamp(14px,3vw,28px);min-height:65vh}
+.ventana-cabecera{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:15px;border-bottom:1px solid var(--borde)}
+.ventana-cabecera h2{margin:0;font-size:clamp(20px,3vw,27px)}
+.ventana-cabecera p{margin:5px 0 0;color:var(--suave);font:13px Arial}
+.volver-ventana{flex:0 0 auto;border:1px solid #555d63;border-radius:8px;background:#343a3f;color:white;padding:10px 13px;font-weight:bold}
+.ventana-contenido{max-width:900px;margin:0 auto}
+.ventana-contenido>.panel-estadisticas,.ventana-contenido>#panelBiblioteca{display:block;width:100%;margin:0;padding:clamp(12px,2vw,22px)}
+.ventana-contenido>#vistaAperturas{display:block;width:100%;margin:0;padding:clamp(12px,2vw,22px)}
+.ventana-contenido .estadisticas-grid{grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
+.ventana-contenido .estadistica{padding:16px 10px}
+.ventana-contenido .historial-resultados{max-height:260px}
+.ventana-contenido .lista-aperturas{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));max-height:380px;overflow:auto;padding-right:4px}
+.ventana-contenido #panelBiblioteca .puzzle-opciones{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.ventana-abierta{padding-top:18px}
+@media(max-width:520px){.ventana-seccion{padding:12px}.ventana-cabecera{align-items:flex-start;flex-wrap:wrap}.volver-ventana{width:100%}}
+
 </style>
 </head>
 
 <body>
-<header class="encabezado">
+<header class="encabezado" id="encabezadoPrincipal">
  <h1>♟ King's Chess ♟</h1>
  <p class="subtitulo">Juega, analiza y mejora tu ajedrez</p>
 </header>
 
-<main class="contenedor">
+<main class="contenedor" id="contenedorPrincipal">
  <section class="zona-tablero">
   <div class="estado" id="estado">Preparando partida...</div>
 
@@ -1027,6 +1046,20 @@ select{
   </section>
  </aside>
 </main>
+
+
+<section class="ventana-seccion" id="ventanaEstadisticas" hidden>
+ <div class="ventana-cabecera"><button class="volver-ventana" type="button" data-cerrar-ventana>← Volver al tablero</button><div><h2>📈 Estadísticas</h2><p>Tu rendimiento, clasificación Elo y evolución en King's Chess.</p></div></div>
+ <div class="ventana-contenido" id="contenidoEstadisticas"></div>
+</section>
+<section class="ventana-seccion" id="ventanaBiblioteca" hidden>
+ <div class="ventana-cabecera"><button class="volver-ventana" type="button" data-cerrar-ventana>← Volver al tablero</button><div><h2>📚 Biblioteca de partidas</h2><p>Organiza, recupera e importa tus partidas.</p></div></div>
+ <div class="ventana-contenido" id="contenidoBiblioteca"></div>
+</section>
+<section class="ventana-seccion" id="ventanaAperturas" hidden>
+ <div class="ventana-cabecera"><button class="volver-ventana" type="button" data-cerrar-ventana>← Volver al tablero</button><div><h2>📖 Explorador de aperturas</h2><p>Busca, estudia y explora líneas principales y variantes.</p></div></div>
+ <div class="ventana-contenido" id="contenidoAperturas"></div>
+</section>
 
 <script type="module">
 import { Chess } from
@@ -1502,6 +1535,7 @@ function cargarPartidaBiblioteca() {
    "Partida recuperada. Puedes revisar sus movimientos o analizarla.";
   dibujarTablero();
   actualizarRelojVisual();
+  cerrarVentana();
   document.querySelector('[data-vista="jugar"]').click();
  } catch(error) {
   console.error("No se pudo cargar la partida guardada:",error);
@@ -3184,14 +3218,44 @@ function configurarPanelDesplegable(botonId,panelId,textoMostrar,textoOcultar) {
  });
 }
 
-configurarPanelDesplegable(
- "toggleEstadisticas","panelEstadisticas",
- "📈 Mostrar estadísticas","📈 Ocultar estadísticas"
-);
-configurarPanelDesplegable(
- "toggleBiblioteca","panelBiblioteca",
- "📚 Mostrar biblioteca de partidas","📚 Ocultar biblioteca de partidas"
-);
+function abrirVentana(nombre) {
+ const destinos = {
+  estadisticas:"ventanaEstadisticas",
+  biblioteca:"ventanaBiblioteca",
+  aperturas:"ventanaAperturas"
+ };
+ const id = destinos[nombre];
+ if (!id) return;
+ if (nombre==="aperturas" && !modoApertura) entrarAperturas();
+ document.querySelectorAll(".ventana-seccion").forEach(v=>v.hidden=true);
+ $("contenedorPrincipal").hidden = true;
+ $("encabezadoPrincipal").hidden = true;
+ $(id).hidden = false;
+ document.body.classList.add("ventana-abierta");
+ window.scrollTo(0,0);
+}
+function cerrarVentana() {
+ const estabaEnAperturas = !$("ventanaAperturas").hidden;
+ document.querySelectorAll(".ventana-seccion").forEach(v=>v.hidden=true);
+ $("contenedorPrincipal").hidden = false;
+ $("encabezadoPrincipal").hidden = false;
+ document.body.classList.remove("ventana-abierta");
+ if (estabaEnAperturas && modoApertura) salirAperturas();
+ window.scrollTo(0,0);
+}
+function prepararVentanasIndependientes() {
+ $("contenidoEstadisticas").appendChild($("panelEstadisticas"));
+ $("contenidoBiblioteca").appendChild($("panelBiblioteca"));
+ $("contenidoAperturas").appendChild($("vistaAperturas"));
+ $("panelEstadisticas").hidden = false;
+ $("panelBiblioteca").hidden = false;
+ $("vistaAperturas").hidden = false;
+ $("vistaAperturas").classList.remove("vista-herramienta");
+ $("toggleEstadisticas").addEventListener("click",()=>abrirVentana("estadisticas"));
+ $("toggleBiblioteca").addEventListener("click",()=>abrirVentana("biblioteca"));
+ document.querySelectorAll("[data-cerrar-ventana]").forEach(b=>b.addEventListener("click",cerrarVentana));
+}
+prepararVentanasIndependientes();
 
 document.querySelectorAll(".opcion-tablero").forEach(boton=>{
  boton.addEventListener("click",()=>{
@@ -3239,6 +3303,10 @@ document.querySelectorAll(".opcion-ficha").forEach(boton=>{
 
 document.querySelectorAll(".pestana").forEach(boton=>{
  boton.addEventListener("click",()=>{
+  if (boton.dataset.vista==="aperturas") {
+   abrirVentana("aperturas");
+   return;
+  }
   if (boton.dataset.vista==="aperturas" && !modoApertura) entrarAperturas();
   if (boton.dataset.vista==="jugar" && modoApertura) salirAperturas();
   document.querySelectorAll(".pestana").forEach(b=>{
@@ -3328,7 +3396,7 @@ $("buscarApertura").addEventListener("input",dibujarListaAperturas);
 $("aperturaInicio").addEventListener("click",irInicioApertura);
 $("aperturaAnterior").addEventListener("click",retrocederApertura);
 $("aperturaSiguiente").addEventListener("click",avanzarApertura);
-$("salirAperturas").addEventListener("click",()=>{salirAperturas();document.querySelector('[data-vista="jugar"]').click();});
+$("salirAperturas").addEventListener("click",cerrarVentana);
 
 // ============================================
 // ENTRENAMIENTO: MATE EN UNO
