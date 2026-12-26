@@ -1067,6 +1067,11 @@ let evaluacionOcupada = false;
 let ultimaFenEvaluada = "";
 let evaluacionPendiente = "";
 let analisisPartidaActivo = false;
+let solicitudAnalisisPendiente = false;
+let tipoTrabajoAnalisis = null;
+let trabajoAnalisisCancelado = false;
+let fenTrabajoAnalisis = "";
+let turnoTrabajoAnalisis = "w";
 let posicionesAnalisis = [];
 let indiceAnalisis = 0;
 let resultadosAnalisis = [];
@@ -1339,7 +1344,6 @@ function reiniciarMotor() {
 
 function iniciarMotorAnalisis() {
  if (analisisIniciado) return;
-
  analisisIniciado = true;
 
  try {
@@ -1355,58 +1359,74 @@ function iniciarMotorAnalisis() {
 
    if (mensaje === "readyok") {
     analisisListo = true;
-    evaluarPosicionActual();
+    if (solicitudAnalisisPendiente && !evaluacionOcupada) prepararAnalisisPartida();
+    else evaluarPosicionActual();
     return;
    }
 
    if (mensaje.startsWith("info")) {
-    const coincidencia = mensaje.match(/score cp (-?\d+)/);
-
-    if (coincidencia) {
-     ultimoCp = Number(coincidencia[1]);
-    }
-
-    const mate = mensaje.match(/score mate (-?\d+)/);
-    if (mate) {
-     ultimoCp = Number(mate[1]) > 0 ? 1000 : -1000;
-    }
-
+    const cp = mensaje.match(/score cp (-?\\d+)/);
+    if (cp) ultimoCp = Number(cp[1]);
+    const mate = mensaje.match(/score mate (-?\\d+)/);
+    if (mate) ultimoCp = Number(mate[1]) > 0 ? 1000 : -1000;
     return;
    }
 
    if (mensaje.startsWith("bestmove")) {
+    const trabajoTerminado = tipoTrabajoAnalisis;
+    const fueCancelado = trabajoAnalisisCancelado;
+    const fenEvaluado = fenTrabajoAnalisis;
+    const turnoEvaluado = turnoTrabajoAnalisis;
+    const puntuacion = ultimoCp;
+
     evaluacionOcupada = false;
+    tipoTrabajoAnalisis = null;
+    trabajoAnalisisCancelado = false;
 
-    if (analisisPartidaActivo) {
+    // Stockfish también responde bestmove después de recibir "stop".
+    if (fueCancelado) {
+     if (solicitudAnalisisPendiente) prepararAnalisisPartida();
+     else evaluarPosicionActual();
+     return;
+    }
+
+    if (trabajoTerminado === "partida") {
+     if (!analisisPartidaActivo) {
+      if (solicitudAnalisisPendiente) prepararAnalisisPartida();
+      else evaluarPosicionActual();
+      return;
+     }
+
      const posicion = posicionesAnalisis[indiceAnalisis];
-
      if (posicion) {
-      const valorBlancas =
-       posicion.turno === "w" ? ultimoCp : -ultimoCp;
-
+      const valorBlancas = posicion.turno === "w" ? puntuacion : -puntuacion;
       resultadosAnalisis.push({
        numero:posicion.numero,
        san:posicion.san,
+       jugador:posicion.jugador,
        evaluacion:valorBlancas / 100
       });
      }
-
      indiceAnalisis++;
      analizarSiguientePosicion();
      return;
     }
 
-    const valorBlancas =
-     juego.turn() === "w" ? ultimoCp : -ultimoCp;
+    if (trabajoTerminado === "evaluacion") {
+     if (fenEvaluado === juego.fen() && !analisisPartidaActivo && !modoPuzzle) {
+      const valorBlancas = turnoEvaluado === "w" ? puntuacion : -puntuacion;
+      evaluacionActual = valorBlancas / 100;
+      actualizarBarraEvaluacion();
+     }
 
-    evaluacionActual = valorBlancas / 100;
-    actualizarBarraEvaluacion();
+     if (solicitudAnalisisPendiente) {
+      prepararAnalisisPartida();
+      return;
+     }
 
-    if (
-     evaluacionPendiente &&
-     evaluacionPendiente !== ultimaFenEvaluada
-    ) {
-     evaluarPosicionActual();
+     if (!analisisPartidaActivo && !modoPuzzle && juego.fen() !== fenEvaluado) {
+      evaluarPosicionActual();
+     }
     }
    }
   };
@@ -1415,37 +1435,182 @@ function iniciarMotorAnalisis() {
    console.error("Error del motor de análisis:",error);
    analisisListo = false;
    analisisIniciado = false;
+   evaluacionOcupada = false;
+   tipoTrabajoAnalisis = null;
+   trabajoAnalisisCancelado = false;
+   solicitudAnalisisPendiente = false;
+   analisisPartidaActivo = false;
    $("resultadoAnalisis").textContent =
     "No se pudo cargar el motor de análisis. Comprueba los archivos Stockfish.";
   };
 
   motorAnalisis.postMessage("uci");
-
  } catch(error) {
-  console.error(error);
+  console.error("No se pudo iniciar Stockfish:",error);
   analisisIniciado = false;
+  analisisListo = false;
+  $("resultadoAnalisis").textContent =
+   "No se pudo iniciar el motor de análisis. Comprueba los archivos Stockfish.";
  }
 }
 
 function evaluarPosicionActual() {
- if (
-  !analisisListo ||
-  evaluacionOcupada ||
-  analisisPartidaActivo ||
-  modoPuzzle
- ) return;
+ if (!analisisListo || analisisPartidaActivo || solicitudAnalisisPendiente || modoPuzzle) return;
 
  const fen = juego.fen();
-
- if (fen === ultimaFenEvaluada) return;
+ if (evaluacionOcupada) {
+  evaluacionPendiente = fen;
+  return;
+ }
+ if (fen === ultimaFenEvaluada) {
+  evaluacionPendiente = "";
+  return;
+ }
 
  ultimaFenEvaluada = fen;
- evaluacionPendiente = fen;
+ evaluacionPendiente = "";
+ fenTrabajoAnalisis = fen;
+ turnoTrabajoAnalisis = juego.turn();
+ tipoTrabajoAnalisis = "evaluacion";
+ trabajoAnalisisCancelado = false;
  evaluacionOcupada = true;
  ultimoCp = 0;
 
  motorAnalisis.postMessage("position fen " + fen);
  motorAnalisis.postMessage("go depth 8");
+}
+
+function solicitarAnalisisPartida() {
+ if (modoPuzzle) {
+  $("resultadoAnalisis").textContent =
+   "Sal primero del modo entrenamiento iniciando una nueva partida.";
+  return;
+ }
+ if (!juego.history().length) {
+  $("resultadoAnalisis").textContent = "Primero debes realizar algunos movimientos.";
+  return;
+ }
+ if (analisisPartidaActivo || solicitudAnalisisPendiente) return;
+
+ solicitudAnalisisPendiente = true;
+ iniciarMotorAnalisis();
+
+ if (!analisisListo) {
+  $("resultadoAnalisis").textContent =
+   "Preparando Stockfish. El análisis comenzará automáticamente cuando el motor esté listo...";
+  return;
+ }
+ if (evaluacionOcupada) {
+  $("resultadoAnalisis").textContent =
+   "Terminando la evaluación actual. El análisis de la partida comenzará enseguida...";
+  return;
+ }
+ prepararAnalisisPartida();
+}
+
+function prepararAnalisisPartida() {
+ if (!solicitudAnalisisPendiente || !analisisListo || evaluacionOcupada) return;
+ if (!juego.history().length) {
+  solicitudAnalisisPendiente = false;
+  $("resultadoAnalisis").textContent = "Primero debes realizar algunos movimientos.";
+  return;
+ }
+
+ solicitudAnalisisPendiente = false;
+ const partidaAnalisis = new Chess();
+ const historialCompleto = juego.history({verbose:true});
+ posicionesAnalisis = [];
+ resultadosAnalisis = [];
+ indiceAnalisis = 0;
+
+ historialCompleto.forEach((movimiento,index)=>{
+  partidaAnalisis.move(movimiento);
+  posicionesAnalisis.push({
+   fen:partidaAnalisis.fen(),
+   turno:partidaAnalisis.turn(),
+   numero:index+1,
+   san:movimiento.san,
+   jugador:movimiento.color
+  });
+ });
+
+ analisisPartidaActivo = true;
+ evaluacionPendiente = "";
+ $("resultadoAnalisis").textContent =
+  "Analizando "+posicionesAnalisis.length+" movimientos...\\nNo cierres la página.";
+ analizarSiguientePosicion();
+}
+
+function detenerAnalisis() {
+ solicitudAnalisisPendiente = false;
+ analisisPartidaActivo = false;
+ posicionesAnalisis = [];
+ indiceAnalisis = 0;
+ resultadosAnalisis = [];
+
+ if (motorAnalisis && evaluacionOcupada) {
+  trabajoAnalisisCancelado = true;
+  motorAnalisis.postMessage("stop");
+ } else {
+  evaluacionOcupada = false;
+  tipoTrabajoAnalisis = null;
+  trabajoAnalisisCancelado = false;
+ }
+ $("resultadoAnalisis").textContent = "Análisis detenido.";
+}
+
+$("detenerAnalisis").addEventListener("click",detenerAnalisis);
+$("analizarPartida").addEventListener("click",solicitarAnalisisPartida);
+
+function analizarSiguientePosicion() {
+ if (!analisisPartidaActivo) return;
+ if (indiceAnalisis>=posicionesAnalisis.length) {
+  finalizarAnalisis();
+  return;
+ }
+
+ const posicion = posicionesAnalisis[indiceAnalisis];
+ evaluacionOcupada = true;
+ tipoTrabajoAnalisis = "partida";
+ trabajoAnalisisCancelado = false;
+ fenTrabajoAnalisis = posicion.fen;
+ turnoTrabajoAnalisis = posicion.turno;
+ ultimoCp = 0;
+ fenAnalisisActual = posicion.fen;
+
+ motorAnalisis.postMessage("position fen "+posicion.fen);
+ motorAnalisis.postMessage("go depth 9");
+}
+
+function finalizarAnalisis() {
+ analisisPartidaActivo = false;
+ evaluacionOcupada = false;
+ tipoTrabajoAnalisis = null;
+
+ let texto = "ANÁLISIS TERMINADO\\n\\n";
+ let anterior = null, errores = 0, imprecisiones = 0;
+ resultadosAnalisis.forEach(r=>{
+  let perdida = 0, etiqueta = "Referencia inicial";
+  if (anterior !== null) {
+   perdida = r.jugador === "w" ? anterior - r.evaluacion : r.evaluacion - anterior;
+   etiqueta = "Correcta";
+   if (perdida >= 2) { etiqueta = "Posible error"; errores++; }
+   else if (perdida >= 1) { etiqueta = "Imprecisión"; imprecisiones++; }
+  }
+  texto += r.numero+". "+r.san+" | Evaluación: "+
+   (r.evaluacion>0?"+":"")+r.evaluacion.toFixed(2)+" | "+etiqueta+"\\n";
+  anterior = r.evaluacion;
+ });
+ texto += "\\nResumen aproximado:\\nMovimientos analizados: "+resultadosAnalisis.length+
+  "\\nPosibles errores: "+errores+"\\nPosibles imprecisiones: "+imprecisiones+
+  "\\n\\nLas clasificaciones son orientativas y dependen de la profundidad de análisis.";
+
+ $("resultadoAnalisis").textContent = texto;
+ if (resultadosAnalisis.length) {
+  evaluacionActual = resultadosAnalisis[resultadosAnalisis.length-1].evaluacion;
+  actualizarBarraEvaluacion();
+ }
+ evaluarPosicionActual();
 }
 
 function actualizarBarraEvaluacion() {
