@@ -2088,6 +2088,9 @@ progresoEntrenamiento.pistasPorReto = Object.fromEntries(
 // ============================================
 
 const CLAVE_BIBLIOTECA = "kingsChessLibraryV1";
+// Límites defensivos para evitar importaciones y bibliotecas excesivamente grandes.
+const MAX_PGN_CARACTERES = 250000;
+const MAX_PARTIDAS_BIBLIOTECA = 200;
 let bibliotecaPartidas = [];
 
 function cargarBiblioteca() {
@@ -2095,7 +2098,9 @@ function cargarBiblioteca() {
   const datos = JSON.parse(localStorage.getItem(CLAVE_BIBLIOTECA) || "[]");
   bibliotecaPartidas = Array.isArray(datos)
    ? datos.filter(p=>p && typeof p.id==="string" &&
-      typeof p.nombre==="string" && typeof p.pgn==="string")
+      typeof p.nombre==="string" && typeof p.pgn==="string" &&
+      p.pgn.length<=MAX_PGN_CARACTERES)
+     .slice(0,MAX_PARTIDAS_BIBLIOTECA)
    : [];
  } catch(error) {
   console.warn("No se pudo cargar la biblioteca:",error);
@@ -2106,6 +2111,8 @@ function cargarBiblioteca() {
 
 function guardarBiblioteca() {
  try {
+  // Conserva las partidas más recientes y limita el almacenamiento local.
+  bibliotecaPartidas = bibliotecaPartidas.slice(0,MAX_PARTIDAS_BIBLIOTECA);
   localStorage.setItem(CLAVE_BIBLIOTECA,JSON.stringify(bibliotecaPartidas));
   actualizarListaPartidas();
   return true;
@@ -2234,11 +2241,22 @@ function exportarPartidaBiblioteca() {
 }
 
 function importarPartidaPGN() {
- const pgn = $("textoPGN").value.trim();
- if (!pgn) {
+ const textoPGN = $("textoPGN").value;
+ if (!textoPGN.trim()) {
   $("estadoBiblioteca").textContent = "Pega un PGN en el cuadro antes de importarlo.";
   return;
  }
+ if (textoPGN.length > MAX_PGN_CARACTERES) {
+  $("estadoBiblioteca").textContent =
+   "El PGN supera el límite de 250.000 caracteres. Reduce el contenido e inténtalo de nuevo.";
+  return;
+ }
+ if (bibliotecaPartidas.length >= MAX_PARTIDAS_BIBLIOTECA) {
+  $("estadoBiblioteca").textContent =
+   "La biblioteca alcanzó el límite de 200 partidas. Elimina alguna antes de importar otra.";
+  return;
+ }
+ const pgn = textoPGN.trim();
 
  try {
   const prueba = new Chess();
