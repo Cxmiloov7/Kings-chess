@@ -1225,6 +1225,9 @@ body.home-screen #menuInicio.config-abierta .menu-configuracion{display:block}
  }
 }
 
+
+.boton-revancha{display:block;width:100%;margin:10px 0;padding:12px;border:1px solid #c59a5d;border-radius:9px;background:linear-gradient(135deg,#e8c58c,#b88a4c);color:#17191b;font-weight:800;font-size:14px;cursor:pointer}
+.boton-revancha[hidden]{display:none}
 </style>
 </head>
 
@@ -1287,6 +1290,7 @@ body.home-screen #menuInicio.config-abierta .menu-configuracion{display:block}
    <button class="control" id="deshacer">↶ Deshacer</button>
    <button class="control" id="cancelarPremovimientos">✕ Premoves</button>
   </div>
+  <button type="button" class="boton-revancha" id="revanchaPartida" hidden>↻ Jugar otra partida</button>
   <div class="acciones-partida">
    <button type="button" class="boton-opciones-partida" id="toggleAccionesPartida" aria-expanded="false" aria-controls="menuAccionesPartida">⋯ Opciones de partida</button>
    <div class="menu-acciones-partida" id="menuAccionesPartida" hidden>
@@ -3142,6 +3146,7 @@ $("controlTiempo").addEventListener("change",()=>{
 // ============================================
 
 function nuevaPartida(iniciarAhora = false) {
+ $("revanchaPartida").hidden=true;
  if (navegandoHistorial) volverAPosicionActual();
  $("menuAccionesPartida").hidden=true;
  $("toggleAccionesPartida").setAttribute("aria-expanded","false");
@@ -3327,6 +3332,7 @@ function finalizarPorTiempo(color) {
   (color === "w" ? "negras" : "blancas");
 
  informacion.textContent = "La partida terminó por tiempo.";
+ mostrarRevancha();
  sonido("final");
  actualizarBotones();
 }
@@ -3647,6 +3653,7 @@ function procesarDespuesDeJugada() {
 
  if (juego.isGameOver()) {
   registrarResultadoPartida(juego.isCheckmate() ? "jaque mate" : "tablas");
+  mostrarRevancha();
   detenerReloj();
   partidaActiva = false;
   sonido("final");
@@ -3867,9 +3874,12 @@ function actualizarCapturas() {
  $("capturasNegras").innerHTML = formato("b");
 }
 
+function mostrarRevancha(){ $("revanchaPartida").hidden=modoPuzzle||modoApertura||!partidaYaRegistrada; }
+
 function actualizarBotones() {
  $("deshacer").disabled = juego.history().length===0 || pensando || navegandoHistorial;
  $("rendirsePartida").disabled = !partidaActiva || modoPuzzle || modoApertura;
+ mostrarRevancha();
  actualizarControlesHistorial();
 }
 
@@ -3934,9 +3944,18 @@ $("rendirsePartida").addEventListener("click",()=>{
   ? "Te has rendido. La partida quedó registrada como derrota."
   : "La partida terminó por rendición. Ganan las "+(juego.turn()==="w"?"negras":"blancas")+".";
  $("estadoHerramienta").textContent=estado.textContent;
+ mostrarRevancha();
  sonido("final");
  actualizarBotones();
  dibujarTablero();
+});
+
+$("revanchaPartida").addEventListener("click",()=>{
+ $("menuAccionesPartida").hidden=true;
+ nuevaPartida(true);
+ $("revanchaPartida").hidden=true;
+ $("estadoHerramienta").textContent="¡Revancha! La nueva partida ha comenzado.";
+ $("tablero").scrollIntoView({behavior:"smooth",block:"center"});
 });
 
 $("salirPartida").addEventListener("click",()=>{
