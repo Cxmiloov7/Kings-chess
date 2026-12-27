@@ -809,6 +809,19 @@ select{
 
 
 /* Estadísticas de partidas */
+
+.perfil-jugador{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin:10px 0 14px;padding:13px;border:1px solid #50575d;border-radius:10px;background:linear-gradient(135deg,#292d31,#1c2024)}
+.perfil-avatar{width:58px;height:58px;display:grid;place-items:center;border-radius:50%;background:#3c4146;border:2px solid #d8b778;font-size:30px}
+.perfil-identidad{min-width:0}.perfil-identidad strong{display:block;font-size:17px;overflow-wrap:anywhere}.perfil-identidad small{display:block;margin-top:4px;color:var(--suave);font:11px Arial}
+.perfil-edicion{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 82px auto;gap:7px;align-items:end}
+.perfil-edicion input,.perfil-edicion select{min-width:0;width:100%;padding:9px;border:1px solid #50575d;border-radius:7px;background:#17191b;color:white}
+.perfil-edicion label{display:block;margin-bottom:5px;color:#bfc2c5;font:10px Arial;text-transform:uppercase}
+.perfil-edicion button{padding:9px 11px;border:1px solid #a88750;border-radius:7px;background:#4b3d29;color:#ffe2b1;font-weight:bold}
+.perfil-resumen{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.perfil-resumen div{padding:8px 4px;text-align:center;border-radius:7px;background:#171b1f}
+.perfil-resumen strong{display:block;color:#f0d4a6;font:700 17px Arial}.perfil-resumen small{color:#aeb5bb;font:10px Arial}
+@media(max-width:420px){.perfil-edicion{grid-template-columns:minmax(0,1fr) 72px}.perfil-edicion button{grid-column:1/-1}}
+
 .panel-estadisticas{margin-top:14px;padding:12px;background:var(--panel2);border:1px solid var(--borde);border-radius:10px;text-align:left}
 .estadisticas-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
 .estadistica{padding:9px;background:var(--panel);border-radius:7px;text-align:center}
@@ -1434,6 +1447,20 @@ body.home-screen #menuInicio.config-abierta .menu-configuracion{display:block}
    <button class="boton-secundario" id="toggleEstadisticas" type="button" aria-expanded="false" aria-controls="panelEstadisticas">📈 Mostrar estadísticas</button>
    <div class="panel-estadisticas" id="panelEstadisticas" hidden>
     <h3>📈 Estadísticas de partidas</h3>
+    <div class="perfil-jugador">
+     <div class="perfil-avatar" id="perfilAvatar">♟</div>
+     <div class="perfil-identidad"><strong id="perfilNombreVisible">Jugador</strong><small id="perfilRango">Principiante · ¡Comienza a jugar!</small></div>
+     <div class="perfil-edicion">
+      <div><label for="perfilNombre">Nombre del jugador</label><input id="perfilNombre" maxlength="20" placeholder="Tu nombre" autocomplete="off"></div>
+      <div><label for="perfilIcono">Avatar</label><select id="perfilIcono"><option>♟</option><option>♞</option><option>♜</option><option>♛</option><option>👑</option><option>⭐</option><option>🐉</option><option>🦊</option></select></div>
+      <button type="button" id="guardarPerfil">Guardar perfil</button>
+     </div>
+     <div class="perfil-resumen">
+      <div><strong id="perfilPartidas">0</strong><small>Partidas</small></div>
+      <div><strong id="perfilVictorias">0</strong><small>Victorias IA</small></div>
+      <div><strong id="perfilElo">1200</strong><small>Elo</small></div>
+     </div>
+    </div>
     <div class="elo-panel" style="margin:10px 0;padding:12px;border:1px solid #50575d;border-radius:9px;background:rgba(255,255,255,.035)">
      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><strong>🏆 Clasificación Elo</strong><span id="eloCambio" style="font-size:12px;color:var(--suave)">Sin partidas clasificadas</span></div>
      <div style="font-size:30px;font-weight:800;margin:5px 0"><span id="eloActual">1200</span> <small style="font-size:12px;color:var(--suave);font-weight:400">puntos</small></div>
@@ -2924,6 +2951,40 @@ function porcentajeRendimiento(partidas) {
  const puntos=partidas.reduce((total,r)=>total+(r.resultado==="victoria"?1:r.resultado==="tablas"?.5:0),0);
  return Math.round(puntos/partidas.length*100);
 }
+
+const CLAVE_PERFIL="kingsChessPerfilV1";
+let perfilJugador={nombre:"Jugador",icono:"♟"};
+function cargarPerfilJugador(){
+ try{
+  const guardado=JSON.parse(localStorage.getItem(CLAVE_PERFIL)||"{}");
+  if(typeof guardado.nombre==="string")perfilJugador.nombre=guardado.nombre.slice(0,20)||"Jugador";
+  if(typeof guardado.icono==="string"&&["♟","♞","♜","♛","👑","⭐","🐉","🦊"].includes(guardado.icono))perfilJugador.icono=guardado.icono;
+ }catch(error){console.warn("No se pudo cargar el perfil:",error);}
+ $("perfilNombre").value=perfilJugador.nombre==="Jugador"?"":perfilJugador.nombre;
+ $("perfilIcono").value=perfilJugador.icono;
+ actualizarPerfilJugador();
+}
+function actualizarPerfilJugador(){
+ if(!$("perfilNombreVisible"))return;
+ const partidas=estadisticasPartidas.resultados;
+ const victorias=partidas.filter(r=>r.modo==="ai"&&r.resultado==="victoria").length;
+ const elo=datosElo.actual;
+ const rango=elo>=2000?"Maestro":elo>=1800?"Experto":elo>=1600?"Avanzado":elo>=1400?"Intermedio":"Principiante";
+ $("perfilNombreVisible").textContent=perfilJugador.nombre;
+ $("perfilAvatar").textContent=perfilJugador.icono;
+ $("perfilRango").textContent=rango+" · King's Chess";
+ $("perfilPartidas").textContent=partidas.length;
+ $("perfilVictorias").textContent=victorias;
+ $("perfilElo").textContent=elo;
+}
+$("guardarPerfil").addEventListener("click",()=>{
+ perfilJugador.nombre=$("perfilNombre").value.trim().slice(0,20)||"Jugador";
+ perfilJugador.icono=$("perfilIcono").value;
+ try{localStorage.setItem(CLAVE_PERFIL,JSON.stringify(perfilJugador));}catch(error){console.warn("No se pudo guardar el perfil:",error);}
+ $("perfilNombre").value=perfilJugador.nombre==="Jugador"?"":perfilJugador.nombre;
+ actualizarPerfilJugador();
+});
+
 function actualizarEstadisticas() {
  const lista = estadisticasPartidas.resultados;
  const contraIA = lista.filter(r=>r.modo==="ai");
@@ -2938,6 +2999,7 @@ function actualizarEstadisticas() {
  $("estadPorcentaje").textContent = porcentaje+"%";
  $("estadPvp").textContent = lista.filter(r=>r.modo==="pvp").length;
  actualizarPanelElo();
+ actualizarPerfilJugador();
 
  const puntos=porcentajeRendimiento(contraIA);
  $("estadPuntos").textContent=(puntos===null?"—":puntos+"%");
@@ -4792,6 +4854,7 @@ document.querySelector('[data-vista="entrenar"]')
 
 cargarPreferencias();
 cargarEstadisticas();
+cargarPerfilJugador();
 cargarBiblioteca();
 iniciarMotorAnalisis();
 nuevaPartida(false);
