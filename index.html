@@ -469,6 +469,22 @@ h1{margin:0;font-size:27px;letter-spacing:2px}
  cursor:not-allowed
 }
 
+.acciones-partida{margin-top:9px}
+.boton-opciones-partida{
+ width:100%;padding:10px;border:1px solid #555d63;border-radius:8px;
+ background:#252b30;color:#e8eaec;font-weight:bold
+}
+.menu-acciones-partida{
+ display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px
+}
+.menu-acciones-partida[hidden]{display:none}
+.menu-acciones-partida button{
+ padding:10px 8px;border:1px solid #555d63;border-radius:8px;
+ background:#343a3f;color:white;font-weight:bold
+}
+.menu-acciones-partida .accion-rendirse{border-color:#a94a4a;background:#542b2b}
+.menu-acciones-partida button:disabled{opacity:.4;cursor:not-allowed}
+
 .iniciar{
  width:100%;
  background:#e5e5e5;
@@ -1234,6 +1250,13 @@ body.home-screen #menuInicio.config-abierta .menu-configuracion{display:block}
    <button class="control" id="reiniciar">↻ Reiniciar</button>
    <button class="control" id="deshacer">↶ Deshacer</button>
    <button class="control" id="cancelarPremovimientos">✕ Premoves</button>
+  </div>
+  <div class="acciones-partida">
+   <button type="button" class="boton-opciones-partida" id="toggleAccionesPartida" aria-expanded="false" aria-controls="menuAccionesPartida">⋯ Opciones de partida</button>
+   <div class="menu-acciones-partida" id="menuAccionesPartida" hidden>
+    <button type="button" class="accion-rendirse" id="rendirsePartida">Rendirse</button>
+    <button type="button" id="salirPartida">Salir</button>
+   </div>
   </div>
 
   <details class="historial mobile-acordeon" id="acordeonHistorial" open>
@@ -2888,6 +2911,33 @@ function registrarResultadoPartida(motivo="") {
  actualizarEstadisticas();
 }
 
+function registrarRendicion() {
+ if(partidaYaRegistrada || !partidaActiva || modoPuzzle || !juego) return false;
+
+ const colorRendido = modo==="ai" ? colorJugador : juego.turn();
+ const resultado = modo==="ai"
+  ? "derrota"
+  : colorRendido==="w" ? "negras" : "blancas";
+ const cambioElo = modo==="ai"
+  ? calcularCambioElo("derrota",$("dificultad").value)
+  : null;
+
+ partidaYaRegistrada = true;
+ estadisticasPartidas.resultados.unshift({
+  fecha:new Date().toISOString(),
+  modo,
+  resultado,
+  motivo:"rendición",
+  ...(modo==="ai" ? {dificultad:$("dificultad").value,colorJugador} : {}),
+  ...(cambioElo ? {cambioElo:cambioElo.cambio,elo:cambioElo.rating} : {})
+ });
+ estadisticasPartidas.resultados=estadisticasPartidas.resultados.slice(0,200);
+ try { localStorage.setItem(CLAVE_ESTADISTICAS,JSON.stringify(estadisticasPartidas)); }
+ catch(error) { console.warn("No se pudo guardar la rendición:",error); }
+ actualizarEstadisticas();
+ return true;
+}
+
 // ============================================
 // PRESETS DE CONTROL DE TIEMPO
 // ============================================
@@ -3644,6 +3694,7 @@ function actualizarCapturas() {
 
 function actualizarBotones() {
  $("deshacer").disabled = juego.history().length===0 || pensando || navegandoHistorial;
+ $("rendirsePartida").disabled = !partidaActiva || modoPuzzle || modoApertura;
  actualizarControlesHistorial();
 }
 
@@ -3682,6 +3733,52 @@ function deshacerMovimiento() {
 }
 
 $("deshacer").addEventListener("click",deshacerMovimiento);
+
+$("toggleAccionesPartida").addEventListener("click",()=>{
+ const menu=$("menuAccionesPartida");
+ menu.hidden=!menu.hidden;
+ $("toggleAccionesPartida").setAttribute("aria-expanded",String(!menu.hidden));
+});
+
+$("rendirsePartida").addEventListener("click",()=>{
+ if(!partidaActiva || modoPuzzle || modoApertura) return;
+ if(!window.confirm("¿Seguro que quieres rendirte? La partida se registrará como derrota.")) return;
+ if(!registrarRendicion()) return;
+
+ detenerReloj();
+ reiniciarMotor();
+ partidaActiva=false;
+ pensando=false;
+ premovimiento=null;
+ seleccionada=null;
+ posibles=[];
+ $("menuAccionesPartida").hidden=true;
+ $("toggleAccionesPartida").setAttribute("aria-expanded","false");
+ estado.textContent="Partida terminada por rendición";
+ informacion.textContent=modo==="ai"
+  ? "Te has rendido. La partida quedó registrada como derrota."
+  : "La partida terminó por rendición. Ganan las "+(juego.turn()==="w"?"negras":"blancas")+".";
+ $("estadoHerramienta").textContent=estado.textContent;
+ sonido("final");
+ actualizarBotones();
+ dibujarTablero();
+});
+
+$("salirPartida").addEventListener("click",()=>{
+ if(!window.confirm("¿Quieres salir de la partida y volver al menú principal? La partida actual no se contará en las estadísticas.")) return;
+ $("menuAccionesPartida").hidden=true;
+ $("toggleAccionesPartida").setAttribute("aria-expanded","false");
+ nuevaPartida(false);
+ const panel=document.querySelector(".panel-lateral");
+ if(panel) panel.insertBefore($("acordeonConfiguracion"),panel.firstChild);
+ $("acordeonConfiguracion").open=false;
+ $("menuInicio").classList.remove("config-abierta");
+ $("menuInicio").hidden=false;
+ $("encabezadoPrincipal").hidden=true;
+ $("contenedorPrincipal").hidden=true;
+ document.body.classList.add("home-screen");
+ window.scrollTo(0,0);
+});
 
 $("reiniciar").addEventListener("click",()=>{
  nuevaPartida(false);
