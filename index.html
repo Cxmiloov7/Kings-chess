@@ -1370,6 +1370,7 @@ body.home-screen #menuInicio.config-abierta .menu-configuracion{display:block}
     </div>
    </div>
    </div>
+   </div>
   </details>
 
   <nav class="pestanas">
@@ -3692,6 +3693,16 @@ $("iniciar").addEventListener("click",()=>{
  } else {
   nuevaPartida(true);
  }
+
+ const panel=document.querySelector(".panel-lateral");
+ if(panel) panel.insertBefore($("acordeonConfiguracion"),panel.firstChild);
+ $("acordeonConfiguracion").open=false;
+ $("menuInicio").hidden=true;
+ $("menuInicio").classList.remove("config-abierta");
+ document.body.classList.remove("home-screen");
+ $("encabezadoPrincipal").hidden=false;
+ $("contenedorPrincipal").hidden=false;
+ window.scrollTo(0,0);
 });
 
 // ============================================
@@ -4260,6 +4271,7 @@ $("salirEntrenamiento").addEventListener("click",()=>{
  document.querySelector('[data-vista="jugar"]').click();
  informacion.textContent =
   "Has salido del entrenamiento. Tu progreso quedó guardado.";
+ cerrarVentana();
 });
 
 document.querySelector('[data-vista="entrenar"]')
@@ -4278,20 +4290,6 @@ iniciarMotorAnalisis();
 nuevaPartida(false);
 
 $("iniciar").textContent="♟ Iniciar partida";
-$("iniciar").addEventListener("click",()=>{
- const panel=document.querySelector(".panel-lateral");
- if(panel) panel.insertBefore($("acordeonConfiguracion"),panel.firstChild);
- $("acordeonConfiguracion").open=false;
- $("menuInicio").hidden=true;
- $("menuInicio").classList.remove("config-abierta");
- document.body.classList.remove("home-screen");
- $("encabezadoPrincipal").hidden=false;
- $("contenedorPrincipal").hidden=false;
- window.scrollTo(0,0);
-});
-$("salirEntrenamiento").addEventListener("click",()=>{
- cerrarVentana();
-});
 
 </script>
 
