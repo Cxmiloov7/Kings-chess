@@ -1840,6 +1840,7 @@ let aperturaSeleccionada = null;
 let aperturaPly = 0;
 let aperturaModoPractica = false;
 let practicaAperturaActiva = false;
+let practicaAperturaCompletada = false;
 let practicaAperturaMotor = null;
 let practicaAperturaMotorListo = false;
 let practicaAperturaPensando = false;
@@ -4377,6 +4378,12 @@ function dibujarTableroPracticaApertura() {
 }
 function actualizarVistaPracticaApertura(mensaje) {
  if(!aperturaGame) return;
+ if(aperturaPly>=aperturaSeleccionada.movimientos.length && !practicaAperturaCompletada) {
+  practicaAperturaCompletada=true;
+  progresoPracticaAperturas.completadas++;
+  guardarProgresoPracticaAperturas();
+  actualizarProgresoRepertorioAperturas();
+ }
  $("estadoTableroPracticaApertura").textContent=mensaje;
  $("tituloPracticaApertura").textContent=aperturaSeleccionada.nombre+" · "+aperturaSeleccionada.eco;
  $("subtituloPracticaApertura").textContent="Tú: "+(practicaAperturaColor==="w"?"blancas":"negras")+" · Rival: Stockfish";
@@ -4453,6 +4460,7 @@ function iniciarPracticaApertura() {
   return;
  }
  aperturaExploracionGuardada=aperturaPly;
+ practicaAperturaCompletada=false;
  practicaAperturaColor=$("colorPracticaApertura").value;
  practicaAperturaActiva=true;
  aperturaModoPractica=true;
@@ -4472,6 +4480,7 @@ function iniciarPracticaApertura() {
 function reiniciarPracticaApertura() {
  if(!aperturaSeleccionada || !practicaAperturaActiva) return;
  detenerMotorPracticaApertura();
+ practicaAperturaCompletada=false;
  aperturaGame=new Chess(); aperturaPly=0;
  practicaAperturaSeleccionada=null; practicaAperturaPosibles=[];
  iniciarMotorPracticaApertura();
