@@ -1036,7 +1036,7 @@ body.home-screen #encabezadoPrincipal{display:none!important}
 body.home-screen #contenedorPrincipal{
  position:fixed!important;inset:0!important;display:block!important;
  width:100%!important;max-width:none!important;margin:0!important;padding:0!important;
- overflow:hidden!important;background:radial-gradient(ellipse at 48% 48%,#25313a 0%,#111920 58%,#080d13 100%)!important;
+ overflow:hidden!important;background:radial-gradient(ellipse at 48% 48%,#3d3f41 0%,#323234 58%,#090909 100%)!important;
 }
 body.home-screen #contenedorPrincipal>.zona-tablero{
  display:flex!important;position:absolute!important;inset:0!important;
@@ -1051,7 +1051,7 @@ body.home-screen #contenedorPrincipal #zonaCapturas{
 }
 body.home-screen #contenedorPrincipal #zonaCapturas .tablero{
  display:grid!important;width:100%!important;max-width:none!important;aspect-ratio:1/1!important;
- margin:0!important;border:4px solid rgba(226,194,137,.8)!important;
+ margin:0!important;border:4px solid rgba(255, 255, 255, 0.8)!important;
  border-radius:5px!important;box-shadow:0 0 0 1px rgba(0,0,0,.7),0 24px 70px #0009!important;
 }
 body.home-screen #contenedorPrincipal #zonaCapturas .captura-blancas,
@@ -1069,12 +1069,12 @@ body.home-screen #menuInicio .menu-portada{
  display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center;
 }
 .menu-marca{display:flex;flex-direction:column;align-items:center;gap:5px;text-shadow:0 3px 20px #000}
-.menu-marca span{font-size:clamp(34px,5vw,62px);color:#e7c58c}
+.menu-marca span{font-size:clamp(34px,5vw,62px);color:#f3f3f3}
 .menu-marca strong{font-size:clamp(22px,3vw,36px);letter-spacing:.2em}
 .menu-marca small{font-size:13px;color:#d1d5db;letter-spacing:.08em}
 .menu-jugar{
- min-width:190px;padding:17px 44px;border:1px solid #f5d9a5;border-radius:14px;
- background:linear-gradient(135deg,#e8c58c,#b88a4c);color:#17130e;
+ min-width:190px;padding:17px 44px;border:1px solid #504f4f;border-radius:14px;
+ background:linear-gradient(135deg,#d7d7d7,#d7d7d7);color:#17130e;
  font-size:22px;font-weight:900;letter-spacing:.18em;cursor:pointer;
  box-shadow:0 12px 38px #0008, inset 0 1px #fff9;transition:transform .18s,filter .18s;
 }
@@ -1089,21 +1089,21 @@ body.home-screen #menuInicio .menu-portada{
  color:#f4f4f5;background:rgba(15,23,30,.78);backdrop-filter:blur(12px);
  cursor:pointer;box-shadow:0 5px 18px #0004;transition:background .18s,border-color .18s,transform .18s;
 }
-.menu-accesos button:hover{background:rgba(180,139,79,.9);border-color:#f4d7a2;transform:translateX(-3px)}
+.menu-accesos button:hover{background:rgba(163, 163, 163, 0.9);border-color:#3d2a08;transform:translateX(-3px)}
 .menu-accesos button span{font-size:24px;line-height:1}
 .menu-accesos button small{font-size:10px;font-weight:700;line-height:1.15;text-align:center}
 .menu-configuracion{
  display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
  width:min(560px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;
- padding:22px;border:1px solid #d6b77e66;border-radius:20px;
+ padding:22px;border:1px solid #f7f7f766;border-radius:20px;
  background:rgba(15,22,29,.97);box-shadow:0 24px 90px #000c;backdrop-filter:blur(18px);
 }
 body.home-screen #menuInicio.config-abierta .menu-portada,
 body.home-screen #menuInicio.config-abierta .menu-accesos{display:none}
 body.home-screen #menuInicio.config-abierta .menu-configuracion{display:block}
-.menu-configuracion h2{margin:5px 0 4px;font-size:24px;color:#f3d6a3}
+.menu-configuracion h2{margin:5px 0 4px;font-size:24px;color:#eeeeee}
 .menu-configuracion>p{margin:0 0 14px;color:#c5cbd1;font-size:13px}
-.menu-volver{border:0;background:transparent;color:#e9c995;padding:5px 0;cursor:pointer;font-weight:700}
+.menu-volver{border:0;background:transparent;color:#f7f7f7;padding:5px 0;cursor:pointer;font-weight:700}
 #menuConfigContenido #acordeonConfiguracion{display:block!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
 #menuConfigContenido #acordeonConfiguracion>summary{display:none!important}
 #menuConfigContenido #acordeonConfiguracion>.contenido-acordeon{display:block!important;padding:0!important}
@@ -1112,7 +1112,7 @@ body.home-screen #menuInicio.config-abierta .menu-configuracion{display:block}
 #menuConfigContenido #acordeonConfiguracion select{width:100%;min-width:0}
 #menuConfigContenido #acordeonConfiguracion #iniciar{
  width:100%;margin-top:16px;min-height:50px;font-size:16px;font-weight:800;
- background:linear-gradient(135deg,#e8c58c,#b88a4c);color:#17130e;border:0;border-radius:11px;
+ background:linear-gradient(135deg,#999999,#f3f3f3);color:#17130e;border:0;border-radius:11px;
 }
 #menuConfigContenido #acordeonConfiguracion #abrirAjustes{width:100%;margin-top:8px}
 #menuConfigContenido #panelAjustes{max-height:32vh;overflow:auto}
