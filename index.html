@@ -628,6 +628,12 @@ select{
  font-size:11px;
  padding:10px 4px
 }
+.ajustes-visuales{margin-top:14px;padding:11px;background:#20262b;border:1px solid #454c52;border-radius:8px}
+.ajustes-visuales h3{margin:0 0 10px;color:#e6c58c}
+.ajuste-check{display:flex;align-items:center;gap:9px;padding:8px 2px;color:#e1e5e8;font:12px Arial;cursor:pointer}
+.ajuste-check input{width:17px;height:17px;accent-color:#d8b477;flex-shrink:0}
+.sin-coordenadas .coordenadas{display:none!important}
+.sin-indicadores .casilla.posible::after,.sin-indicadores .casilla.captura::after{display:none!important}
 
 .pestanas{
  display:grid;
@@ -1441,6 +1447,12 @@ body.home-screen #menuInicio.config-abierta .menu-configuracion{display:block}
      <button class="opcion-ficha" data-ficha="esmeralda">💎 Esmeralda</button>
      <button class="opcion-ficha" data-ficha="minimalista">◈ Minimalista</button>
     </div>
+   </div>
+
+   <div class="ajustes-visuales">
+    <h3>Detalles del tablero</h3>
+    <label class="ajuste-check"><input type="checkbox" id="mostrarCoordenadas" checked> Mostrar coordenadas (a–h y 1–8)</label>
+    <label class="ajuste-check"><input type="checkbox" id="mostrarIndicadores" checked> Mostrar movimientos posibles</label>
    </div>
    </div>
    </div>
@@ -4034,6 +4046,8 @@ function guardarPreferencias() {
   const preferencias = {
    tema:document.querySelector(".opcion-tablero.activo")?.dataset.tema || "clasico",
    ficha:document.querySelector(".opcion-ficha.activo")?.dataset.ficha || "clasico",
+   mostrarCoordenadas:$("mostrarCoordenadas").checked,
+   mostrarIndicadores:$("mostrarIndicadores").checked,
    modo:$("modo").value,
    ventajaIA:$("ventajaIA").value,
    dificultad:$("dificultad").value,
@@ -4078,6 +4092,11 @@ function cargarPreferencias() {
 
  const ficha = document.querySelector('.opcion-ficha[data-ficha="'+(preferencias.ficha || "clasico")+'"]');
  if (ficha) ficha.click();
+
+ $("mostrarCoordenadas").checked=preferencias.mostrarCoordenadas!==false;
+ $("mostrarIndicadores").checked=preferencias.mostrarIndicadores!==false;
+ document.body.classList.toggle("sin-coordenadas",!$("mostrarCoordenadas").checked);
+ document.body.classList.toggle("sin-indicadores",!$("mostrarIndicadores").checked);
 }
 
 ["modo","ventajaIA","dificultad","color","tiempoPartida","incrementoReloj","alertaReloj","controlTiempo"].forEach(id=>{
@@ -4094,6 +4113,14 @@ $("abrirTableros").addEventListener("click",()=>{
 
 $("abrirFichas").addEventListener("click",()=>{
  opcionesFichas.hidden = !opcionesFichas.hidden;
+});
+
+["mostrarCoordenadas","mostrarIndicadores"].forEach(id=>{
+ $(id).addEventListener("change",()=>{
+  document.body.classList.toggle("sin-coordenadas",!$("mostrarCoordenadas").checked);
+  document.body.classList.toggle("sin-indicadores",!$("mostrarIndicadores").checked);
+  guardarPreferencias();
+ });
 });
 
 function configurarPanelDesplegable(botonId,panelId,textoMostrar,textoOcultar) {
