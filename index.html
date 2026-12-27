@@ -2119,7 +2119,7 @@ function guardarBiblioteca() {
 function actualizarListaPartidas() {
  const selector = $("partidasGuardadas");
  const seleccionado = selector.value;
- selector.innerHTML = "";
+ selector.replaceChildren();
 
  if (!bibliotecaPartidas.length) {
   const opcion = document.createElement("option");
@@ -3073,7 +3073,7 @@ function actualizarEstadisticas() {
  $("estadMejorRacha").textContent=mejor;
 
  const listaDificultad=$("estadPorDificultad");
- listaDificultad.innerHTML="";
+ listaDificultad.replaceChildren();
  const nombresDificultad={easy:"Fácil",medium:"Intermedio",hard:"Difícil",expert:"Experto"};
  ["easy","medium","hard","expert"].forEach(nivel=>{
   const partidas=contraIA.filter(r=>r.dificultad===nivel);
@@ -3089,7 +3089,7 @@ function actualizarEstadisticas() {
  }
 
  const historial = $("historialEstadisticas");
- historial.innerHTML = "";
+ historial.replaceChildren();
  if (!lista.length) {
   const item=document.createElement("li"); item.textContent="Aún no hay partidas finalizadas."; historial.appendChild(item); return;
  }
@@ -3405,7 +3405,7 @@ function dibujarTablero() {
  const partida = juegoActivo();
  const tableroDestino = modoPuzzle && $("tableroPuzzleVentana") && !$("tableroPuzzleVentana").hidden
   ? $("tableroPuzzleVentana") : tablero;
- tableroDestino.innerHTML = "";
+ tableroDestino.replaceChildren();
 
  const posicion = partida.board();
  const invertir = !modoPuzzle && !modoApertura && modo === "ai" && colorJugador === "b";
@@ -3791,7 +3791,7 @@ function actualizarHistorial() {
  const lista = navegandoHistorial
   ? movimientosHistorialCompleto
   : juego.history({verbose:true});
- historial.innerHTML = "";
+ historial.replaceChildren();
 
  if (!lista.length) {
   historial.textContent = "La partida todavía no ha comenzado.";
@@ -4243,7 +4243,7 @@ function cargarEditorInicial() {
 function dibujarEditor() {
  const zona=$("editorTablero");
  if(!zona)return;
- zona.innerHTML="";
+ zona.replaceChildren();
  for(let r=0;r<8;r++) for(let col=0;col<8;col++){
   const casilla="abcdefgh"[col]+(8-r), pieza=editorPiezas[casilla];
   const boton=document.createElement("button");
@@ -4452,7 +4452,7 @@ function guardarAperturaSeleccionada() {
 }
 function dibujarListaAperturas() {
  const filtro=$("buscarApertura").value.trim().toLowerCase(), lista=$("listaAperturas");
- lista.innerHTML="";
+ lista.replaceChildren();
  const filtradas=aperturasDisponibles.filter(a=>
   (!aperturaSoloRepertorio || repertorioAperturas.includes(a.eco)) &&
   (a.nombre.toLowerCase().includes(filtro)||a.eco.toLowerCase().includes(filtro))
@@ -4466,7 +4466,11 @@ function dibujarListaAperturas() {
  filtradas.forEach(apertura=>{
   const boton=document.createElement("button"); boton.type="button";
   boton.className="apertura-item"+(apertura===aperturaSeleccionada?" activa":"");
-  boton.innerHTML="<strong>"+(repertorioAperturas.includes(apertura.eco)?"★ ":"")+apertura.nombre+"</strong><small>Código ECO: "+apertura.eco+" · "+apertura.movimientos.length+" medias jugadas</small>";
+  const nombre=document.createElement("strong");
+  nombre.textContent=(repertorioAperturas.includes(apertura.eco)?"★ ":"")+apertura.nombre;
+  const detalle=document.createElement("small");
+  detalle.textContent="Código ECO: "+apertura.eco+" · "+apertura.movimientos.length+" medias jugadas";
+  boton.append(nombre,detalle);
   boton.addEventListener("click",()=>cargarApertura(apertura)); lista.appendChild(boton);
  });
 }
@@ -4532,7 +4536,7 @@ function actualizarLineaPracticaApertura() {
 function dibujarTableroPracticaApertura() {
  const zona=$("tableroPracticaApertura");
  if(!zona || !aperturaGame) return;
- zona.innerHTML="";
+ zona.replaceChildren();
  const invertir=practicaAperturaColor==="b";
  const posicion=aperturaGame.board();
  for(let fila=0;fila<8;fila++) for(let columna=0;columna<8;columna++) {
@@ -4723,24 +4727,35 @@ function retrocederApertura() {
  actualizarLineaApertura(); actualizarControlesApertura(); dibujarTablero();
 }
 function actualizarLineaApertura() {
- if(!aperturaSeleccionada){$("lineaApertura").textContent="";return;}
- const partes=[];
+ const contenedor=$("lineaApertura");
+ contenedor.replaceChildren();
+ if(!aperturaSeleccionada)return;
+ const agregarTexto=texto=>contenedor.appendChild(document.createTextNode(texto));
+ const agregarActual=texto=>{
+  const actual=document.createElement("span");
+  actual.className="actual";
+  actual.textContent=texto;
+  contenedor.appendChild(actual);
+ };
  if(aperturaModoPractica) {
   for(let i=0;i<aperturaPly;i++) {
-   if(i%2===0) partes.push((Math.floor(i/2)+1)+".");
-   partes.push(i===aperturaPly-1?'<span class="actual">'+aperturaSeleccionada.movimientos[i]+'</span>':aperturaSeleccionada.movimientos[i]);
+   if(i%2===0) agregarTexto((Math.floor(i/2)+1)+". ");
+   if(i===aperturaPly-1) agregarActual(aperturaSeleccionada.movimientos[i]);
+   else agregarTexto(aperturaSeleccionada.movimientos[i]);
+   agregarTexto(" ");
   }
   if(aperturaPly<aperturaSeleccionada.movimientos.length) {
-   if(aperturaPly%2===0) partes.push((Math.floor(aperturaPly/2)+1)+".");
-   partes.push('<span class="actual">?</span>');
+   if(aperturaPly%2===0) agregarTexto((Math.floor(aperturaPly/2)+1)+". ");
+   agregarActual("?");
   }
  } else {
   aperturaSeleccionada.movimientos.forEach((san,i)=>{
-   if(i%2===0)partes.push((Math.floor(i/2)+1)+".");
-   partes.push(i===aperturaPly-1?'<span class="actual">'+san+'</span>':san);
+   if(i%2===0)agregarTexto((Math.floor(i/2)+1)+". ");
+   if(i===aperturaPly-1)agregarActual(san);
+   else agregarTexto(san);
+   if(i<aperturaSeleccionada.movimientos.length-1)agregarTexto(" ");
   });
  }
- $("lineaApertura").innerHTML=partes.join(" ");
 }
 function actualizarControlesApertura() {
  $("aperturaInicio").disabled=!aperturaSeleccionada||aperturaPly===0||aperturaModoPractica;
