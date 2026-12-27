@@ -854,10 +854,19 @@ select{
   padding:7px 9px;
   font-size:12px;
  }
- .reloj-contenedor {display:contents}
- #relojNegras {
+ .reloj-contenedor {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
   grid-row:2;
+  gap:5px;
   width:100%;
+  max-width:none;
+  margin:0;
+ }
+ #relojNegras,#relojBlancas {
+  grid-row:auto;
+  width:100%;
+  min-width:0;
  }
  .tablero-con-capturas {
   grid-row:3;
@@ -867,7 +876,7 @@ select{
   margin:0 auto;
  }
  .tablero-con-capturas .tablero {
-  width:min(100%, calc(100dvh - 270px));
+  width:min(100%, calc(100dvh - 300px));
   max-width:100%;
   aspect-ratio:1/1;
   margin:0 auto;
@@ -893,7 +902,7 @@ select{
  .reloj small {margin:0;font-size:10px}
  .reloj strong {font-size:21px}
  .barra-evaluacion-wrap {
-  grid-row:5;
+  grid-row:4;
   display:flex;
   align-items:center;
   gap:7px;
@@ -905,7 +914,7 @@ select{
  .etiqueta {font-size:10px}
 
  .controles {
-  grid-row:6;
+  grid-row:5;
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
   gap:6px;
@@ -919,7 +928,7 @@ select{
   touch-action:manipulation;
  }
  .historial {
-  grid-row:7;
+  grid-row:6;
   width:100%;
   min-width:0;
   margin:0;
@@ -968,12 +977,12 @@ select{
  }
  .estado-navegacion {font-size:10px}
  .info {
-  grid-row:8;
+  grid-row:7;
   margin:0;
   font-size:11px;
  }
  .panel-lateral {
-  grid-row:9;
+  grid-row:8;
   display:flex;
   flex-direction:column;
   gap:9px;
