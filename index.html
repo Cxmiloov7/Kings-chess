@@ -704,12 +704,11 @@ select{
  color:#aeb4b9
 }
 
-.puzzle-opciones{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:7px;
- margin-top:8px
-}
+.puzzle-resumen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.puzzle-resumen>div{min-width:0;padding:10px 5px;text-align:center;border:1px solid #454c52;border-radius:8px;background:#20262b}
+.puzzle-resumen strong{display:block;font:700 20px Arial;color:#f0d4a6}
+.puzzle-resumen small{display:block;margin-top:4px;color:#aeb5bb;font:10px Arial}
+.puzzle-opciones{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
 
 .puzzle-opciones button{
  background:#30363a;
@@ -1509,13 +1508,20 @@ body.home-screen #menuInicio.config-abierta .menu-configuracion{display:block}
   <section class="bloque-herramienta vista-herramienta" id="vistaEntrenar" hidden>
    <h3>Entrenamiento de ajedrez</h3>
    <p class="aviso">Practica distintos recursos tácticos. Elige un nivel, encuentra la mejor jugada y completa el objetivo de cada posición.</p>
-   <div class="campo" style="margin-bottom:10px">
-    <label for="nivelPuzzle">Nivel de entrenamiento</label>
-    <select id="nivelPuzzle">
-     <option value="todos">Todos los niveles</option>
-     <option value="principiante">Principiante</option>
-     <option value="intermedio">Intermedio</option>
-    </select>
+   <div class="configuracion" style="margin:10px 0">
+    <div class="campo"><label for="nivelPuzzle">Nivel de entrenamiento</label><select id="nivelPuzzle">
+     <option value="todos">Todos los niveles</option><option value="principiante">Principiante</option>
+     <option value="intermedio">Intermedio</option><option value="avanzado">Avanzado</option>
+    </select></div>
+    <div class="campo"><label for="tipoPuzzle">Tipo de táctica</label><select id="tipoPuzzle">
+     <option value="todos">Todas las tácticas</option><option value="mate">Jaque mate</option>
+     <option value="captura">Ganancia de material</option><option value="fork">Ataque doble (horquilla)</option>
+    </select></div>
+   </div>
+   <div class="puzzle-resumen" id="resumenPuzzle" aria-live="polite">
+    <div><strong id="ratingPuzzle">800</strong><small>Rating táctico</small></div>
+    <div><strong id="rachaPuzzle">0</strong><small>Racha actual</small></div>
+    <div><strong id="mejorRachaPuzzle">0</strong><small>Mejor racha</small></div>
    </div>
    <div class="resultado" id="textoPuzzle">Selecciona un desafío para comenzar.</div>
    <div class="puzzle-opciones">
@@ -1932,14 +1938,18 @@ const puzzles = [
   fen:"q6k/8/8/8/8/8/8/R6K w - - 0 1",
   solucion:"a1a8",
   texto:"Las blancas están en jaque. Encuentra la jugada que captura la dama negra y resuelve la amenaza."
+ },
+ {
+  nombre:"Ataque doble - Desafío 1",nivel:"avanzado",tipo:"fork",piezaObjetivo:"q",objetivo:"e5",
+  fen:"5k2/8/1N6/4q3/8/8/K7/8 w - - 0 1",solucion:"b6d7",
+  texto:"Las blancas juegan. Da jaque al rey y ataca simultáneamente la dama negra con una horquilla de caballo."
  }
 ];
 
 const progresoEntrenamiento = {
  completados:[],
  intentos:0,
- pistas:0,
- pistasPorReto:{}
+ pistas:0,pistasPorReto:{},rating:800,correctos:0,rachaActual:0,mejorRacha:0
 };
 try {
  const guardado = JSON.parse(localStorage.getItem("kingsChessTrainingV1") || "{}");
@@ -1947,6 +1957,10 @@ try {
  progresoEntrenamiento.intentos = Number(guardado.intentos) || 0;
  progresoEntrenamiento.pistas = Number(guardado.pistas) || 0;
  progresoEntrenamiento.pistasPorReto = guardado.pistasPorReto || {};
+ progresoEntrenamiento.rating = Math.max(100,Number(guardado.rating) || 800);
+ progresoEntrenamiento.correctos = Number(guardado.correctos) || 0;
+ progresoEntrenamiento.rachaActual = Number(guardado.rachaActual) || 0;
+ progresoEntrenamiento.mejorRacha = Number(guardado.mejorRacha) || 0;
 } catch(error) {
  console.warn("No se pudo recuperar el progreso de entrenamiento:",error);
 }
@@ -1964,9 +1978,11 @@ function actualizarProgresoEntrenamiento() {
  const completados = progresoEntrenamiento.completados
   .filter(indice=>Number.isInteger(indice) && indice>=0 && indice<total).length;
  $("progresoPuzzle").textContent =
-  "Progreso guardado: "+completados+"/"+total+
-  " desafíos completados · Intentos: "+progresoEntrenamiento.intentos+
-  " · Pistas usadas: "+progresoEntrenamiento.pistas;
+  "Progreso guardado: "+completados+"/"+total+" desafíos completados · Resueltos: "+progresoEntrenamiento.correctos+
+  " · Intentos: "+progresoEntrenamiento.intentos+" · Pistas usadas: "+progresoEntrenamiento.pistas;
+ $("ratingPuzzle").textContent=progresoEntrenamiento.rating;
+ $("rachaPuzzle").textContent=progresoEntrenamiento.rachaActual;
+ $("mejorRachaPuzzle").textContent=progresoEntrenamiento.mejorRacha;
 }
 
 function validarDesafios() {
@@ -1982,6 +1998,12 @@ function validarDesafios() {
    if (!jugada) return false;
    if (p.tipo==="mate") return prueba.isCheckmate();
    if (p.tipo==="captura") return jugada.captured===p.piezaObjetivo;
+   if (p.tipo==="fork") {
+    const objetivo=prueba.get(p.objetivo),atacante=prueba.get(uci.slice(2,4));
+    if(!prueba.isCheck()||!objetivo||objetivo.type!==p.piezaObjetivo||!atacante||atacante.type!=="n"||objetivo.color===atacante.color)return false;
+    const f="abcdefgh",dx=Math.abs(f.indexOf(p.objetivo[0])-f.indexOf(uci.slice(2,4)[0])),dy=Math.abs(Number(p.objetivo[1])-Number(uci.slice(2,4)[1]));
+    return (dx===1&&dy===2)||(dx===2&&dy===1);
+   }
    return false;
   } catch(error) {
    console.error("Desafío descartado por posición o solución inválida:",p.nombre,error);
@@ -4594,9 +4616,9 @@ $("salirAperturas").addEventListener("click",cerrarVentana);
 // ============================================
 
 function listaDesafiosEntrenamiento() {
- const nivel = $("nivelPuzzle")?.value || "todos";
+ const nivel=$("nivelPuzzle")?.value||"todos",tipo=$("tipoPuzzle")?.value||"todos";
  return desafiosValidos.map((desafio,indice)=>({...desafio,indiceOriginal:indice}))
-  .filter(desafio=>nivel==="todos" || desafio.nivel===nivel);
+  .filter(desafio=>(nivel==="todos"||desafio.nivel===nivel)&&(tipo==="todos"||desafio.tipo===tipo));
 }
 
 function desafioActual() {
@@ -4617,13 +4639,10 @@ function cargarPuzzle(indice) {
  puzzleSeleccionada = null;
  puzzlePosibles = [];
 
- $("textoPuzzle").textContent =
-  desafio.nombre+" · "+(desafio.nivel==="principiante"?"Principiante":"Intermedio")+
-  "\n"+desafio.texto;
-
- $("resultadoPuzzle").textContent = desafio.tipo==="mate"
-  ? "Objetivo: encuentra el jaque mate en una jugada."
-  : "Objetivo: captura la dama negra con una jugada legal.";
+ const niveles={principiante:"Principiante",intermedio:"Intermedio",avanzado:"Avanzado"};
+ const tipos={mate:"Jaque mate",captura:"Ganancia de material",fork:"Ataque doble · Horquilla"};
+ $("textoPuzzle").textContent=desafio.nombre+" · "+niveles[desafio.nivel]+" · "+tipos[desafio.tipo]+"\n"+desafio.texto;
+ $("resultadoPuzzle").textContent=desafio.tipo==="mate"?"Objetivo: encuentra el jaque mate en una jugada.":desafio.tipo==="captura"?"Objetivo: captura la pieza indicada.":"Objetivo: da jaque y ataca la dama al mismo tiempo.";
 
  $("estado").textContent = "Modo entrenamiento táctico";
  detenerReloj();
@@ -4653,7 +4672,13 @@ function seleccionarPuzzle(casilla) {
 
     const objetivoCumplido = jugada && (
      desafio.tipo==="mate" ? puzzleGame.isCheckmate()
-      : desafio.tipo==="captura" && jugada.captured===desafio.piezaObjetivo
+      : desafio.tipo==="captura" ? jugada.captured===desafio.piezaObjetivo
+      : desafio.tipo==="fork" && (()=>{
+       const objetivo=puzzleGame.get(desafio.objetivo),atacante=puzzleGame.get(jugada.to);
+       if(!puzzleGame.isCheck()||!objetivo||objetivo.type!==desafio.piezaObjetivo||!atacante||atacante.type!=="n"||objetivo.color===atacante.color)return false;
+       const f="abcdefgh",dx=Math.abs(f.indexOf(desafio.objetivo[0])-f.indexOf(jugada.to[0])),dy=Math.abs(Number(desafio.objetivo[1])-Number(jugada.to[1]));
+       return (dx===1&&dy===2)||(dx===2&&dy===1);
+      })()
     );
 
     dibujarTablero();
@@ -4661,14 +4686,13 @@ function seleccionarPuzzle(casilla) {
     if (objetivoCumplido) {
      puzzleResuelto = true;
      const indiceOriginal = desafio.indiceOriginal;
-     if (!progresoEntrenamiento.completados.includes(indiceOriginal)) {
-      progresoEntrenamiento.completados.push(indiceOriginal);
-     }
+     if (!progresoEntrenamiento.completados.includes(indiceOriginal)) progresoEntrenamiento.completados.push(indiceOriginal);
+     progresoEntrenamiento.correctos++;progresoEntrenamiento.rachaActual++;
+     progresoEntrenamiento.mejorRacha=Math.max(progresoEntrenamiento.mejorRacha,progresoEntrenamiento.rachaActual);
+     progresoEntrenamiento.rating+=desafio.nivel==="avanzado"?35:desafio.nivel==="intermedio"?20:10;
      guardarProgresoEntrenamiento();
      actualizarProgresoEntrenamiento();
-     $("resultadoPuzzle").textContent = desafio.tipo==="mate"
-      ? "¡Correcto! Has encontrado el jaque mate. Desafío completado."
-      : "¡Excelente! Has ganado la dama y completado el desafío.";
+     $("resultadoPuzzle").textContent=desafio.tipo==="mate"?"¡Correcto! Has encontrado el jaque mate. Desafío completado.":desafio.tipo==="captura"?"¡Excelente! Has ganado la pieza y completado el desafío.":"¡Excelente! Has creado una horquilla: el rey está en jaque y la dama queda atacada.";
      sonido("correcto");
     } else {
      $("resultadoPuzzle").textContent =
@@ -4676,9 +4700,8 @@ function seleccionarPuzzle(casilla) {
      sonido("incorrecto");
     }
    } else {
-    $("resultadoPuzzle").textContent =
-     "Esa no es la solución. Inténtalo de nuevo.";
-    sonido("incorrecto");
+    progresoEntrenamiento.rachaActual=0;guardarProgresoEntrenamiento();actualizarProgresoEntrenamiento();
+    $("resultadoPuzzle").textContent="Esa no es la solución. Inténtalo de nuevo.";sonido("incorrecto");
    }
 
    return;
@@ -4697,6 +4720,7 @@ function seleccionarPuzzle(casilla) {
 }
 
 $("nivelPuzzle").addEventListener("change",()=>cargarPuzzle(0));
+$("tipoPuzzle").addEventListener("change",()=>cargarPuzzle(0));
 
 $("puzzleAnterior").addEventListener("click",()=>{
  cargarPuzzle(puzzleActual-1);
