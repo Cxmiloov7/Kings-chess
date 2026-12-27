@@ -1720,16 +1720,18 @@ function piezaSVG(color,tipo,clase=""){
  // para distinguir cada pieza incluso en casillas pequeñas.
  const formas = {
   k: `
-   <!-- Rey: cruz elevada, corona y cuello alto -->
-   <path d="M46 3 H54 V13 H64 V20 H57
-    C58 29 63 37 69 46 L77 76
-    Q50 84 23 76 L31 46 C37 37 42 29 43 20
-    H36 V13 H46 Z"/>
-   <path d="M50 1 V22 M40 11 H60" fill="none" stroke="${borde}" stroke-width="5" stroke-linecap="round"/>
-   <path d="M39 27 Q50 31 61 27 M34 49 Q50 55 66 49
-    M28 69 Q50 76 72 69" fill="none" stroke="${sombra}" stroke-width="2.7" opacity=".75"/>
-   <path d="M18 77 Q50 86 82 77 L89 92 Q50 100 11 92 Z"/>
-   <path d="M23 84 Q50 91 77 84" fill="none" stroke="${borde}" stroke-width="2.4"/>
+   <!-- Rey Staunton: cruz sobre corona redondeada y cuello escalonado -->
+   <path d="M46 2 H54 V12 H64 V19 H57
+    C58 25 64 29 69 36
+    C73 42 73 49 68 54
+    L76 77 Q50 85 24 77
+    L32 54 C27 49 27 42 31 36
+    C36 29 42 25 43 19 H36 V12 H46 Z"/>
+   <path d="M50 1 V23 M40 12 H60" fill="none" stroke="${borde}" stroke-width="5.5" stroke-linecap="round"/>
+   <path d="M36 42 Q50 48 64 42 M32 57 Q50 64 68 57
+    M27 72 Q50 79 73 72" fill="none" stroke="${sombra}" stroke-width="2.8" opacity=".8"/>
+   <path d="M18 78 Q50 87 82 78 L89 93 Q50 101 11 93 Z"/>
+   <path d="M23 84 Q50 92 77 84" fill="none" stroke="${borde}" stroke-width="2.5"/>
   `,
   q: `
    <path d="M18 30 L32 43 L39 25 L50 43 L61 25 L68 43 L82 30
@@ -1760,32 +1762,36 @@ function piezaSVG(color,tipo,clase=""){
     fill="none" stroke="${sombra}" stroke-width="2.5" opacity=".7"/>
   `,
   n: `
-   <!-- Caballo: cabeza de perfil, orejas, hocico y crin claramente definidos -->
-   <path d="M22 82
-    C25 72 29 63 37 56
-    C33 49 29 42 27 34
-    L18 23 L35 27
-    C38 17 48 11 59 13
-    L67 5 L72 24
-    C82 32 85 45 80 55
-    L72 65 L78 82
-    Q50 91 22 82 Z"/>
-   <!-- Hocico y perfil de la cara -->
-   <path d="M28 34 Q39 36 48 32
-    C56 29 64 32 72 39
-    L83 44 L72 49
-    Q62 47 55 53
-    L46 66" fill="none" stroke="${borde}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-   <!-- Ojo -->
-   <circle cx="59" cy="27" r="3.2" fill="${borde}" stroke="none"/>
-   <!-- Crin -->
-   <path d="M37 20 L43 29 L38 36 L48 40
-    L43 49 L54 52" fill="none" stroke="${sombra}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-   <!-- Cuello y base -->
-   <path d="M31 65 Q49 72 73 63 M26 77 Q50 86 76 77"
-    fill="none" stroke="${sombra}" stroke-width="2.5" opacity=".75"/>
+   <!-- Caballo Staunton de perfil: orejas, frente, hocico y cuello -->
+   <path d="M20 82
+    L24 69
+    C27 59 34 52 42 47
+    C37 42 33 36 32 29
+    L25 16 L42 23
+    C48 13 60 10 70 17
+    L77 29
+    C84 34 87 42 84 49
+    L77 55
+    C70 57 64 54 58 52
+    C55 59 57 66 66 73
+    L76 82
+    Q49 91 20 82 Z"/>
+   <!-- Perfil del hocico y mandíbula -->
+   <path d="M39 31
+    C48 34 57 31 65 35
+    L82 43 L73 49
+    C65 49 60 46 54 45
+    M54 45 Q48 53 43 62"
+    fill="none" stroke="${borde}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+   <!-- Ojo, oreja y crin -->
+   <circle cx="65" cy="27" r="3.3" fill="${borde}" stroke="none"/>
+   <path d="M40 23 L45 32 L39 39 L49 44
+    M31 56 Q39 53 44 47
+    M34 65 Q47 66 54 59"
+    fill="none" stroke="${sombra}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M25 76 Q49 85 72 76" fill="none" stroke="${sombra}" stroke-width="2.5" opacity=".75"/>
    <path d="M14 83 Q50 92 86 83 L90 96 Q50 103 10 96 Z"/>
-   <path d="M22 88 Q50 96 78 88" fill="none" stroke="${borde}" stroke-width="2.2"/>
+   <path d="M22 89 Q50 97 78 89" fill="none" stroke="${borde}" stroke-width="2.3"/>
   `,
   p: `
    <circle cx="50" cy="24" r="15"/>
