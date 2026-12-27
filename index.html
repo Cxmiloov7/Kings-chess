@@ -1916,14 +1916,22 @@ let aperturaExploracionGuardada = 0;
 let aperturaSoloRepertorio = false;
 function esRegistroSeguro(valor){return valor!==null&&typeof valor==="object"&&!Array.isArray(valor);}
 function numeroSeguro(valor,minimo=0,maximo=1000000){const n=Number(valor);return Number.isFinite(n)?Math.min(maximo,Math.max(minimo,Math.round(n))):0;}
+function leerJSONLocalSeguro(clave,defecto,maxCaracteres=100000){
+ try{
+  const texto=localStorage.getItem(clave);
+  if(texto===null)return defecto;
+  if(texto.length>maxCaracteres){console.warn("Se ignoraron datos locales demasiado grandes:",clave);return defecto;}
+  return JSON.parse(texto);
+ }catch(error){console.warn("No se pudieron leer datos locales:",clave,error);return defecto;}
+}
 const CLAVE_REPERTORIO_APERTURAS = "kingsChessOpeningRepertoireV1";
 const CLAVE_PROGRESO_APERTURAS = "kingsChessOpeningPracticeV1";
 let repertorioAperturas = [];
 let progresoPracticaAperturas = {intentos:0,errores:0,completadas:0};
 try {
- const guardado=JSON.parse(localStorage.getItem(CLAVE_REPERTORIO_APERTURAS)||"[]");
+ const guardado=leerJSONLocalSeguro(CLAVE_REPERTORIO_APERTURAS,[],20000);
  if(Array.isArray(guardado)) repertorioAperturas=[...new Set(guardado.filter(x=>typeof x==="string"&&/^[A-Z][0-9]{2}$/.test(x)))].slice(0,200);
- const progreso=JSON.parse(localStorage.getItem(CLAVE_PROGRESO_APERTURAS)||"{}");
+ const progreso=leerJSONLocalSeguro(CLAVE_PROGRESO_APERTURAS,{},20000);
  if(esRegistroSeguro(progreso)) progresoPracticaAperturas={
   intentos:numeroSeguro(progreso.intentos),errores:numeroSeguro(progreso.errores),
   completadas:numeroSeguro(progreso.completadas,0,100000)
@@ -2010,7 +2018,7 @@ const progresoEntrenamiento = {
  pistas:0,pistasPorReto:{},rating:800,correctos:0,rachaActual:0,mejorRacha:0
 };
 try {
- const guardado=JSON.parse(localStorage.getItem("kingsChessTrainingV1")||"{}");
+ const guardado=leerJSONLocalSeguro("kingsChessTrainingV1",{},50000);
  if(esRegistroSeguro(guardado)){
   progresoEntrenamiento.completados=Array.isArray(guardado.completados)?[...new Set(guardado.completados.filter(i=>Number.isInteger(i)&&i>=0&&i<desafiosValidos.length))].slice(0,desafiosValidos.length):[];
   progresoEntrenamiento.intentos=numeroSeguro(guardado.intentos);
@@ -2095,7 +2103,7 @@ let bibliotecaPartidas = [];
 
 function cargarBiblioteca(){
  try{
-  const datos=JSON.parse(localStorage.getItem(CLAVE_BIBLIOTECA)||"[]");
+  const datos=leerJSONLocalSeguro(CLAVE_BIBLIOTECA,[],5000000);
   bibliotecaPartidas=Array.isArray(datos)?datos.filter(p=>esRegistroSeguro(p)&&typeof p.id==="string"&&p.id.length<=100&&typeof p.nombre==="string"&&p.nombre.length<=100&&typeof p.pgn==="string"&&p.pgn.length>0&&p.pgn.length<=MAX_PGN_CARACTERES).slice(0,MAX_PARTIDAS_BIBLIOTECA).map(p=>({id:p.id,nombre:p.nombre,pgn:p.pgn,...(typeof p.fecha==="string"?{fecha:p.fecha.slice(0,40)}:{})})): [];
  }catch(error){console.warn("No se pudo cargar la biblioteca:",error);bibliotecaPartidas=[];}
  actualizarListaPartidas();
@@ -2932,7 +2940,7 @@ const FACTOR_ELO = 32;
 const eloOponente = {easy:800,medium:1200,hard:1600,expert:2000};
 let datosElo = {actual:ELO_INICIAL,maximo:ELO_INICIAL,partidas:0,ultimoCambio:0};
 try {
- const guardadoElo=JSON.parse(localStorage.getItem(CLAVE_ELO)||"{}");
+ const guardadoElo=leerJSONLocalSeguro(CLAVE_ELO,{},5000);
  if(esRegistroSeguro(guardadoElo)){
   if(Number.isFinite(guardadoElo.actual))datosElo.actual=numeroSeguro(guardadoElo.actual,100,4000);
   if(Number.isFinite(guardadoElo.maximo))datosElo.maximo=Math.max(datosElo.actual,numeroSeguro(guardadoElo.maximo,100,4000));
@@ -2974,9 +2982,9 @@ let partidaYaRegistrada = false;
 
 function cargarEstadisticas(){
  try{
-  const guardadas=JSON.parse(localStorage.getItem(CLAVE_ESTADISTICAS)||"{}");
+  const guardadas=leerJSONLocalSeguro(CLAVE_ESTADISTICAS,{},250000);
   estadisticasPartidas.resultados=esRegistroSeguro(guardadas)&&Array.isArray(guardadas.resultados)
-   ?guardadas.resultados.filter(r=>esRegistroSeguro(r)&&["victoria","derrota","tablas","blancas","negras"].includes(r.resultado)).slice(0,200).map(r=>({
+   ?guardadas.resultados.slice(0,200).filter(r=>esRegistroSeguro(r)&&["victoria","derrota","tablas","blancas","negras"].includes(r.resultado)).map(r=>({
     fecha:typeof r.fecha==="string"?r.fecha.slice(0,40):"",
     modo:["ai","local"].includes(r.modo)?r.modo:"local",resultado:r.resultado,
     motivo:typeof r.motivo==="string"?r.motivo.slice(0,80):"",
@@ -3000,9 +3008,9 @@ const CLAVE_PERFIL="kingsChessPerfilV1";
 let perfilJugador={nombre:"Jugador",icono:"♟"};
 function cargarPerfilJugador(){
  try{
-  const guardado=JSON.parse(localStorage.getItem(CLAVE_PERFIL)||"{}");
+  const guardado=leerJSONLocalSeguro(CLAVE_PERFIL,{},5000);
   if(esRegistroSeguro(guardado)){
-   if(typeof guardado.nombre==="string")perfilJugador.nombre=guardado.nombre.replace(/[<>]/g,"").trim().slice(0,20)||"Jugador";
+   if(typeof guardado.nombre==="string")perfilJugador.nombre=guardado.nombre.replace(/[<>\\u0000-\\u001F\\u007F]/g,"").trim().slice(0,20)||"Jugador";
    if(typeof guardado.icono==="string"&&["♟","♞","♜","♛","👑","⭐","🐉","🦊"].includes(guardado.icono))perfilJugador.icono=guardado.icono;
   }
  }catch(error){console.warn("No se pudo cargar el perfil:",error);}
@@ -3026,7 +3034,7 @@ function actualizarPerfilJugador(){
 }
 $("guardarPerfil").addEventListener("click",()=>{
  perfilJugador.nombre=$("perfilNombre").value.trim().slice(0,20)||"Jugador";
- perfilJugador.icono=$("perfilIcono").value;
+ perfilJugador.icono=["♟","♞","♜","♛","👑","⭐","🐉","🦊"].includes($("perfilIcono").value)?$("perfilIcono").value:"♟";
  try{localStorage.setItem(CLAVE_PERFIL,JSON.stringify(perfilJugador));}catch(error){console.warn("No se pudo guardar el perfil:",error);}
  $("perfilNombre").value=perfilJugador.nombre==="Jugador"?"":perfilJugador.nombre;
  actualizarPerfilJugador();
@@ -4087,7 +4095,7 @@ function guardarPreferencias() {
 function cargarPreferencias() {
  let preferencias = {};
  try {
-  const guardadas=JSON.parse(localStorage.getItem(CLAVE_PREFERENCIAS)||"{}");
+  const guardadas=leerJSONLocalSeguro(CLAVE_PREFERENCIAS,{},10000);
    preferencias=esRegistroSeguro(guardadas)?guardadas:{};
  } catch(error) {
   console.warn("No se pudieron recuperar las preferencias:",error);
@@ -4116,8 +4124,8 @@ function cargarPreferencias() {
  const ficha=document.querySelector('.opcion-ficha[data-ficha="'+(fichasValidas.includes(preferencias.ficha)?preferencias.ficha:"clasico")+'"]');
  if(ficha)ficha.click();
 
- $("mostrarCoordenadas").checked=preferencias.mostrarCoordenadas!==false;
- $("mostrarIndicadores").checked=preferencias.mostrarIndicadores!==false;
+ $("mostrarCoordenadas").checked=typeof preferencias.mostrarCoordenadas==="boolean"?preferencias.mostrarCoordenadas:true;
+ $("mostrarIndicadores").checked=typeof preferencias.mostrarIndicadores==="boolean"?preferencias.mostrarIndicadores:true;
  document.body.classList.toggle("sin-coordenadas",!$("mostrarCoordenadas").checked);
  document.body.classList.toggle("sin-indicadores",!$("mostrarIndicadores").checked);
 }
