@@ -813,10 +813,390 @@ select{
  .ventana-seccion .ventana-contenido>#panelBiblioteca,
  .ventana-seccion .ventana-contenido>#vistaAperturas{padding:12px}
 }
+
+/* ==========================================
+   EXPERIMENTO RESPONSIVE MOVIL - KING'S CHESS
+   Conserva los IDs y la lógica existente.
+========================================== */
+@media (max-width: 899px) {
+ html, body {
+  width:100%;
+  max-width:100%;
+  min-height:100%;
+  overflow-x:hidden;
+ }
+ body {
+  min-height:100dvh;
+  padding:5px;
+ }
+ .encabezado {
+  margin-bottom:7px;
+  text-align:center;
+ }
+ .encabezado h1 {font-size:21px}
+ .subtitulo {margin-top:3px;font-size:11px}
+
+ .contenedor {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:7px;
+  width:100%;
+  max-width:100%;
+  align-items:start;
+ }
+ .zona-tablero {display:contents}
+ .zona-tablero,.panel-lateral {width:100%;min-width:0}
+ .panel-lateral {padding:9px;border-radius:10px}
+
+ .estado {
+  grid-row:1;
+  margin:0;
+  padding:7px 9px;
+  font-size:12px;
+ }
+ .reloj-contenedor {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-row:2;
+  gap:5px;
+  width:100%;
+  max-width:none;
+  margin:0;
+ }
+ #relojNegras,#relojBlancas {
+  grid-row:auto;
+  width:100%;
+  min-width:0;
+ }
+ .tablero-con-capturas {
+  grid-row:3;
+  width:100%;
+  max-width:none;
+  padding:2px 0;
+  margin:0 auto;
+ }
+ .tablero-con-capturas .tablero {
+  width:min(100%, calc(100dvh - 300px));
+  max-width:100%;
+  aspect-ratio:1/1;
+  margin:0 auto;
+  border-width:2px;
+ }
+ .tablero .pieza {width:94%;height:94%}
+ .captura-blancas,.captura-negras {
+  min-height:19px;
+  font-size:12px;
+ }
+ #relojBlancas {
+  grid-row:4;
+  width:100%;
+ }
+ .reloj {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:6px 10px;
+  text-align:left;
+ }
+ .reloj small {margin:0;font-size:10px}
+ .reloj strong {font-size:21px}
+ .barra-evaluacion-wrap {
+  grid-row:4;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin:0;
+  min-width:0;
+ }
+ .barra-evaluacion {height:7px;flex:1;min-width:30px}
+ .eval-texto {min-width:34px;font-size:11px}
+ .etiqueta {font-size:10px}
+
+ .controles {
+  grid-row:5;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+  margin:0;
+ }
+ .control {
+  min-width:0;
+  min-height:46px;
+  padding:8px 3px;
+  font-size:12px;
+  touch-action:manipulation;
+ }
+ .historial {
+  grid-row:6;
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:0;
+  overflow:hidden;
+ }
+ .mobile-acordeon > summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:46px;
+  padding:10px 12px;
+  color:var(--texto);
+  font-weight:bold;
+  font-size:13px;
+  cursor:pointer;
+  list-style:none;
+ }
+ .mobile-acordeon > summary::-webkit-details-marker {display:none}
+ .mobile-acordeon > summary::after {
+  content:"＋";
+  font: bold 18px Arial,sans-serif;
+  color:var(--suave);
+ }
+ .mobile-acordeon[open] > summary::after {content:"−"}
+ .contenido-acordeon {
+  padding:0 10px 10px;
+  min-width:0;
+ }
+ #movimientos {
+  max-height:115px;
+  overflow-x:auto;
+  white-space:nowrap;
+  -webkit-overflow-scrolling:touch;
+ }
+ .navegacion-historial {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:4px;
+ }
+ .navegacion-historial button {
+  min-width:0;
+  min-height:42px;
+  padding:6px 2px;
+  font-size:10px;
+ }
+ .estado-navegacion {font-size:10px}
+ .info {
+  grid-row:7;
+  margin:0;
+  font-size:11px;
+ }
+ .panel-lateral {
+  grid-row:8;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+ }
+ .configuracion-acordeon {
+  order:0;
+  width:100%;
+  min-width:0;
+  background:#17191b;
+  border:1px solid #393f44;
+  border-radius:9px;
+  overflow:hidden;
+ }
+ .configuracion-acordeon .contenido-acordeon {padding:0 9px 10px}
+ .configuracion-acordeon .configuracion {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+ }
+ .configuracion-acordeon .titulo-panel {display:none}
+ .configuracion-acordeon .iniciar {margin-top:8px}
+ .panel-lateral > .pestanas {order:1}
+ .panel-lateral > .bloque-herramienta {order:2}
+ .configuracion-acordeon .campo {min-width:0}
+ .configuracion-acordeon select {width:100%;max-width:100%}
+ .panel-lateral .bloque-herramienta {margin-top:0}
+ .panel-lateral > * {min-width:0;max-width:100%}
+}
+
+@media (max-width:360px) {
+ body {padding:3px}
+ .encabezado h1 {font-size:19px}
+ .reloj strong {font-size:19px}
+ .control {font-size:11px}
+ .configuracion-acordeon .configuracion {grid-template-columns:1fr}
+ .navegacion-historial button {font-size:9px}
+}
+
+@media (min-width:900px) {
+ .mobile-acordeon {display:block}
+ .mobile-acordeon > summary {display:none}
+ .mobile-acordeon > .contenido-acordeon {display:block}
+ .reloj-contenedor {display:grid}
+ .reloj-jugador {display:none}
+}
+
+
+/* ===== NUEVA PANTALLA DE INICIO KING'S CHESS ===== */
+body.home-screen{overflow:hidden!important;background:#080d13!important}
+body.home-screen #encabezadoPrincipal{display:none!important}
+body.home-screen #contenedorPrincipal{
+ position:fixed!important;inset:0!important;display:block!important;
+ width:100%!important;max-width:none!important;margin:0!important;padding:0!important;
+ overflow:hidden!important;background:radial-gradient(ellipse at 48% 48%,#25313a 0%,#111920 58%,#080d13 100%)!important;
+}
+body.home-screen #contenedorPrincipal>.zona-tablero{
+ display:flex!important;position:absolute!important;inset:0!important;
+ align-items:center!important;justify-content:center!important;width:100%!important;
+ padding:0!important;margin:0!important;border:0!important;background:transparent!important;
+}
+body.home-screen #contenedorPrincipal .zona-tablero>*{display:none!important}
+body.home-screen #contenedorPrincipal #zonaCapturas{
+ display:block!important;width:min(70vw,68vh,680px)!important;max-width:none!important;
+ padding:0!important;margin:0!important;background:transparent!important;
+ opacity:.88;filter:drop-shadow(0 22px 55px rgba(0,0,0,.6));pointer-events:none!important;
+}
+body.home-screen #contenedorPrincipal #zonaCapturas .tablero{
+ display:grid!important;width:100%!important;max-width:none!important;aspect-ratio:1/1!important;
+ margin:0!important;border:4px solid rgba(226,194,137,.8)!important;
+ border-radius:5px!important;box-shadow:0 0 0 1px rgba(0,0,0,.7),0 24px 70px #0009!important;
+}
+body.home-screen #contenedorPrincipal #zonaCapturas .captura-blancas,
+body.home-screen #contenedorPrincipal #zonaCapturas .captura-negras{display:none!important}
+body.home-screen #contenedorPrincipal>.panel-lateral{display:none!important}
+body.home-screen #menuInicio{
+ position:fixed;z-index:1000;inset:0;display:block;overflow:hidden;
+ background:linear-gradient(90deg,rgba(5,10,15,.52),rgba(5,10,15,.28) 52%,rgba(5,10,15,.7));
+ color:#fff;
+}
+body.home-screen #menuInicio[hidden]{display:none!important}
+body.ventana-abierta #menuInicio{display:none!important}
+body.home-screen #menuInicio .menu-portada{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center;
+}
+.menu-marca{display:flex;flex-direction:column;align-items:center;gap:5px;text-shadow:0 3px 20px #000}
+.menu-marca span{font-size:clamp(34px,5vw,62px);color:#e7c58c}
+.menu-marca strong{font-size:clamp(22px,3vw,36px);letter-spacing:.2em}
+.menu-marca small{font-size:13px;color:#d1d5db;letter-spacing:.08em}
+.menu-jugar{
+ min-width:190px;padding:17px 44px;border:1px solid #f5d9a5;border-radius:14px;
+ background:linear-gradient(135deg,#e8c58c,#b88a4c);color:#17130e;
+ font-size:22px;font-weight:900;letter-spacing:.18em;cursor:pointer;
+ box-shadow:0 12px 38px #0008, inset 0 1px #fff9;transition:transform .18s,filter .18s;
+}
+.menu-jugar:hover{transform:translateY(-3px) scale(1.035);filter:brightness(1.08)}
+.menu-accesos{
+ position:absolute;right:clamp(8px,2.2vw,30px);top:50%;transform:translateY(-50%);
+ display:flex;flex-direction:column;gap:10px;width:86px;
+}
+.menu-accesos button{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+ min-height:70px;padding:8px 4px;border:1px solid #ffffff25;border-radius:13px;
+ color:#f4f4f5;background:rgba(15,23,30,.78);backdrop-filter:blur(12px);
+ cursor:pointer;box-shadow:0 5px 18px #0004;transition:background .18s,border-color .18s,transform .18s;
+}
+.menu-accesos button:hover{background:rgba(180,139,79,.9);border-color:#f4d7a2;transform:translateX(-3px)}
+.menu-accesos button span{font-size:24px;line-height:1}
+.menu-accesos button small{font-size:10px;font-weight:700;line-height:1.15;text-align:center}
+.menu-configuracion{
+ display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:min(560px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;
+ padding:22px;border:1px solid #d6b77e66;border-radius:20px;
+ background:rgba(15,22,29,.97);box-shadow:0 24px 90px #000c;backdrop-filter:blur(18px);
+}
+body.home-screen #menuInicio.config-abierta .menu-portada,
+body.home-screen #menuInicio.config-abierta .menu-accesos{display:none}
+body.home-screen #menuInicio.config-abierta .menu-configuracion{display:block}
+.menu-configuracion h2{margin:5px 0 4px;font-size:24px;color:#f3d6a3}
+.menu-configuracion>p{margin:0 0 14px;color:#c5cbd1;font-size:13px}
+.menu-volver{border:0;background:transparent;color:#e9c995;padding:5px 0;cursor:pointer;font-weight:700}
+#menuConfigContenido #acordeonConfiguracion{display:block!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+#menuConfigContenido #acordeonConfiguracion>summary{display:none!important}
+#menuConfigContenido #acordeonConfiguracion>.contenido-acordeon{display:block!important;padding:0!important}
+#menuConfigContenido #acordeonConfiguracion .configuracion{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#menuConfigContenido #acordeonConfiguracion .campo{min-width:0}
+#menuConfigContenido #acordeonConfiguracion select{width:100%;min-width:0}
+#menuConfigContenido #acordeonConfiguracion #iniciar{
+ width:100%;margin-top:16px;min-height:50px;font-size:16px;font-weight:800;
+ background:linear-gradient(135deg,#e8c58c,#b88a4c);color:#17130e;border:0;border-radius:11px;
+}
+#menuConfigContenido #acordeonConfiguracion #abrirAjustes{width:100%;margin-top:8px}
+#menuConfigContenido #panelAjustes{max-height:32vh;overflow:auto}
+#ventanaEntrenamiento .ventana-contenido{max-width:850px;margin:0 auto}
+#ventanaEntrenamiento #vistaEntrenar{display:block!important}
+@media(max-width:520px){
+ body.home-screen #contenedorPrincipal #zonaCapturas{width:min(72vw,58vh,430px)!important;transform:translateX(-25px)}
+ .menu-accesos{right:6px;width:68px;gap:7px}
+ .menu-accesos button{min-height:62px;padding:6px 2px;border-radius:11px}
+ .menu-accesos button span{font-size:21px}
+ .menu-accesos button small{font-size:9px}
+ .menu-jugar{min-width:150px;padding:15px 28px;font-size:19px}
+ .menu-marca strong{letter-spacing:.12em;font-size:21px}
+ .menu-marca small{font-size:11px}
+ .menu-configuracion{padding:16px;width:calc(100vw - 20px)}
+ #menuConfigContenido #acordeonConfiguracion .configuracion{grid-template-columns:1fr 1fr;gap:8px}
+ #menuConfigContenido #acordeonConfiguracion .campo label{font-size:11px}
+ #menuConfigContenido #acordeonConfiguracion select{font-size:12px;padding:8px 5px}
+}
+@media(max-width:350px){
+ body.home-screen #contenedorPrincipal #zonaCapturas{width:68vw!important;transform:translateX(-27px)}
+ .menu-accesos{width:62px}
+ .menu-accesos button{min-height:57px}
+ .menu-accesos button small{font-size:8px}
+}
+
+
+/* ===== RELOJES ALARGADOS DURANTE LA PARTIDA ===== */
+@media (max-width:899px){
+ .reloj-contenedor{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-row:2!important;
+  gap:6px!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+ }
+ #relojNegras,#relojBlancas{
+  grid-row:auto!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:42px;
+  padding:7px 13px!important;
+  text-align:left!important;
+  border-radius:8px;
+ }
+ #relojNegras small,#relojBlancas small{
+  margin:0!important;
+  font-size:11px!important;
+  letter-spacing:.06em;
+ }
+ #relojNegras strong,#relojBlancas strong{
+  font-size:22px!important;
+  line-height:1!important;
+ }
+}
+
 </style>
 </head>
 
-<body>
+
+<body class="home-screen">
+<section id="menuInicio" aria-label="Menú principal de King's Chess">
+ <div class="menu-portada">
+  <div class="menu-marca"><span>♟</span><strong>KING'S CHESS</strong><small>Tu próxima partida comienza aquí</small></div>
+  <button type="button" id="menuJugar" class="menu-jugar">JUGAR</button>
+ </div>
+ <nav class="menu-accesos" aria-label="Herramientas">
+  <button type="button" id="menuEstadisticas"><span>▥</span><small>Estadísticas</small></button>
+  <button type="button" id="menuBiblioteca"><span>▤</span><small>Biblioteca</small></button>
+  <button type="button" id="menuEntrenar"><span>♜</span><small>Entrenar</small></button>
+  <button type="button" id="menuAperturas"><span>♞</span><small>Aperturas</small></button>
+  <button type="button" id="menuEditor"><span>✎</span><small>Editor</small></button>
+ </nav>
+ <section class="menu-configuracion" id="menuConfiguracion" aria-label="Configuración de partida">
+  <button type="button" id="menuVolver" class="menu-volver">← Volver</button>
+  <h2>Configura tu partida</h2>
+  <p>Elige cómo quieres jugar.</p>
+  <div id="menuConfigContenido"></div>
+ </section>
+</section>
 <header class="encabezado" id="encabezadoPrincipal">
  <h1>♟ King's Chess ♟</h1>
  <p class="subtitulo">Juega, analiza y mejora tu ajedrez</p>
@@ -856,8 +1236,9 @@ select{
    <button class="control" id="cancelarPremovimientos">✕ Premoves</button>
   </div>
 
-  <div class="historial">
-   <h3>📜 Historial de movimientos</h3>
+  <details class="historial mobile-acordeon" id="acordeonHistorial" open>
+   <summary>📜 Historial de movimientos</summary>
+   <div class="contenido-acordeon">
    <div id="movimientos">La partida todavía no ha comenzado.</div>
    <div class="navegacion-historial" aria-label="Navegación de movimientos">
     <button id="historialInicio" type="button" title="Ir a la posición inicial">⏮ Inicio</button>
@@ -866,15 +1247,17 @@ select{
     <button id="historialActual" type="button" title="Volver a la posición actual">⏭ Posición actual</button>
    </div>
    <div class="estado-navegacion" id="estadoNavegacion" aria-live="polite">Selecciona una jugada para revisar esa posición.</div>
-  </div>
+   </div>
+  </details>
 
   <div class="info" id="informacion">Cargando Stockfish...</div>
  </section>
 
  <aside class="panel-lateral">
-  <h2 class="titulo-panel">⚙ Configuración de partida</h2>
-
-  <div class="configuracion">
+  <details class="configuracion-acordeon mobile-acordeon" id="acordeonConfiguracion" open>
+   <summary>⚙ Configuración de partida</summary>
+   <div class="contenido-acordeon">
+   <div class="configuracion">
    <div class="campo">
     <label for="modo">Modo de juego</label>
     <select id="modo">
@@ -986,7 +1369,8 @@ select{
      <button class="opcion-ficha" data-ficha="minimalista">◈ Minimalista</button>
     </div>
    </div>
-  </div>
+   </div>
+  </details>
 
   <nav class="pestanas">
    <button class="pestana activa" data-vista="jugar">♟ Jugar</button>
@@ -1150,6 +1534,11 @@ select{
  </div>
 </section>
 
+
+<section class="ventana-seccion" id="ventanaEntrenamiento" hidden>
+ <div class="ventana-cabecera"><button class="volver-ventana" type="button" data-cerrar-ventana>← Volver al menú</button><div><h2>🎯 Entrenamiento</h2><p>Practica táctica y mejora tu visión del tablero.</p></div></div>
+ <div class="ventana-contenido" id="contenidoEntrenamiento"></div>
+</section>
 <section class="ventana-seccion" id="ventanaEstadisticas" hidden>
  <div class="ventana-cabecera"><button class="volver-ventana" type="button" data-cerrar-ventana>← Volver al tablero</button><div><h2>📈 Estadísticas</h2><p>Tu rendimiento, clasificación Elo y evolución en King's Chess.</p></div></div>
  <div class="ventana-contenido" id="contenidoEstadisticas"></div>
@@ -3396,7 +3785,8 @@ function abrirVentana(nombre) {
   estadisticas:"ventanaEstadisticas",
   biblioteca:"ventanaBiblioteca",
   aperturas:"ventanaAperturas",
-  editor:"ventanaEditor"
+  editor:"ventanaEditor",
+  entrenamiento:"ventanaEntrenamiento"
  };
  const id = destinos[nombre];
  if (!id) return;
@@ -3421,7 +3811,27 @@ function prepararVentanasIndependientes() {
  $("contenidoEstadisticas").appendChild($("panelEstadisticas"));
  $("contenidoBiblioteca").appendChild($("panelBiblioteca"));
  $("contenidoAperturas").appendChild($("vistaAperturas"));
+ $("contenidoEntrenamiento").appendChild($("vistaEntrenar"));
+ $("vistaEntrenar").classList.remove("vista-herramienta");
  $("toggleEditor")?.addEventListener("click",()=>abrirVentana("editor"));
+ $("menuEstadisticas").addEventListener("click",()=>abrirVentana("estadisticas"));
+ $("menuBiblioteca").addEventListener("click",()=>abrirVentana("biblioteca"));
+ $("menuAperturas").addEventListener("click",()=>abrirVentana("aperturas"));
+ $("menuEditor").addEventListener("click",()=>abrirVentana("editor"));
+ $("menuEntrenar").addEventListener("click",()=>{
+  document.querySelector('[data-vista="entrenar"]').click();
+  abrirVentana("entrenamiento");
+ });
+ $("menuJugar").addEventListener("click",()=>{
+  $("menuInicio").classList.add("config-abierta");
+  $("acordeonConfiguracion").open=true;
+  $("menuConfigContenido").appendChild($("acordeonConfiguracion"));
+ });
+ $("menuVolver").addEventListener("click",()=>{
+  document.querySelector(".panel-lateral").appendChild($("acordeonConfiguracion"));
+  $("acordeonConfiguracion").open=false;
+  $("menuInicio").classList.remove("config-abierta");
+ });
  $("panelEstadisticas").hidden = false;
  $("panelBiblioteca").hidden = false;
  $("vistaAperturas").hidden = false;
@@ -3867,6 +4277,43 @@ cargarBiblioteca();
 iniciarMotorAnalisis();
 nuevaPartida(false);
 
+$("iniciar").textContent="♟ Iniciar partida";
+$("iniciar").addEventListener("click",()=>{
+ const panel=document.querySelector(".panel-lateral");
+ if(panel) panel.insertBefore($("acordeonConfiguracion"),panel.firstChild);
+ $("acordeonConfiguracion").open=false;
+ $("menuInicio").hidden=true;
+ $("menuInicio").classList.remove("config-abierta");
+ document.body.classList.remove("home-screen");
+ $("encabezadoPrincipal").hidden=false;
+ $("contenedorPrincipal").hidden=false;
+ window.scrollTo(0,0);
+});
+$("salirEntrenamiento").addEventListener("click",()=>{
+ cerrarVentana();
+});
+
 </script>
+
+<script>
+(function(){
+ function configurarAcordeonesMoviles(){
+  const movil=window.matchMedia("(max-width: 899px)").matches;
+  ["acordeonHistorial","acordeonConfiguracion"].forEach(function(id){
+   const panel=document.getElementById(id);
+   if(panel && !panel.dataset.estadoInicializado){
+    panel.open=!movil;
+    panel.dataset.estadoInicializado="true";
+   }
+  });
+ }
+ if(document.readyState==="loading"){
+  document.addEventListener("DOMContentLoaded",configurarAcordeonesMoviles,{once:true});
+ }else{
+  configurarAcordeonesMoviles();
+ }
+})();
+</script>
+
 </body>
 </html>
