@@ -3010,7 +3010,7 @@ function cargarPerfilJugador(){
  try{
   const guardado=leerJSONLocalSeguro(CLAVE_PERFIL,{},5000);
   if(esRegistroSeguro(guardado)){
-   if(typeof guardado.nombre==="string")perfilJugador.nombre=guardado.nombre.replace(/[<>\\u0000-\\u001F\\u007F]/g,"").trim().slice(0,20)||"Jugador";
+   if(typeof guardado.nombre==="string")perfilJugador.nombre=guardado.nombre.replace(/[<>\u0000-\u001F\u007F]/g,"").trim().slice(0,20)||"Jugador";
    if(typeof guardado.icono==="string"&&["♟","♞","♜","♛","👑","⭐","🐉","🦊"].includes(guardado.icono))perfilJugador.icono=guardado.icono;
   }
  }catch(error){console.warn("No se pudo cargar el perfil:",error);}
