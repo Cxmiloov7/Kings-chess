@@ -813,6 +813,213 @@ select{
  .ventana-seccion .ventana-contenido>#panelBiblioteca,
  .ventana-seccion .ventana-contenido>#vistaAperturas{padding:12px}
 }
+
+/* ==========================================
+   EXPERIMENTO RESPONSIVE MOVIL - KING'S CHESS
+   Conserva los IDs y la lógica existente.
+========================================== */
+@media (max-width: 899px) {
+ html, body {
+  width:100%;
+  max-width:100%;
+  min-height:100%;
+  overflow-x:hidden;
+ }
+ body {
+  min-height:100dvh;
+  padding:5px;
+ }
+ .encabezado {
+  margin-bottom:7px;
+  text-align:center;
+ }
+ .encabezado h1 {font-size:21px}
+ .subtitulo {margin-top:3px;font-size:11px}
+
+ .contenedor {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:7px;
+  width:100%;
+  max-width:100%;
+  align-items:start;
+ }
+ .zona-tablero {display:contents}
+ .zona-tablero,.panel-lateral {width:100%;min-width:0}
+ .panel-lateral {padding:9px;border-radius:10px}
+
+ .estado {
+  grid-row:1;
+  margin:0;
+  padding:7px 9px;
+  font-size:12px;
+ }
+ .reloj-contenedor {display:contents}
+ #relojNegras {
+  grid-row:2;
+  width:100%;
+ }
+ .tablero-con-capturas {
+  grid-row:3;
+  width:100%;
+  max-width:none;
+  padding:2px 0;
+  margin:0 auto;
+ }
+ .tablero-con-capturas .tablero {
+  width:min(100%, calc(100dvh - 270px));
+  max-width:100%;
+  aspect-ratio:1/1;
+  margin:0 auto;
+  border-width:2px;
+ }
+ .tablero .pieza {width:94%;height:94%}
+ .captura-blancas,.captura-negras {
+  min-height:19px;
+  font-size:12px;
+ }
+ #relojBlancas {
+  grid-row:4;
+  width:100%;
+ }
+ .reloj {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:6px 10px;
+  text-align:left;
+ }
+ .reloj small {margin:0;font-size:10px}
+ .reloj strong {font-size:21px}
+ .barra-evaluacion-wrap {
+  grid-row:5;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin:0;
+  min-width:0;
+ }
+ .barra-evaluacion {height:7px;flex:1;min-width:30px}
+ .eval-texto {min-width:34px;font-size:11px}
+ .etiqueta {font-size:10px}
+
+ .controles {
+  grid-row:6;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+  margin:0;
+ }
+ .control {
+  min-width:0;
+  min-height:46px;
+  padding:8px 3px;
+  font-size:12px;
+  touch-action:manipulation;
+ }
+ .historial {
+  grid-row:7;
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:0;
+  overflow:hidden;
+ }
+ .mobile-acordeon > summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:46px;
+  padding:10px 12px;
+  color:var(--texto);
+  font-weight:bold;
+  font-size:13px;
+  cursor:pointer;
+  list-style:none;
+ }
+ .mobile-acordeon > summary::-webkit-details-marker {display:none}
+ .mobile-acordeon > summary::after {
+  content:"＋";
+  font: bold 18px Arial,sans-serif;
+  color:var(--suave);
+ }
+ .mobile-acordeon[open] > summary::after {content:"−"}
+ .contenido-acordeon {
+  padding:0 10px 10px;
+  min-width:0;
+ }
+ #movimientos {
+  max-height:115px;
+  overflow-x:auto;
+  white-space:nowrap;
+  -webkit-overflow-scrolling:touch;
+ }
+ .navegacion-historial {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:4px;
+ }
+ .navegacion-historial button {
+  min-width:0;
+  min-height:42px;
+  padding:6px 2px;
+  font-size:10px;
+ }
+ .estado-navegacion {font-size:10px}
+ .info {
+  grid-row:8;
+  margin:0;
+  font-size:11px;
+ }
+ .panel-lateral {
+  grid-row:9;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+ }
+ .configuracion-acordeon {
+  order:0;
+  width:100%;
+  min-width:0;
+  background:#17191b;
+  border:1px solid #393f44;
+  border-radius:9px;
+  overflow:hidden;
+ }
+ .configuracion-acordeon .contenido-acordeon {padding:0 9px 10px}
+ .configuracion-acordeon .configuracion {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+ }
+ .configuracion-acordeon .titulo-panel {display:none}
+ .configuracion-acordeon .iniciar {margin-top:8px}
+ .panel-lateral > .pestanas {order:1}
+ .panel-lateral > .bloque-herramienta {order:2}
+ .configuracion-acordeon .campo {min-width:0}
+ .configuracion-acordeon select {width:100%;max-width:100%}
+ .panel-lateral .bloque-herramienta {margin-top:0}
+ .panel-lateral > * {min-width:0;max-width:100%}
+}
+
+@media (max-width:360px) {
+ body {padding:3px}
+ .encabezado h1 {font-size:19px}
+ .reloj strong {font-size:19px}
+ .control {font-size:11px}
+ .configuracion-acordeon .configuracion {grid-template-columns:1fr}
+ .navegacion-historial button {font-size:9px}
+}
+
+@media (min-width:900px) {
+ .mobile-acordeon {display:block}
+ .mobile-acordeon > summary {display:none}
+ .mobile-acordeon > .contenido-acordeon {display:block}
+ .reloj-contenedor {display:grid}
+ .reloj-jugador {display:none}
+}
+
 </style>
 </head>
 
@@ -830,15 +1037,18 @@ select{
    <div class="reloj" id="relojNegras">
     <small>NEGRAS</small><strong id="tiempoNegras">10:00</strong>
    </div>
-   <div class="reloj activo" id="relojBlancas">
-    <small>BLANCAS</small><strong id="tiempoBlancas">10:00</strong>
-   </div>
   </div>
 
   <div class="tablero-con-capturas" id="zonaCapturas">
    <div class="captura-blancas" id="capturasBlancas">—</div>
    <div class="tablero" id="tablero"></div>
    <div class="captura-negras" id="capturasNegras">—</div>
+  </div>
+
+  <div class="reloj-contenedor reloj-jugador">
+   <div class="reloj activo" id="relojBlancas">
+    <small>BLANCAS</small><strong id="tiempoBlancas">10:00</strong>
+   </div>
   </div>
 
   <div class="barra-evaluacion-wrap">
@@ -856,8 +1066,9 @@ select{
    <button class="control" id="cancelarPremovimientos">✕ Premoves</button>
   </div>
 
-  <div class="historial">
-   <h3>📜 Historial de movimientos</h3>
+  <details class="historial mobile-acordeon" id="acordeonHistorial" open>
+   <summary>📜 Historial de movimientos</summary>
+   <div class="contenido-acordeon">
    <div id="movimientos">La partida todavía no ha comenzado.</div>
    <div class="navegacion-historial" aria-label="Navegación de movimientos">
     <button id="historialInicio" type="button" title="Ir a la posición inicial">⏮ Inicio</button>
@@ -866,15 +1077,17 @@ select{
     <button id="historialActual" type="button" title="Volver a la posición actual">⏭ Posición actual</button>
    </div>
    <div class="estado-navegacion" id="estadoNavegacion" aria-live="polite">Selecciona una jugada para revisar esa posición.</div>
-  </div>
+   </div>
+  </details>
 
   <div class="info" id="informacion">Cargando Stockfish...</div>
  </section>
 
  <aside class="panel-lateral">
-  <h2 class="titulo-panel">⚙ Configuración de partida</h2>
-
-  <div class="configuracion">
+  <details class="configuracion-acordeon mobile-acordeon" id="acordeonConfiguracion" open>
+   <summary>⚙ Configuración de partida</summary>
+   <div class="contenido-acordeon">
+   <div class="configuracion">
    <div class="campo">
     <label for="modo">Modo de juego</label>
     <select id="modo">
@@ -986,7 +1199,8 @@ select{
      <button class="opcion-ficha" data-ficha="minimalista">◈ Minimalista</button>
     </div>
    </div>
-  </div>
+   </div>
+  </details>
 
   <nav class="pestanas">
    <button class="pestana activa" data-vista="jugar">♟ Jugar</button>
@@ -3868,5 +4082,26 @@ iniciarMotorAnalisis();
 nuevaPartida(false);
 
 </script>
+
+<script>
+(function(){
+ function configurarAcordeonesMoviles(){
+  const movil=window.matchMedia("(max-width: 899px)").matches;
+  ["acordeonHistorial","acordeonConfiguracion"].forEach(function(id){
+   const panel=document.getElementById(id);
+   if(panel && !panel.dataset.estadoInicializado){
+    panel.open=!movil;
+    panel.dataset.estadoInicializado="true";
+   }
+  });
+ }
+ if(document.readyState==="loading"){
+  document.addEventListener("DOMContentLoaded",configurarAcordeonesMoviles,{once:true});
+ }else{
+  configurarAcordeonesMoviles();
+ }
+})();
+</script>
+
 </body>
 </html>
