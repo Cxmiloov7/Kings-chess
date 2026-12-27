@@ -1352,6 +1352,7 @@ body.home-screen #menuInicio.config-abierta .menu-configuracion{display:block}
     <label for="controlTiempo">Ritmo de juego</label>
     <select id="controlTiempo">
      <option value="personalizado" selected>Personalizado</option>
+     <option value="libre">Libre · sin reloj</option>
      <option value="bullet1">Bullet · 1+0</option>
      <option value="bullet2">Bullet · 2+1</option>
      <option value="blitz3">Blitz · 3+0</option>
@@ -3222,7 +3223,9 @@ function iniciarPartida() {
  $("estadoHerramienta").textContent =
   "Partida en curso. ¡Buena suerte!";
 
- informacion.textContent = "La partida ha comenzado.";
+ informacion.textContent = $("controlTiempo").value==="libre"
+  ? "Modo libre activado: juega sin límite de tiempo."
+  : "La partida ha comenzado.";
 
  iniciarReloj();
 
@@ -3264,22 +3267,27 @@ function aplicarIncrementoReloj(color) {
 }
 
 function actualizarRelojVisual() {
- $("tiempoBlancas").textContent = formatoTiempo(tiempos.w);
- $("tiempoNegras").textContent = formatoTiempo(tiempos.b);
+ const modoLibre=$("controlTiempo").value==="libre";
+ $("tiempoBlancas").textContent = modoLibre ? "∞" : formatoTiempo(tiempos.w);
+ $("tiempoNegras").textContent = modoLibre ? "∞" : formatoTiempo(tiempos.b);
 
  $("relojBlancas").classList.toggle(
-  "activo",relojActivo && juego.turn() === "w"
+  "activo",!modoLibre && relojActivo && juego.turn() === "w"
  );
 
  $("relojNegras").classList.toggle(
-  "activo",relojActivo && juego.turn() === "b"
+  "activo",!modoLibre && relojActivo && juego.turn() === "b"
  );
- $("relojBlancas").classList.toggle("poco-tiempo",tiempos.w<=umbralAlertaReloj && tiempos.w>0);
- $("relojNegras").classList.toggle("poco-tiempo",tiempos.b<=umbralAlertaReloj && tiempos.b>0);
+ $("relojBlancas").classList.toggle("poco-tiempo",!modoLibre && tiempos.w<=umbralAlertaReloj && tiempos.w>0);
+ $("relojNegras").classList.toggle("poco-tiempo",!modoLibre && tiempos.b<=umbralAlertaReloj && tiempos.b>0);
 }
 
 function iniciarReloj() {
  detenerReloj();
+ if($("controlTiempo").value==="libre") {
+  actualizarRelojVisual();
+  return;
+ }
 
  relojActivo = true;
  ultimoTick = Date.now();
