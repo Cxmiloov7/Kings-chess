@@ -1330,6 +1330,15 @@ body.home-screen #menuInicio.config-abierta .menu-configuracion{display:block}
    </div>
 
    <div class="campo">
+    <label for="ventajaIA">Ventaja para practicar</label>
+    <select id="ventajaIA">
+     <option value="normal" selected>Partida normal</option>
+     <option value="sin-dama">Computadora sin dama</option>
+    </select>
+    <small>La ventaja se aplica solo cuando juegas contra Stockfish.</small>
+   </div>
+
+   <div class="campo">
     <label for="dificultad">Dificultad</label>
     <select id="dificultad">
      <option value="easy">Fácil</option>
@@ -3073,10 +3082,10 @@ function registrarResultadoPartida(motivo="") {
  if (empate) resultado="tablas";
  else if (modo==="ai") resultado=ganador===colorJugador ? "victoria" : "derrota";
  else resultado=ganador==="w" ? "blancas" : "negras";
- const cambioElo = modo==="ai" ? calcularCambioElo(resultado,$("dificultad").value) : null;
+ const cambioElo = modo==="ai" && $("ventajaIA").value==="normal" ? calcularCambioElo(resultado,$("dificultad").value) : null;
  estadisticasPartidas.resultados.unshift({
   fecha:new Date().toISOString(),modo,resultado,motivo:String(motivo||""),
-  ...(modo==="ai" ? {dificultad:$("dificultad").value,colorJugador} : {}),
+  ...(modo==="ai" ? {dificultad:$("dificultad").value,colorJugador,ventajaIA:$("ventajaIA").value} : {}),
   ...(cambioElo ? {cambioElo:cambioElo.cambio,elo:cambioElo.rating} : {})
  });
  estadisticasPartidas.resultados=estadisticasPartidas.resultados.slice(0,200);
@@ -3092,7 +3101,7 @@ function registrarRendicion() {
  const resultado = modo==="ai"
   ? "derrota"
   : colorRendido==="w" ? "negras" : "blancas";
- const cambioElo = modo==="ai"
+ const cambioElo = modo==="ai" && $("ventajaIA").value==="normal"
   ? calcularCambioElo("derrota",$("dificultad").value)
   : null;
 
@@ -3102,7 +3111,7 @@ function registrarRendicion() {
   modo,
   resultado,
   motivo:"rendición",
-  ...(modo==="ai" ? {dificultad:$("dificultad").value,colorJugador} : {}),
+  ...(modo==="ai" ? {dificultad:$("dificultad").value,colorJugador,ventajaIA:$("ventajaIA").value} : {}),
   ...(cambioElo ? {cambioElo:cambioElo.cambio,elo:cambioElo.rating} : {})
  });
  estadisticasPartidas.resultados=estadisticasPartidas.resultados.slice(0,200);
@@ -3169,7 +3178,13 @@ function nuevaPartida(iniciarAhora = false) {
 
  colorIA = colorJugador === "w" ? "b" : "w";
 
- juego = new Chess();
+ const ventajaIA=$("ventajaIA").value;
+ const fenInicial=modo==="ai" && ventajaIA==="sin-dama"
+  ? (colorIA==="b"
+   ? "rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+   : "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNB1KBNR w KQkq - 0 1")
+  : undefined;
+ juego = fenInicial ? new Chess(fenInicial) : new Chess();
  seleccionada = null;
  posibles = [];
  ultimoMovimiento = null;
@@ -4020,6 +4035,7 @@ function guardarPreferencias() {
    tema:document.querySelector(".opcion-tablero.activo")?.dataset.tema || "clasico",
    ficha:document.querySelector(".opcion-ficha.activo")?.dataset.ficha || "clasico",
    modo:$("modo").value,
+   ventajaIA:$("ventajaIA").value,
    dificultad:$("dificultad").value,
    color:$("color").value,
    tiempoPartida:$("tiempoPartida").value,
@@ -4049,6 +4065,7 @@ function cargarPreferencias() {
  };
 
  asignarSelect("modo",preferencias.modo);
+ asignarSelect("ventajaIA",preferencias.ventajaIA);
  asignarSelect("dificultad",preferencias.dificultad);
  asignarSelect("color",preferencias.color);
  asignarSelect("tiempoPartida",preferencias.tiempoPartida);
@@ -4063,7 +4080,7 @@ function cargarPreferencias() {
  if (ficha) ficha.click();
 }
 
-["modo","dificultad","color","tiempoPartida","incrementoReloj","alertaReloj","controlTiempo"].forEach(id=>{
+["modo","ventajaIA","dificultad","color","tiempoPartida","incrementoReloj","alertaReloj","controlTiempo"].forEach(id=>{
  $(id).addEventListener("change",guardarPreferencias);
 });
 
