@@ -1139,6 +1139,40 @@ body.home-screen #menuInicio.config-abierta .menu-configuracion{display:block}
  .menu-accesos button small{font-size:8px}
 }
 
+
+/* ===== RELOJES ALARGADOS DURANTE LA PARTIDA ===== */
+@media (max-width:899px){
+ .reloj-contenedor{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-row:2!important;
+  gap:6px!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+ }
+ #relojNegras,#relojBlancas{
+  grid-row:auto!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:42px;
+  padding:7px 13px!important;
+  text-align:left!important;
+  border-radius:8px;
+ }
+ #relojNegras small,#relojBlancas small{
+  margin:0!important;
+  font-size:11px!important;
+  letter-spacing:.06em;
+ }
+ #relojNegras strong,#relojBlancas strong{
+  font-size:22px!important;
+  line-height:1!important;
+ }
+}
+
 </style>
 </head>
 
