@@ -1524,6 +1524,7 @@ body.home-screen #menuInicio.config-abierta .menu-configuracion{display:block}
     <div><strong id="mejorRachaPuzzle">0</strong><small>Mejor racha</small></div>
    </div>
    <div class="resultado" id="textoPuzzle">Selecciona un desafío para comenzar.</div>
+   <button class="iniciar" id="jugarPuzzle" type="button" style="margin:12px 0">♟ Jugar este puzzle</button>
    <div class="puzzle-opciones">
     <button id="puzzleAnterior">← Anterior</button>
     <button id="puzzleSiguiente">Siguiente →</button>
@@ -4718,6 +4719,12 @@ function seleccionarPuzzle(casilla) {
 
  dibujarTablero();
 }
+
+$("jugarPuzzle").addEventListener("click",()=>{
+ cargarPuzzle(puzzleActual);
+ $("estado").textContent="Resuelve el desafío en el tablero.";
+ $("tablero").scrollIntoView({behavior:"smooth",block:"center"});
+});
 
 $("nivelPuzzle").addEventListener("change",()=>cargarPuzzle(0));
 $("tipoPuzzle").addEventListener("change",()=>cargarPuzzle(0));
