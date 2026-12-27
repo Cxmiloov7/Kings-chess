@@ -2974,6 +2974,8 @@ $("controlTiempo").addEventListener("change",()=>{
 
 function nuevaPartida(iniciarAhora = false) {
  if (navegandoHistorial) volverAPosicionActual();
+ $("menuAccionesPartida").hidden=true;
+ $("toggleAccionesPartida").setAttribute("aria-expanded","false");
  partidaYaRegistrada = false;
  detenerReloj();
  reiniciarMotor();
@@ -3027,6 +3029,7 @@ function nuevaPartida(iniciarAhora = false) {
 
  actualizarRelojVisual();
  dibujarTablero();
+ actualizarBotones();
 
  if (iniciarAhora) iniciarPartida();
 }
@@ -3058,6 +3061,7 @@ function iniciarPartida() {
 
  actualizarEstado();
  dibujarTablero();
+ actualizarBotones();
 }
 
 // ============================================
