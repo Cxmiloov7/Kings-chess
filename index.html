@@ -661,7 +661,22 @@ select{
 .apertura-herramientas button.activo{border-color:#e8c58c;background:#4a4030;color:#ffe3b4}
 .apertura-herramientas button:disabled{opacity:.4;cursor:not-allowed}
 .apertura-herramientas #practicarApertura{background:#3d4b3c;border-color:#66845e}
-@media(max-width:420px){.apertura-herramientas{grid-template-columns:1fr 1fr}.apertura-herramientas button{font-size:10px;padding:9px 5px}}
+.practicando-apertura > :not(#practicaAperturaVista){display:none!important}
+.practica-apertura-vista{width:100%;max-width:650px;margin:0 auto;padding:10px 0}
+.practica-apertura-cabecera{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.practica-apertura-cabecera>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.practica-apertura-cabecera strong{color:#f0d4a6;font-size:16px}
+.practica-apertura-cabecera small{color:#aeb5bb;font-size:12px}
+.practica-apertura-estado{padding:11px 13px;margin:10px 0;border:1px solid #56616a;border-radius:9px;background:#20282e;color:#f2f4f5;font-size:13px;line-height:1.45}
+.practica-tablero-wrap{width:100%;max-width:560px;margin:10px auto;padding:5px 0}
+#tableroPracticaApertura{width:min(100%,min(560px,calc(100dvh - 300px)));margin:0 auto;border-width:3px;touch-action:manipulation}
+#tableroPracticaApertura .casilla{cursor:pointer}
+#tableroPracticaApertura .coordenadas{position:absolute;left:3px;bottom:1px;font-size:9px;line-height:1;color:#263238;opacity:.8;pointer-events:none;z-index:2}
+#tableroPracticaApertura .casilla.negra .coordenadas{color:#f4f4f4}
+.practica-apertura-vista .apertura-movimientos{min-height:35px;margin:10px 0;padding:10px;background:#1b2228;border-radius:8px;color:#d9dfe3;line-height:1.8;overflow-wrap:anywhere}
+.practica-apertura-vista .apertura-herramientas{margin-top:12px}
+.practica-apertura-vista .apertura-herramientas button:last-child{border-color:#a95d57;background:#402b2a}
+@media(max-width:420px){.practica-apertura-vista{padding:4px 0}.practica-apertura-cabecera{gap:8px}.practica-apertura-cabecera strong{font-size:14px}#tableroPracticaApertura{width:min(100%,calc(100vw - 46px),calc(100dvh - 285px))}.practica-apertura-vista .apertura-herramientas{grid-template-columns:1fr 1fr}}
 .apertura-movimientos{margin-top:9px;color:#c9cdd1;font:12px/1.8 Arial;overflow-wrap:anywhere}
 .apertura-movimientos .actual{color:#fff;background:#505960;border-radius:4px;padding:2px 4px}
 
@@ -1536,6 +1551,29 @@ body.home-screen #menuInicio.config-abierta .menu-configuracion{display:block}
    <div class="apertura-movimientos" id="lineaApertura"></div>
    <button class="boton-secundario" id="salirAperturas" type="button">↩ Volver a jugar</button>
    <p class="aviso">En el tablero puedes probar variantes con cualquier movimiento legal. Usa «Siguiente» para recuperar la línea principal.</p>
+   <section class="practica-apertura-vista" id="practicaAperturaVista" hidden>
+    <div class="practica-apertura-cabecera">
+     <button type="button" class="boton-secundario" id="salirPracticaApertura">← Volver a aperturas</button>
+     <div><strong id="tituloPracticaApertura">Entrenamiento de apertura</strong><small id="subtituloPracticaApertura">Juega contra Stockfish y practica la línea.</small></div>
+    </div>
+    <div class="campo">
+     <label for="colorPracticaApertura">Jugar con</label>
+     <select id="colorPracticaApertura">
+      <option value="w">Blancas</option><option value="b">Negras</option>
+     </select>
+    </div>
+    <div class="practica-apertura-estado" id="estadoTableroPracticaApertura" aria-live="polite">Elige tu color y comienza la práctica.</div>
+    <div class="tablero-con-capturas practica-tablero-wrap">
+     <div class="captura-blancas" id="practicaCapturasBlancas">—</div>
+     <div class="tablero" id="tableroPracticaApertura" role="group" aria-label="Tablero para practicar aperturas"></div>
+     <div class="captura-negras" id="practicaCapturasNegras">—</div>
+    </div>
+    <div class="apertura-movimientos" id="lineaPracticaApertura">La línea aparecerá aquí.</div>
+    <div class="apertura-herramientas">
+     <button type="button" id="reiniciarTableroPracticaApertura">↻ Reiniciar entrenamiento</button>
+     <button type="button" id="salirPracticaAperturaInferior">Salir de la práctica</button>
+    </div>
+   </section>
   </section>
  </aside>
 </main>
@@ -1801,6 +1839,15 @@ let aperturaGame = null;
 let aperturaSeleccionada = null;
 let aperturaPly = 0;
 let aperturaModoPractica = false;
+let practicaAperturaActiva = false;
+let practicaAperturaMotor = null;
+let practicaAperturaMotorListo = false;
+let practicaAperturaPensando = false;
+let practicaAperturaColor = "w";
+let practicaAperturaSeleccionada = null;
+let practicaAperturaPosibles = [];
+let practicaAperturaFenSolicitud = "";
+let aperturaExploracionGuardada = 0;
 let aperturaSoloRepertorio = false;
 const CLAVE_REPERTORIO_APERTURAS = "kingsChessOpeningRepertoireV1";
 const CLAVE_PROGRESO_APERTURAS = "kingsChessOpeningPracticeV1";
@@ -3308,10 +3355,6 @@ function seleccionarCasillaApertura(casilla) {
  if (aperturaCasillaSeleccionada) {
   const movimiento=aperturaMovimientosPosibles.find(m=>m.to===casilla);
   if (movimiento) {
-   if(aperturaModoPractica) {
-    registrarMovimientoPracticaApertura(movimiento);
-    return;
-   }
    try { aperturaGame.move({from:aperturaCasillaSeleccionada,to:casilla,promotion:"q"}); } catch(error) { console.warn(error); }
    aperturaCasillaSeleccionada=null; aperturaMovimientosPosibles=[]; dibujarTablero(); return;
   }
@@ -4241,55 +4284,214 @@ function dibujarListaAperturas() {
   boton.addEventListener("click",()=>cargarApertura(apertura)); lista.appendChild(boton);
  });
 }
+function detenerMotorPracticaApertura() {
+ if(practicaAperturaMotor) {
+  try { practicaAperturaMotor.postMessage("stop"); practicaAperturaMotor.terminate(); } catch(error) {}
+ }
+ practicaAperturaMotor=null;
+ practicaAperturaMotorListo=false;
+ practicaAperturaPensando=false;
+ practicaAperturaFenSolicitud="";
+}
+function iniciarMotorPracticaApertura() {
+ detenerMotorPracticaApertura();
+ try {
+  practicaAperturaMotor=new Worker(STOCKFISH_URL);
+  practicaAperturaMotor.onmessage=event=>{
+   const mensaje=String(event.data).trim();
+   if(mensaje==="uciok") { practicaAperturaMotor.postMessage("isready"); return; }
+   if(mensaje==="readyok") {
+    practicaAperturaMotorListo=true;
+    if(practicaAperturaActiva && aperturaGame && aperturaGame.turn()!==practicaAperturaColor) jugarIAPracticaApertura();
+    return;
+   }
+   if(mensaje.startsWith("bestmove")) {
+    if(!practicaAperturaActiva || !practicaAperturaPensando) return;
+    practicaAperturaPensando=false;
+    const mejor=mensaje.split(/\s+/)[1];
+    if(!mejor || mejor==="(none)" || mejor==="0000") {
+     $("estadoTableroPracticaApertura").textContent="La IA no encontró una jugada. Puedes reiniciar o salir de la práctica.";
+     return;
+    }
+    if(aperturaGame.fen()!==practicaAperturaFenSolicitud) return;
+    const movimiento={from:mejor.slice(0,2),to:mejor.slice(2,4)};
+    if(mejor.length===5) movimiento.promotion=mejor[4].toLowerCase();
+    const jugada=aperturaGame.move(movimiento);
+    if(!jugada) {
+     $("estadoTableroPracticaApertura").textContent="La IA devolvió un movimiento no válido. Reinicia la práctica.";
+     return;
+    }
+    actualizarVistaPracticaApertura("Stockfish ha jugado. Tu turno.");
+    sonido(jugada.captured?"captura":"mover");
+   }
+  };
+  practicaAperturaMotor.onerror=()=>{
+   practicaAperturaPensando=false;
+   $("estadoTableroPracticaApertura").textContent="No se pudo cargar Stockfish para esta práctica. Comprueba los archivos del motor.";
+  };
+  practicaAperturaMotor.postMessage("uci");
+ } catch(error) {
+  $("estadoTableroPracticaApertura").textContent="No se pudo iniciar Stockfish: "+error.message;
+ }
+}
+function actualizarLineaPracticaApertura() {
+ const partes=[];
+ const historia=aperturaGame.history();
+ historia.forEach((san,i)=>{
+  if(i%2===0) partes.push((Math.floor(i/2)+1)+".");
+  partes.push(san);
+ });
+ $("lineaPracticaApertura").textContent=partes.join(" ")+"   ·   "+aperturaPly+"/"+aperturaSeleccionada.movimientos.length+" jugadas de apertura";
+}
+function dibujarTableroPracticaApertura() {
+ const zona=$("tableroPracticaApertura");
+ if(!zona || !aperturaGame) return;
+ zona.innerHTML="";
+ const invertir=practicaAperturaColor==="b";
+ const posicion=aperturaGame.board();
+ for(let fila=0;fila<8;fila++) for(let columna=0;columna<8;columna++) {
+  const f=invertir?7-fila:fila, c=invertir?7-columna:columna;
+  const nombre="abcdefgh"[c]+(8-f);
+  const pieza=posicion[f][c];
+  const casilla=document.createElement("button");
+  casilla.type="button"; casilla.className="casilla "+((f+c)%2===0?"blanca":"negra");
+  casilla.dataset.square=nombre;
+  if(pieza && pieza.type==="k" && pieza.color===aperturaGame.turn() && aperturaGame.isCheck()) casilla.classList.add("rey-en-jaque");
+  if(practicaAperturaSeleccionada===nombre) casilla.classList.add("seleccionada");
+  const destino=practicaAperturaPosibles.find(m=>m.to===nombre);
+  if(destino) casilla.classList.add(pieza?"captura":"posible");
+  const ultimo=aperturaGame.history({verbose:true}).slice(-1)[0];
+  if(ultimo && (ultimo.from===nombre || ultimo.to===nombre)) casilla.classList.add("ultimo");
+  if(pieza) {
+   const elemento=document.createElement("span"); elemento.className="pieza";
+   elemento.innerHTML=piezaSVG(pieza.color,pieza.type); casilla.appendChild(elemento);
+  }
+  if(c===0 || f===7) {
+   const coordenada=document.createElement("span"); coordenada.className="coordenadas";
+   coordenada.textContent=c===0 && f===7?(8-f)+"abcdefgh"[c]:c===0?8-f:"abcdefgh"[c];
+   casilla.appendChild(coordenada);
+  }
+  casilla.addEventListener("click",()=>seleccionarCasillaPracticaApertura(nombre));
+  zona.appendChild(casilla);
+ }
+}
+function actualizarVistaPracticaApertura(mensaje) {
+ if(!aperturaGame) return;
+ $("estadoTableroPracticaApertura").textContent=mensaje;
+ $("tituloPracticaApertura").textContent=aperturaSeleccionada.nombre+" · "+aperturaSeleccionada.eco;
+ $("subtituloPracticaApertura").textContent="Tú: "+(practicaAperturaColor==="w"?"blancas":"negras")+" · Rival: Stockfish";
+ actualizarLineaPracticaApertura();
+ dibujarTableroPracticaApertura();
+ if(aperturaGame.isGameOver()) {
+  $("estadoTableroPracticaApertura").textContent="La partida terminó. Puedes reiniciar el entrenamiento o volver a aperturas.";
+  return;
+ }
+ if(aperturaGame.turn()!==practicaAperturaColor) {
+  window.setTimeout(jugarIAPracticaApertura,250);
+ }
+}
+function jugarIAPracticaApertura() {
+ if(!practicaAperturaActiva || !aperturaGame || aperturaGame.isGameOver() || aperturaGame.turn()===practicaAperturaColor || practicaAperturaPensando) return;
+ // Mientras quede línea principal, la IA reproduce exactamente sus jugadas.
+ if(aperturaPly<aperturaSeleccionada.movimientos.length) {
+  const san=aperturaSeleccionada.movimientos[aperturaPly];
+  const jugada=aperturaGame.move(san);
+  if(jugada) {
+   aperturaPly++;
+   actualizarVistaPracticaApertura("Stockfish sigue la línea de apertura. Ahora te toca.");
+   sonido(jugada.captured?"captura":"mover");
+   return;
+  }
+ }
+ if(!practicaAperturaMotorListo) {
+  $("estadoTableroPracticaApertura").textContent="Cargando Stockfish...";
+  return;
+ }
+ practicaAperturaPensando=true;
+ practicaAperturaFenSolicitud=aperturaGame.fen();
+ $("estadoTableroPracticaApertura").textContent="Stockfish está pensando...";
+ dibujarTableroPracticaApertura();
+ practicaAperturaMotor.postMessage("position fen "+practicaAperturaFenSolicitud);
+ practicaAperturaMotor.postMessage("go depth 10");
+}
+function seleccionarCasillaPracticaApertura(casilla) {
+ if(!practicaAperturaActiva || !aperturaGame || practicaAperturaPensando || aperturaGame.isGameOver() || aperturaGame.turn()!==practicaAperturaColor) return;
+ const pieza=aperturaGame.get(casilla);
+ if(practicaAperturaSeleccionada) {
+  const movimiento=practicaAperturaPosibles.find(m=>m.to===casilla);
+  if(movimiento) {
+   const jugada=aperturaGame.move({from:practicaAperturaSeleccionada,to:casilla,promotion:movimiento.promotion||"q"});
+   practicaAperturaSeleccionada=null; practicaAperturaPosibles=[];
+   if(!jugada) {dibujarTableroPracticaApertura();return;}
+   if(aperturaPly<aperturaSeleccionada.movimientos.length && jugada.san!==aperturaSeleccionada.movimientos[aperturaPly]) {
+    aperturaGame.undo();
+    progresoPracticaAperturas.errores++;
+    guardarProgresoPracticaAperturas();
+    actualizarProgresoRepertorioAperturas();
+    actualizarVistaPracticaApertura("Esa jugada no coincide con la apertura. Inténtalo de nuevo; puedes reiniciar cuando quieras.");
+    return;
+   }
+   if(aperturaPly<aperturaSeleccionada.movimientos.length) aperturaPly++;
+   progresoPracticaAperturas.intentos++;
+   guardarProgresoPracticaAperturas();
+   actualizarVistaPracticaApertura(aperturaPly>=aperturaSeleccionada.movimientos.length?"¡Has completado la línea! La partida continúa contra Stockfish.":"¡Buena jugada! Stockfish responderá.");
+   sonido(jugada.captured?"captura":"mover");
+   return;
+  }
+ }
+ if(pieza && pieza.color===practicaAperturaColor) {
+  practicaAperturaSeleccionada=casilla;
+  practicaAperturaPosibles=aperturaGame.moves({square:casilla,verbose:true});
+ } else {
+  practicaAperturaSeleccionada=null; practicaAperturaPosibles=[];
+ }
+ dibujarTableroPracticaApertura();
+}
 function iniciarPracticaApertura() {
  if(!aperturaSeleccionada) {
   $("estadoPracticaApertura").textContent="Selecciona una apertura antes de comenzar.";
   return;
  }
+ aperturaExploracionGuardada=aperturaPly;
+ practicaAperturaColor=$("colorPracticaApertura").value;
+ practicaAperturaActiva=true;
  aperturaModoPractica=true;
  aperturaGame=new Chess();
  aperturaPly=0;
- aperturaCasillaSeleccionada=null;
- aperturaMovimientosPosibles=[];
+ practicaAperturaSeleccionada=null; practicaAperturaPosibles=[];
+ $("practicaAperturaVista").hidden=false;
+ $("vistaAperturas").classList.add("practicando-apertura");
+ $("colorPracticaApertura").disabled=true;
  progresoPracticaAperturas.intentos++;
  guardarProgresoPracticaAperturas();
- $("estadoPracticaApertura").textContent="Práctica iniciada: reproduce la línea de memoria, jugando ambos colores. Los movimientos incorrectos no avanzan la posición.";
- actualizarLineaApertura();
- actualizarControlesApertura();
+ iniciarMotorPracticaApertura();
+ actualizarVistaPracticaApertura("Entrenamiento iniciado. Reproduce la apertura y juega contra Stockfish.");
  actualizarProgresoRepertorioAperturas();
- dibujarTablero();
+ if(practicaAperturaColor==="b") window.setTimeout(jugarIAPracticaApertura,350);
 }
 function reiniciarPracticaApertura() {
- if(!aperturaSeleccionada) return;
- iniciarPracticaApertura();
+ if(!aperturaSeleccionada || !practicaAperturaActiva) return;
+ detenerMotorPracticaApertura();
+ aperturaGame=new Chess(); aperturaPly=0;
+ practicaAperturaSeleccionada=null; practicaAperturaPosibles=[];
+ iniciarMotorPracticaApertura();
+ actualizarVistaPracticaApertura("Entrenamiento reiniciado. Vuelve a reproducir la apertura.");
+ if(practicaAperturaColor==="b") window.setTimeout(jugarIAPracticaApertura,350);
 }
-function registrarMovimientoPracticaApertura(movimiento) {
- const esperado=aperturaSeleccionada.movimientos[aperturaPly];
- if(!esperado) return false;
- if(movimiento.san!==esperado) {
-  progresoPracticaAperturas.errores++;
-  guardarProgresoPracticaAperturas();
-  actualizarProgresoRepertorioAperturas();
-  $("estadoPracticaApertura").textContent="Esa jugada se desvía de la línea principal. Inténtalo de nuevo; la posición no ha cambiado.";
-  return false;
- }
- aperturaGame.move({from:movimiento.from,to:movimiento.to,promotion:movimiento.promotion||"q"});
- aperturaPly++;
- aperturaCasillaSeleccionada=null;
- aperturaMovimientosPosibles=[];
- if(aperturaPly>=aperturaSeleccionada.movimientos.length) {
-  aperturaModoPractica=false;
-  progresoPracticaAperturas.completadas++;
-  guardarProgresoPracticaAperturas();
-  $("estadoPracticaApertura").textContent="¡Línea completada! Has reproducido correctamente "+aperturaSeleccionada.nombre+".";
- } else {
-  $("estadoPracticaApertura").textContent="¡Correcto! Continúa con la siguiente jugada.";
- }
- actualizarLineaApertura();
- actualizarControlesApertura();
- actualizarProgresoRepertorioAperturas();
- dibujarTablero();
- return true;
+function salirPracticaApertura() {
+ if(!practicaAperturaActiva) return;
+ practicaAperturaActiva=false;
+ detenerMotorPracticaApertura();
+ aperturaModoPractica=false;
+ aperturaGame=new Chess();
+ for(let i=0;i<aperturaExploracionGuardada && i<aperturaSeleccionada.movimientos.length;i++) aperturaGame.move(aperturaSeleccionada.movimientos[i]);
+ aperturaPly=aperturaExploracionGuardada;
+ practicaAperturaSeleccionada=null; practicaAperturaPosibles=[];
+ $("practicaAperturaVista").hidden=true;
+ $("vistaAperturas").classList.remove("practicando-apertura");
+ $("colorPracticaApertura").disabled=false;
+ $("estadoPracticaApertura").textContent="Has salido del entrenamiento. Puedes elegir otra apertura o volver a practicar.";
+ actualizarLineaApertura(); actualizarControlesApertura(); dibujarListaAperturas();
 }
 function entrarAperturas() {
  if(modoApertura)return;
@@ -4370,6 +4572,9 @@ $("filtrarRepertorio").addEventListener("click",()=>{
 });
 $("practicarApertura").addEventListener("click",iniciarPracticaApertura);
 $("reiniciarPracticaApertura").addEventListener("click",reiniciarPracticaApertura);
+$("salirPracticaApertura").addEventListener("click",salirPracticaApertura);
+$("salirPracticaAperturaInferior").addEventListener("click",salirPracticaApertura);
+$("reiniciarTableroPracticaApertura").addEventListener("click",reiniciarPracticaApertura);
 $("aperturaInicio").addEventListener("click",irInicioApertura);
 $("aperturaAnterior").addEventListener("click",retrocederApertura);
 $("aperturaSiguiente").addEventListener("click",avanzarApertura);
